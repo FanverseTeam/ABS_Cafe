@@ -108,6 +108,11 @@ class Menu extends Model
         }
 
         if (str_starts_with($this->image, 'http://') || str_starts_with($this->image, 'https://')) {
+            $localStoragePath = self::extractStoragePath($this->image);
+            if ($localStoragePath && (str_contains($this->image, '://localhost') || str_contains($this->image, '://127.0.0.1'))) {
+                return asset('storage/'.$localStoragePath);
+            }
+
             return $this->image;
         }
 
@@ -146,11 +151,11 @@ class Menu extends Model
         $filename = "{$slug}-".time().'-'.Str::random(6).".{$extension}";
 
         $path = $file->storeAs('menus', $filename, 'public');
-        $url = Storage::disk('public')->url($path);
+        $url = '/storage/'.$path;
 
         $this->image = $url;
 
-        return $url;
+        return asset(ltrim($url, '/'));
     }
 
     /**

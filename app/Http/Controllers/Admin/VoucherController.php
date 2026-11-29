@@ -149,7 +149,7 @@ class VoucherController extends Controller
         }
         $file->move($targetDir, $filename);
 
-        return asset('images/promos/'.$filename);
+        return '/images/promos/'.$filename;
     }
 
     /**

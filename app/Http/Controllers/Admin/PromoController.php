@@ -167,7 +167,7 @@ class PromoController extends Controller
         }
         $file->move($targetDir, $filename);
 
-        return asset('images/promos/'.$filename);
+        return '/images/promos/'.$filename;
     }
 
     public function toggleActive($id)
