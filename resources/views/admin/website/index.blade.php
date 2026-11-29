@@ -421,7 +421,7 @@
                                 </form>
 
                                 @if(!empty($slotPhoto['is_local']))
-                                    <form action="{{ route('admin.website.landing.photo.delete', $slotKey) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus foto custom ini dan kembali ke foto bawaan?');">
+                                    <form action="{{ route('admin.website.landing.photo.delete', $slotKey) }}" method="POST" data-cafe-confirm data-cafe-confirm-title="Hapus Foto Custom?" data-cafe-confirm-message="Foto custom ini akan dihapus dan dikembalikan ke foto bawaan." data-cafe-confirm-accept="Ya, Hapus" data-cafe-confirm-variant="danger">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="w-full sm:w-auto inline-flex items-center justify-center sm:justify-start gap-1 py-1.5 text-[11px] text-rose-700 hover:text-rose-900 font-medium transition-colors">
@@ -456,7 +456,7 @@
                     </div>
 
                     @if(!empty($isCustomGallery))
-                        <form action="{{ route('admin.website.landing.gallery.reset') }}" method="POST" onsubmit="return confirm('Kembalikan galeri foto carousel ke default bawaan sistem?');" class="shrink-0">
+                        <form action="{{ route('admin.website.landing.gallery.reset') }}" method="POST" data-cafe-confirm data-cafe-confirm-title="Reset Galeri Carousel?" data-cafe-confirm-message="Galeri foto carousel akan dikembalikan ke default bawaan sistem." data-cafe-confirm-accept="Ya, Reset" data-cafe-confirm-variant="danger" class="shrink-0">
                             @csrf
                             <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-50 border border-rose-200 text-rose-700 hover:bg-rose-100 text-[11px] font-semibold transition-colors">
                                 <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
@@ -544,7 +544,7 @@
                                 </button>
 
                                 <!-- Form Hapus Item -->
-                                <form action="{{ route('admin.website.landing.gallery.delete', $gItem['id']) }}" method="POST" onsubmit="return confirm('Hapus foto ini dari galeri carousel?');">
+                                <form action="{{ route('admin.website.landing.gallery.delete', $gItem['id']) }}" method="POST" data-cafe-confirm data-cafe-confirm-title="Hapus Foto Galeri?" data-cafe-confirm-message="Foto ini akan dihapus dari galeri carousel." data-cafe-confirm-accept="Ya, Hapus" data-cafe-confirm-variant="danger">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-600 hover:text-rose-800 transition-colors py-1">
@@ -855,7 +855,7 @@
                 }, 2500);
             }
         }).catch(() => {
-            alert('URL: ' + text);
+            window.cafeAlert('URL: ' + text, 'Tautan');
         });
     }
 

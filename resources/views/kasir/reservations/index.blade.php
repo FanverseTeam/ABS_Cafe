@@ -140,7 +140,7 @@
                                     </form>
                                 @endforeach
 
-                                <form action="{{ route('kasir.reservations.destroy', $reservation) }}" method="POST" onsubmit="return confirm('Hapus reservasi {{ $reservation->code }}?')">
+                                <form action="{{ route('kasir.reservations.destroy', $reservation) }}" method="POST" data-cafe-confirm data-cafe-confirm-title="Hapus Reservasi?" data-cafe-confirm-message="Reservasi {{ $reservation->code }} akan dihapus." data-cafe-confirm-accept="Ya, Hapus" data-cafe-confirm-variant="danger">
                                     @csrf @method('DELETE')
                                     <button class="px-2.5 py-1.5 rounded-full text-[10px] font-bold text-[#775533] hover:text-[#775533] border border-[#E3DEA4] hover:border-[#775533]/40 transition-colors">
                                         Hapus

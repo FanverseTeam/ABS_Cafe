@@ -142,7 +142,7 @@
                     </div>
 
                     <!-- Nilai / Diskon -->
-                    <div class="space-y-1.5">
+                    <div class="space-y-1.5" id="value-field-container">
                         <label for="value" id="value-label" class="block text-xs font-semibold text-cafe-text">
                             Nilai / Diskon <span class="text-cafe-danger">*</span>
                         </label>
@@ -163,6 +163,14 @@
                         @error('value')
                             <p class="text-[11px] text-cafe-danger mt-1">{{ $message }}</p>
                         @enderror
+                    </div>
+
+                    <!-- Info Buy X Get Y -->
+                    <div class="space-y-1.5 hidden" id="buy-x-get-y-info">
+                        <label class="block text-xs font-semibold text-cafe-text">Mekanisme Promo</label>
+                        <div class="p-3 rounded-xl bg-[#D4954D]/15 border border-[#D4954D]/35 text-xs text-cafe-dark leading-relaxed">
+                            <strong>Beli 2 Gratis 1:</strong> Setiap kelipatan 3 item yang memenuhi syarat, 1 item dengan harga termurah otomatis gratis 100%.
+                        </div>
                     </div>
 
                     <!-- Berlaku Untuk -->
@@ -205,6 +213,30 @@
                         </select>
                         <p class="text-[10px] text-cafe-muted">Wajib dipilih jika promo berlaku untuk kategori tertentu.</p>
                         @error('target_category_id')
+                            <p class="text-[11px] text-cafe-danger mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <!-- Menu Target (Hanya bila Berlaku Untuk = Menu) -->
+                    <div class="space-y-1.5 hidden" id="target-menu-container">
+                        <label for="target_menu_id" class="block text-xs font-semibold text-cafe-text">
+                            Menu Target <span class="text-cafe-danger">*</span>
+                        </label>
+                        <select name="target_menu_id"
+                                id="target_menu_id"
+                                class="w-full bg-[#E3DEA4]/40 focus:bg-beige text-xs sm:text-sm text-cafe-text px-4 py-2.5 rounded-xl border border-cafe-beige focus:border-cafe-gold focus:outline-none focus:ring-2 focus:ring-cafe-gold/20 transition-all min-h-[44px]">
+                            <option value="">Pilih Menu</option>
+                            @php
+                                $selectedMenu = old('target_menu_id', $promo->target_menu_id);
+                            @endphp
+                            @foreach(($menus ?? []) as $menuItem)
+                                <option value="{{ $menuItem->id }}" {{ (string) $selectedMenu === (string) $menuItem->id ? 'selected' : '' }}>
+                                    {{ $menuItem->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                        <p class="text-[10px] text-cafe-muted">Wajib dipilih jika promo berlaku untuk menu tertentu.</p>
+                        @error('target_menu_id')
                             <p class="text-[11px] text-cafe-danger mt-1">{{ $message }}</p>
                         @enderror
                     </div>
@@ -374,6 +406,7 @@
         const label = document.getElementById('has-discount-label');
         const valueInput = document.getElementById('value');
         const catSelect = document.getElementById('target_category_id');
+        const menuSelect = document.getElementById('target_menu_id');
         if (!toggle || !container) return;
 
         const enabled = toggle.checked;
@@ -382,12 +415,12 @@
         if (label) label.textContent = enabled ? 'Diskon Aktif' : 'Diskon Nonaktif';
 
         if (enabled) {
-            if (valueInput) valueInput.setAttribute('required', 'required');
             updateTypeFields();
             updateAppliesToFields();
         } else {
             if (valueInput) valueInput.removeAttribute('required');
             if (catSelect) catSelect.removeAttribute('required');
+            if (menuSelect) menuSelect.removeAttribute('required');
         }
     }
 
@@ -395,6 +428,8 @@
         const typeEl = document.getElementById('type');
         if (!typeEl) return;
         const type = typeEl.value;
+        const valueContainer = document.getElementById('value-field-container');
+        const buyXInfo = document.getElementById('buy-x-get-y-info');
         const valueLabel = document.getElementById('value-label');
         const valueHelper = document.getElementById('value-helper');
         const valuePrefix = document.getElementById('value-prefix');
@@ -402,8 +437,12 @@
         const valueInput = document.getElementById('value');
 
         if (type === 'persen') {
+            if (valueContainer) valueContainer.classList.remove('hidden');
+            if (buyXInfo) buyXInfo.classList.add('hidden');
+            valueInput.setAttribute('required', 'required');
+            valueInput.setAttribute('max', '100');
             valueLabel.innerHTML = 'Nilai Diskon (%) <span class="text-cafe-danger">*</span>';
-            valueHelper.textContent = 'Persentase potongan harga dari total belanja (contoh: 20 untuk diskon 20%).';
+            valueHelper.textContent = 'Persentase potongan harga (0 - 100%, contoh: 20 untuk diskon 20%).';
             valuePrefix.classList.add('hidden');
             valueSuffix.classList.remove('hidden');
             valueSuffix.textContent = '%';
@@ -411,6 +450,10 @@
             valueInput.classList.remove('pl-11');
             valueInput.classList.add('pr-10');
         } else if (type === 'nominal') {
+            if (valueContainer) valueContainer.classList.remove('hidden');
+            if (buyXInfo) buyXInfo.classList.add('hidden');
+            valueInput.setAttribute('required', 'required');
+            valueInput.removeAttribute('max');
             valueLabel.innerHTML = 'Nominal Potongan (Rp) <span class="text-cafe-danger">*</span>';
             valueHelper.textContent = 'Jumlah potongan harga langsung dalam Rupiah (contoh: 15000 untuk Rp 15.000).';
             valuePrefix.classList.remove('hidden');
@@ -419,15 +462,12 @@
             valueInput.classList.add('pl-11');
             valueInput.classList.remove('pr-10');
         } else {
-            // buy_x_get_y
-            valueLabel.innerHTML = 'Diskon Item Gratis (%) <span class="text-cafe-danger">*</span>';
-            valueHelper.textContent = 'Buy X Get Y: masukkan 100 untuk gratis 100% pada item bonus (Beli 2 Gratis 1).';
-            valuePrefix.classList.add('hidden');
-            valueSuffix.classList.remove('hidden');
-            valueSuffix.textContent = '%';
-            valueInput.placeholder = '100';
-            valueInput.classList.remove('pl-11');
-            valueInput.classList.add('pr-10');
+            // buy_x_get_y: tidak memakai input value manual, otomatis Beli 2 Gratis 1
+            if (valueContainer) valueContainer.classList.add('hidden');
+            if (buyXInfo) buyXInfo.classList.remove('hidden');
+            valueInput.removeAttribute('required');
+            valueInput.removeAttribute('max');
+            valueInput.value = '100';
         }
     }
 
@@ -437,6 +477,8 @@
         const applies = appliesEl.value;
         const catContainer = document.getElementById('target-category-container');
         const catSelect = document.getElementById('target_category_id');
+        const menuContainer = document.getElementById('target-menu-container');
+        const menuSelect = document.getElementById('target_menu_id');
 
         if (applies === 'kategori') {
             catContainer.classList.remove('hidden');
@@ -444,6 +486,16 @@
         } else {
             catContainer.classList.add('hidden');
             catSelect.removeAttribute('required');
+        }
+
+        if (menuContainer && menuSelect) {
+            if (applies === 'menu') {
+                menuContainer.classList.remove('hidden');
+                menuSelect.setAttribute('required', 'required');
+            } else {
+                menuContainer.classList.add('hidden');
+                menuSelect.removeAttribute('required');
+            }
         }
     }
 
@@ -462,7 +514,6 @@
         toggleDiscountSection();
         updateTypeFields();
         updateAppliesToFields();
-        updateBannerPreview();
 
         const form = document.getElementById('promo-form');
         if (form) {
@@ -488,10 +539,20 @@
         document.querySelectorAll('a').forEach(function (link) {
             link.addEventListener('click', function (e) {
                 if (isDirty && !isSubmitting) {
-                    const confirmed = window.confirm('Perubahan belum disimpan. Yakin ingin meninggalkan halaman ini?');
-                    if (!confirmed) {
-                        e.preventDefault();
-                    }
+                    e.preventDefault();
+                    const href = link.getAttribute('href');
+                    window.cafeConfirm({
+                        title: 'Tinggalkan Halaman?',
+                        message: 'Perubahan belum disimpan. Yakin ingin meninggalkan halaman ini?',
+                        confirmText: 'Ya, Tinggalkan',
+                        cancelText: 'Tetap di Sini',
+                        variant: 'default',
+                    }).then(function (confirmed) {
+                        if (confirmed && href) {
+                            isDirty = false;
+                            window.location.href = href;
+                        }
+                    });
                 }
             });
         });

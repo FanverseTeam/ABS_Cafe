@@ -450,6 +450,7 @@
                         <div class="relative">
                             <input type="text" id="voucher-code" placeholder="Ketik kode promo..." class="w-full bg-[#E3DEA4]/40 focus:bg-beige text-xs text-[#290024] placeholder:text-[#775533]/50 px-3 py-2 rounded-xl border border-[#E3DEA4] focus:border-[#D4954D] focus:outline-none">
                         </div>
+                        <p id="voucher-error" class="hidden text-[10px] font-medium text-cafe-danger"></p>
                         @if($promos->isNotEmpty())
                             <div class="flex flex-wrap gap-1 pt-1">
                                 @foreach($promos as $promo)
@@ -666,6 +667,16 @@ function refreshTotals() {
         })
             .then(r => r.json().then(d => ({ ok: r.ok, d })))
             .then(({ ok, d }) => {
+                const vErrEl = document.getElementById('voucher-error');
+                if (vErrEl) {
+                    if (d && d.voucher_error && voucherVal) {
+                        vErrEl.textContent = d.voucher_error;
+                        vErrEl.classList.remove('hidden');
+                    } else {
+                        vErrEl.textContent = '';
+                        vErrEl.classList.add('hidden');
+                    }
+                }
                 if (! ok || ! d.ok) {
                     currentTotals = { subtotal: 0, discount: 0, service: 0, total: 0 };
                     updateTotalElements(currentTotals);
@@ -1056,9 +1067,16 @@ function setNotes(idx) {
     }
 }
 
-function clearCart() {
+async function clearCart() {
     if (cart.length === 0) return;
-    if (confirm('Kosongkan keranjang belanja?')) {
+    const ok = await window.cafeConfirm({
+        title: 'Kosongkan Keranjang?',
+        message: 'Semua item pesanan di keranjang POS akan dihapus.',
+        confirmText: 'Ya, Kosongkan',
+        cancelText: 'Batal',
+        variant: 'danger',
+    });
+    if (ok) {
         cart = [];
         renderCart();
     }
@@ -1151,8 +1169,12 @@ function submitPosPayment(action, event) {
     const activePenjaga = @json($activePenjaga);
     if (! activePenjaga) {
         showToast('Penjaga Belum Dipilih', 'Wajib memilih nama penjaga kasir di Dashboard sebelum memproses pesanan!', 'error');
-        alert('Perhatian: Anda belum memilih nama penjaga kasir yang bertugas!\nNama penjaga wajib tercantum di struk dan rekap penjualan.\nSilakan kembali ke Dashboard untuk memilih nama penjaga.');
-        window.location.href = "{{ route('kasir.dashboard') }}";
+        window.cafeAlert(
+            'Anda belum memilih nama penjaga kasir yang bertugas! Nama penjaga wajib tercantum di struk dan rekap penjualan. Silakan kembali ke Dashboard untuk memilih nama penjaga.',
+            'Penjaga Kasir Belum Dipilih'
+        ).then(() => {
+            window.location.href = "{{ route('kasir.dashboard') }}";
+        });
         return;
     }
 

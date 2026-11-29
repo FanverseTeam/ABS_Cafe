@@ -87,7 +87,7 @@ class Promo extends Model
 
     public function usedCount(): int
     {
-        return $this->orders()->where('payment_status', 'lunas')->count();
+        return $this->orders()->where('payment_status', '!=', 'dibatalkan')->count();
     }
 
     public function remainingQuota(): ?int
@@ -107,7 +107,7 @@ class Promo extends Model
     public function typeLabel(): string
     {
         return match ($this->type) {
-            'persen' => $this->value.'%',
+            'persen' => rtrim(rtrim(number_format((float) $this->value, 2, '.', ''), '0'), '.').'%',
             'nominal' => 'Rp '.number_format((float) $this->value, 0, ',', '.'),
             'buy_x_get_y' => 'Beli 2 Gratis 1',
             'non_diskon' => 'Promo Spesial',

@@ -112,7 +112,7 @@
                         <button onclick="openEditPenjagaModal({{ $penjaga->id }}, '{{ addslashes($penjaga->name) }}', '{{ $penjaga->bagian ?? 'kasir' }}', '{{ $penjaga->status }}')" class="p-2 rounded-full bg-cafe-beige/70 text-cafe-dark hover:bg-cafe-beige" title="Edit">
                             <i data-lucide="edit" class="w-3.5 h-3.5"></i>
                         </button>
-                        <form action="{{ route('admin.staff.penjaga.destroy', $penjaga->id) }}" method="POST" onsubmit="return confirm('Hapus data staf ini?');" class="inline">
+                        <form action="{{ route('admin.staff.penjaga.destroy', $penjaga->id) }}" method="POST" data-cafe-confirm data-cafe-confirm-title="Hapus Data Staf?" data-cafe-confirm-message="Data staf penjaga ini akan dihapus dari sistem." data-cafe-confirm-accept="Ya, Hapus" data-cafe-confirm-variant="danger" class="inline">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="p-2 rounded-full bg-cafe-danger/10 text-cafe-danger hover:bg-cafe-danger/20" title="Hapus">
@@ -161,7 +161,7 @@
                             <button onclick="openEditPenjagaModal({{ $penjaga->id }}, '{{ addslashes($penjaga->name) }}', '{{ $penjaga->bagian ?? 'kasir' }}', '{{ $penjaga->status }}')" class="p-1.5 rounded-full hover:bg-cafe-beige/60 text-cafe-brown hover:text-cafe-dark" title="Edit">
                                 <i data-lucide="edit" class="w-3.5 h-3.5"></i>
                             </button>
-                            <form action="{{ route('admin.staff.penjaga.destroy', $penjaga->id) }}" method="POST" onsubmit="return confirm('Hapus data staf ini?');" class="inline">
+                            <form action="{{ route('admin.staff.penjaga.destroy', $penjaga->id) }}" method="POST" data-cafe-confirm data-cafe-confirm-title="Hapus Data Staf?" data-cafe-confirm-message="Data staf penjaga ini akan dihapus dari sistem." data-cafe-confirm-accept="Ya, Hapus" data-cafe-confirm-variant="danger" class="inline">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="p-1.5 rounded-full hover:bg-cafe-danger/10 text-cafe-danger" title="Hapus">

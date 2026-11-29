@@ -38,7 +38,7 @@
                 </div>
                 @if($order->promo && $order->promo->type === 'buy_x_get_y')
                     <div class="flex items-center justify-between text-green-700 text-[10px]">
-                        <span>Bonus: Beli {{$order->promo->buy_qty}} Gratis {{$order->promo->get_qty}}</span>
+                        <span>Bonus: Beli {{ $order->promo->buy_qty ?? 2 }} Gratis {{ $order->promo->get_qty ?? 1 }}</span>
                         <span></span>
                     </div>
                 @endif
@@ -116,7 +116,7 @@
                     <div class="flex justify-between"><span>Diskon{{ $order->promo ? ' ('.$order->promo->code.')' : '' }}</span><span>-Rp {{ number_format($order->discount, 0, ',', '.') }}</span></div>
                     @if($order->promo && $order->promo->type === 'buy_x_get_y')
                         <div class="flex justify-between text-green-700 text-[10px]">
-                            <span>Bonus: Beli {{$order->promo->buy_qty}} Gratis {{$order->promo->get_qty}}</span>
+                            <span>Bonus: Beli {{ $order->promo->buy_qty ?? 2 }} Gratis {{ $order->promo->get_qty ?? 1 }}</span>
                             <span></span>
                         </div>
                     @endif

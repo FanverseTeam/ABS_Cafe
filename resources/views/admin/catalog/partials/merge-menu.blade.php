@@ -12,7 +12,7 @@
             </button>
         </div>
 
-        <form method="POST" action="{{ $mergeAction }}" onsubmit="return confirm('Gabungkan menu yang dipilih? Menu lama akan diarsipkan dan riwayat pesanan tetap tersimpan.');">
+        <form method="POST" action="{{ $mergeAction }}" data-cafe-confirm data-cafe-confirm-title="Gabungkan Menu?" data-cafe-confirm-message="Menu lama akan diarsipkan dan riwayat pesanan tetap tersimpan." data-cafe-confirm-accept="Ya, Gabungkan" data-cafe-confirm-variant="primary">
             @csrf
 
             <div class="p-5 max-h-[55vh] overflow-y-auto space-y-3">

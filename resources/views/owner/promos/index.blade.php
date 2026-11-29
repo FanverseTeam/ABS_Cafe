@@ -5,7 +5,12 @@
 
 @php
     $rp = fn ($v) => 'Rp ' . number_format((float) $v, 0, ',', '.');
-    $typeLabel = fn ($t) => ['persen' => 'Persen', 'nominal' => 'Nominal', 'buy_x_get_y' => 'Buy X Get Y'][$t] ?? $t;
+    $typeLabel = fn ($t) => ['persen' => 'Persen', 'nominal' => 'Nominal', 'buy_x_get_y' => 'Buy X Get Y', 'non_diskon' => 'Non-Diskon'][$t] ?? $t;
+    $appliesLabel = fn ($p) => match ($p->applies_to) {
+        'kategori' => 'Kategori ' . ($p->targetCategory?->name ?? 'Tertentu'),
+        'menu' => 'Menu ' . ($p->targetMenu?->name ?? 'Tertentu'),
+        default => 'Semua Menu',
+    };
 @endphp
 
 @section('content')
@@ -80,7 +85,7 @@
                     </x-slot:badge>
 
                     <x-slot:fields>
-                        <x-responsive-table.field label="Nilai Diskon" :value="($promo->type === 'persen' ? $promo->value . '%' : $rp($promo->value)) . ' (' . ucfirst($promo->applies_to) . ')'" />
+                        <x-responsive-table.field label="Nilai Diskon" :value="$promo->typeLabel() . ' (' . $appliesLabel($promo) . ')'" />
                         <x-responsive-table.field label="Pemakaian">
                             <span class="font-semibold text-cafe-dark">{{ $promo->used_count }}</span>
                             @if($promo->quota !== null)
@@ -109,7 +114,7 @@
                             <a href="{{ route('owner.promos.edit', $promo->id) }}" class="p-2 rounded-xl text-cafe-muted hover:text-cafe-dark hover:bg-cafe-beige/60 transition-colors" title="Ubah">
                                 <i data-lucide="pencil" class="w-4 h-4"></i>
                             </a>
-                            <form action="{{ route('owner.promos.destroy', $promo->id) }}" method="POST" onsubmit="return confirm('Hapus promo {{ $promo->title }}?')">
+                            <form action="{{ route('owner.promos.destroy', $promo->id) }}" method="POST" data-cafe-confirm data-cafe-confirm-title="Hapus Promo?" data-cafe-confirm-message="Promo {{ $promo->title }} akan dihapus secara permanen." data-cafe-confirm-accept="Ya, Hapus" data-cafe-confirm-variant="danger">
                                 @csrf @method('DELETE')
                                 <button type="submit" class="p-2 rounded-xl text-cafe-muted hover:text-cafe-danger hover:bg-cafe-danger/10 transition-colors" title="Hapus">
                                     <i data-lucide="trash-2" class="w-4 h-4"></i>
@@ -130,7 +135,7 @@
                         <td class="hidden md:table-cell py-3 px-3">
                             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cafe-gold/15 text-cafe-bronze">{{ $typeLabel($promo->type) }}</span>
                             <p class="text-[10px] text-cafe-muted mt-1">
-                                {{ $promo->type === 'persen' ? $promo->value . '%' : $rp($promo->value) }} &bull; {{ ucfirst($promo->applies_to) }}
+                                {{ $promo->typeLabel() }} &bull; {{ $appliesLabel($promo) }}
                             </p>
                         </td>
                         <td class="hidden md:table-cell py-3 px-3 text-cafe-muted whitespace-nowrap">
@@ -166,7 +171,7 @@
                                 <a href="{{ route('owner.promos.edit', $promo->id) }}" class="p-2 rounded-xl text-cafe-muted hover:text-cafe-dark hover:bg-cafe-beige/60 transition-colors" title="Ubah">
                                     <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                                 </a>
-                                <form action="{{ route('owner.promos.destroy', $promo->id) }}" method="POST" onsubmit="return confirm('Hapus promo {{ $promo->title }}?')">
+                                <form action="{{ route('owner.promos.destroy', $promo->id) }}" method="POST" data-cafe-confirm data-cafe-confirm-title="Hapus Promo?" data-cafe-confirm-message="Promo {{ $promo->title }} akan dihapus secara permanen." data-cafe-confirm-accept="Ya, Hapus" data-cafe-confirm-variant="danger">
                                     @csrf @method('DELETE')
                                     <button type="submit" class="p-2 rounded-xl text-cafe-muted hover:text-cafe-danger hover:bg-cafe-danger/10 transition-colors" title="Hapus">
                                         <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>

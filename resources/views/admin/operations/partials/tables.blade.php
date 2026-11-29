@@ -131,7 +131,7 @@
                         <button onclick="editTableModal({{ json_encode($table) }})" class="p-2 rounded-xl hover:bg-cafe-beige/60 text-cafe-brown hover:text-cafe-dark transition-colors" title="Edit Meja">
                             <i data-lucide="edit" class="w-4 h-4"></i>
                         </button>
-                        <form action="{{ route('admin.operations.tables.destroy', $table->id) }}" method="POST" onsubmit="return confirm('Hapus meja #{{ $table->number }}?');" class="inline">
+                        <form action="{{ route('admin.operations.tables.destroy', $table->id) }}" method="POST" data-cafe-confirm data-cafe-confirm-title="Hapus Meja #{{ $table->number }}?" data-cafe-confirm-message="Data meja #{{ $table->number }} akan dihapus dari sistem." data-cafe-confirm-accept="Ya, Hapus" data-cafe-confirm-variant="danger" class="inline">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="p-2 rounded-xl hover:bg-cafe-danger/10 text-cafe-danger transition-colors" title="Hapus Meja">
@@ -259,7 +259,7 @@
                 toast.classList.add('translate-y-10', 'opacity-0');
             }, 2500);
         }).catch(err => {
-            alert('URL: ' + text);
+            window.cafeAlert('URL: ' + text, 'Tautan Meja');
         });
     }
 

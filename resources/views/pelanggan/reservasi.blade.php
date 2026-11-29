@@ -630,7 +630,7 @@
 
                 if (selectedTableId === t.id) {
                     clearSelectedTable();
-                    alert(`Perhatian: Meja #${t.number} baru saja terisi oleh pesanan pelanggan.`);
+                    window.cafeAlert(`Meja #${t.number} baru saja terisi oleh pesanan pelanggan lain. Silakan pilih meja lain.`, 'Meja Sudah Terisi');
                 }
             } else if (t.status === 'dipesan') {
                 card.classList.add('border-[#775533]/30', 'bg-[#775533]/10', 'text-[#775533]');
@@ -644,7 +644,7 @@
 
                 if (selectedTableId === t.id) {
                     clearSelectedTable();
-                    alert(`Perhatian: Meja #${t.number} sudah dipesan untuk jam tersebut.`);
+                    window.cafeAlert(`Meja #${t.number} sudah dipesan untuk jam tersebut. Silakan pilih meja lain.`, 'Meja Sudah Dipesan');
                 }
             } else {
                 card.classList.add('border-[#E3DEA4]', 'bg-[#E3DEA4]/30', 'text-[#775533]/50', 'opacity-60', 'cursor-not-allowed');
@@ -663,12 +663,18 @@
         });
     }
 
-    function selectTableCard(tableId, tableNumber, capacity) {
+    async function selectTableCard(tableId, tableNumber, capacity) {
         const partySizeSelect = document.getElementById('party_size');
         const currentParty = partySizeSelect ? parseInt(partySizeSelect.value, 10) : 1;
 
         if (currentParty > capacity) {
-            const konfirmasi = confirm(`Kapasitas Meja #${tableNumber} maksimal ${capacity} orang, sedangkan Anda memilih ${currentParty} orang. Apakah ingin menyesuaikan jumlah tamu menjadi ${capacity} orang?`);
+            const konfirmasi = await window.cafeConfirm({
+                title: 'Sesuaikan Jumlah Tamu?',
+                message: `Kapasitas Meja #${tableNumber} maksimal ${capacity} orang, sedangkan Anda memilih ${currentParty} orang. Sesuaikan jumlah tamu menjadi ${capacity} orang?`,
+                confirmText: 'Ya, Sesuaikan',
+                cancelText: 'Batal',
+                variant: 'primary',
+            });
             if (konfirmasi && partySizeSelect) {
                 partySizeSelect.value = capacity;
             } else {
@@ -764,7 +770,7 @@
             const cap = parseInt(activeCard.getAttribute('data-table-capacity'), 10);
             const party = parseInt(partySelect.value, 10);
             if (party > cap) {
-                alert(`Peringatan: Jumlah tamu (${party} orang) melebihi kapasitas Meja #${activeCard.getAttribute('data-table-number')} (maksimal ${cap} orang).`);
+                window.cafeAlert(`Jumlah tamu (${party} orang) melebihi kapasitas Meja #${activeCard.getAttribute('data-table-number')} (maksimal ${cap} orang).`, 'Kapasitas Meja Terbatas');
             }
         }
     }

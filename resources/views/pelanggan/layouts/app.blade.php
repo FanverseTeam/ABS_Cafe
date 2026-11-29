@@ -130,6 +130,7 @@
         @include('pelanggan.components.footer')
     @endif
 
+    @include('partials.confirm-modal')
     @stack('scripts')
 </body>
 </html>

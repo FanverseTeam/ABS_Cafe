@@ -28,15 +28,22 @@ class PromoController extends Controller
     {
         $bannerRules = $request->hasFile('banner') ? 'nullable|file|max:51200' : 'nullable|string';
 
+        $type = $request->input('type');
+        $valueRules = match ($type) {
+            'persen' => 'required|numeric|min:0|max:100',
+            'buy_x_get_y' => 'nullable|numeric|min:0|max:100',
+            default => 'required|numeric|min:0',
+        };
+
         $request->validate([
             'title' => 'required|string|max:255',
             'code' => 'nullable|string|max:50|unique:promo,code',
             'description' => 'required|string',
             'type' => 'required|in:persen,nominal,buy_x_get_y',
-            'value' => 'required|numeric|min:0',
+            'value' => $valueRules,
             'applies_to' => 'required|in:semua,kategori,menu',
-            'target_category_id' => 'nullable|exists:kategori,id',
-            'target_menu_id' => 'nullable|exists:menu,id',
+            'target_category_id' => 'nullable|required_if:applies_to,kategori|exists:kategori,id',
+            'target_menu_id' => 'nullable|required_if:applies_to,menu|exists:menu,id',
             'start_date' => 'required|date',
             'end_date' => 'required|date|after_or_equal:start_date',
             'banner' => $bannerRules,
@@ -44,6 +51,7 @@ class PromoController extends Controller
         ], [
             'banner.file' => 'Banner harus berupa file gambar valid.',
             'banner.max' => 'Ukuran banner maksimal 50 MB.',
+            'value.max' => 'Persentase diskon maksimal 100%.',
         ]);
 
         $bannerUrl = 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=800&auto=format&fit=crop&q=80';
@@ -53,20 +61,21 @@ class PromoController extends Controller
             $bannerUrl = $request->input('banner');
         }
 
+        $appliesTo = $request->input('applies_to');
         $promo = Promo::create([
             'title' => $request->input('title'),
             'code' => $request->filled('code') ? strtoupper($request->input('code')) : null,
             'description' => $request->input('description'),
-            'type' => $request->input('type'),
-            'value' => $request->input('value'),
-            'applies_to' => $request->input('applies_to'),
-            'target_category_id' => $request->input('target_category_id'),
-            'target_menu_id' => $request->input('target_menu_id'),
+            'type' => $type,
+            'value' => $type === 'buy_x_get_y' ? 100 : $request->input('value'),
+            'applies_to' => $appliesTo,
+            'target_category_id' => $appliesTo === 'kategori' ? $request->input('target_category_id') : null,
+            'target_menu_id' => $appliesTo === 'menu' ? $request->input('target_menu_id') : null,
             'start_date' => $request->input('start_date'),
             'end_date' => $request->input('end_date'),
             'banner' => $bannerUrl,
             'is_active' => $request->boolean('is_active', true),
-            'min_spend' => $request->input('min_spend', 0),
+            'min_spend' => $request->input('min_spend', 0) ?? 0,
         ]);
 
         ActivityLog::create([
@@ -84,15 +93,22 @@ class PromoController extends Controller
     {
         $bannerRules = $request->hasFile('banner') ? 'nullable|file|max:51200' : 'nullable|string';
 
+        $type = $request->input('type');
+        $valueRules = match ($type) {
+            'persen' => 'required|numeric|min:0|max:100',
+            'buy_x_get_y' => 'nullable|numeric|min:0|max:100',
+            default => 'required|numeric|min:0',
+        };
+
         $request->validate([
             'title' => 'required|string|max:255',
             'code' => 'nullable|string|max:50|unique:promo,code,'.$id,
             'description' => 'required|string',
             'type' => 'required|in:persen,nominal,buy_x_get_y',
-            'value' => 'required|numeric|min:0',
+            'value' => $valueRules,
             'applies_to' => 'required|in:semua,kategori,menu',
-            'target_category_id' => 'nullable|exists:kategori,id',
-            'target_menu_id' => 'nullable|exists:menu,id',
+            'target_category_id' => 'nullable|required_if:applies_to,kategori|exists:kategori,id',
+            'target_menu_id' => 'nullable|required_if:applies_to,menu|exists:menu,id',
             'start_date' => 'required|date',
             'end_date' => 'required|date|after_or_equal:start_date',
             'banner' => $bannerRules,
@@ -100,6 +116,7 @@ class PromoController extends Controller
         ], [
             'banner.file' => 'Banner harus berupa file gambar valid.',
             'banner.max' => 'Ukuran banner maksimal 50 MB.',
+            'value.max' => 'Persentase diskon maksimal 100%.',
         ]);
 
         $promo = Promo::findOrFail($id);
@@ -111,20 +128,21 @@ class PromoController extends Controller
             $bannerUrl = $request->input('banner');
         }
 
+        $appliesTo = $request->input('applies_to');
         $promo->update([
             'title' => $request->input('title'),
             'code' => $request->filled('code') ? strtoupper($request->input('code')) : null,
             'description' => $request->input('description'),
-            'type' => $request->input('type'),
-            'value' => $request->input('value'),
-            'applies_to' => $request->input('applies_to'),
-            'target_category_id' => $request->input('target_category_id'),
-            'target_menu_id' => $request->input('target_menu_id'),
+            'type' => $type,
+            'value' => $type === 'buy_x_get_y' ? 100 : $request->input('value'),
+            'applies_to' => $appliesTo,
+            'target_category_id' => $appliesTo === 'kategori' ? $request->input('target_category_id') : null,
+            'target_menu_id' => $appliesTo === 'menu' ? $request->input('target_menu_id') : null,
             'start_date' => $request->input('start_date'),
             'end_date' => $request->input('end_date'),
             'banner' => $bannerUrl,
             'is_active' => $request->boolean('is_active'),
-            'min_spend' => $request->input('min_spend', 0),
+            'min_spend' => $request->input('min_spend', 0) ?? 0,
         ]);
 
         ActivityLog::create([

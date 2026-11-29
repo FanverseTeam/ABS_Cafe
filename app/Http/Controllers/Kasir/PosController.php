@@ -32,7 +32,11 @@ class PosController extends Controller
 
         $tables = Table::orderBy('number')->get();
         $paymentMethods = PaymentMethod::active()->where('code', '!=', 'ewallet')->get();
-        $promos = Promo::running()->get();
+        $promos = Promo::running()
+            ->where('type', '!=', 'non_diskon')
+            ->get()
+            ->filter(fn (Promo $p) => $p->remainingQuota() === null || $p->remainingQuota() > 0)
+            ->values();
 
         // Pesanan yang ditahan hari ini: belum dibayar & belum selesai
         $heldOrders = Order::with('items')->unpaid()
@@ -67,12 +71,23 @@ class PosController extends Controller
         try {
             $built = $this->orders->buildLines($cart);
             $voucherInput = trim($request->input('voucher', '')) ?: null;
+            $promo = null;
+            $discount = 0.0;
+            $voucherError = null;
+
             if ($voucherInput) {
-                $promo = $this->orders->findPromo($voucherInput);
+                try {
+                    $promo = $this->orders->findPromo($voucherInput);
+                    ['discount' => $discount] = $this->orders->calculateDiscount($promo, $built['items'], $built['subtotal']);
+                } catch (ValidationException $ve) {
+                    $promo = null;
+                    $discount = 0.0;
+                    $voucherError = collect($ve->errors())->flatten()->first();
+                }
             } else {
                 $promo = $this->orders->resolveBestAutoPromo($built['items'], $built['subtotal']);
+                ['discount' => $discount] = $this->orders->calculateDiscount($promo, $built['items'], $built['subtotal']);
             }
-            ['discount' => $discount] = $this->orders->calculateDiscount($promo, $built['items'], $built['subtotal']);
 
             $serviceActive = (bool) CafeSetting::get('service_charge_active', 0);
             $service = $serviceActive ? round(($built['subtotal'] - $discount) * (float) CafeSetting::get('service_charge_percent', 5) / 100, 2) : 0;
@@ -87,6 +102,7 @@ class PosController extends Controller
                 'voucher' => $promo?->code ?: $promo?->title,
                 'promo_title' => $promo?->title,
                 'is_auto_promo' => empty($voucherInput) && $promo !== null,
+                'voucher_error' => $voucherError,
             ]);
         } catch (ValidationException $e) {
             return response()->json(['ok' => false, 'message' => collect($e->errors())->flatten()->first()], 422);

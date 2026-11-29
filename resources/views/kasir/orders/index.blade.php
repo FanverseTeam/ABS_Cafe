@@ -340,13 +340,26 @@ function closeOrderModal() {
 }
 
 function confirmCancel(event) {
-    const reason = event.target.querySelector('input[name="cancel_reason"]').value.trim();
-    if (! reason) return false;
-    if (! confirm('Yakin membatalkan pesanan ini? Alasan: ' + reason)) {
-        event.preventDefault();
-        return false;
+    const form = event.target;
+    if (form.dataset.confirmed === '1') {
+        return true;
     }
-    return true;
+    const reason = form.querySelector('input[name="cancel_reason"]').value.trim();
+    if (! reason) return false;
+    event.preventDefault();
+    window.cafeConfirm({
+        title: 'Batalkan Pesanan?',
+        message: 'Yakin membatalkan pesanan ini? Alasan: ' + reason,
+        confirmText: 'Ya, Batalkan',
+        cancelText: 'Tidak',
+        variant: 'danger',
+    }).then((ok) => {
+        if (ok) {
+            form.dataset.confirmed = '1';
+            form.submit();
+        }
+    });
+    return false;
 }
 </script>
 @endsection

@@ -429,9 +429,9 @@
                             <div class="flex items-center gap-1.5 flex-wrap">
                                 <span class="font-bold text-xs text-[#290024] break-words" x-text="activePromo.title"></span>
                                 <span x-show="activePromo.code" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#290024] text-[#E3DEA4] break-all" x-text="activePromo.code"></span>
-                                <template x-if="activePromo.type === 'buy_x_get_y' && activePromo.buy_qty && activePromo.get_qty">
+                                <template x-if="activePromo.type === 'buy_x_get_y'">
                                     <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-[#D4954D]/20 border border-[#D4954D]/40 text-[#D4954D] font-bold"
-                                          x-text="'Beli ' + activePromo.buy_qty + ' Gratis ' + activePromo.get_qty"></span>
+                                          x-text="'Beli ' + (activePromo.buy_qty || 2) + ' Gratis ' + (activePromo.get_qty || 1)"></span>
                                 </template>
                             </div>
                             <p class="text-[11px] text-[#775533] mt-0.5 break-words">
@@ -460,12 +460,12 @@
                                     <div class="flex items-center gap-1.5 flex-wrap">
                                         <span class="font-bold text-xs text-[#290024]" x-text="p.title"></span>
                                         <span x-show="p.code" class="text-[9px] font-mono px-1 rounded bg-[#E3DEA4] text-[#290024]" x-text="p.code"></span>
-                                        <template x-if="p.type === 'buy_x_get_y' && p.buy_qty && p.get_qty">
-                                            <span class="text-[9px] px-1.5 py-0.2 rounded-full bg-[#D4954D]/20 border border-[#D4954D]/40 text-[#D4954D] font-bold"
-                                                  x-text="'Beli ' + p.buy_qty + ' Gratis ' + p.get_qty"></span>
+                                        <template x-if="p.type === 'buy_x_get_y'">
+                                            <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-[#D4954D]/20 border border-[#D4954D]/40 text-[#D4954D] font-bold"
+                                                  x-text="'Beli ' + (p.buy_qty || 2) + ' Gratis ' + (p.get_qty || 1)"></span>
                                         </template>
-                                        <template x-if="isPromoEligible(p) && p.type !== 'buy_x_get_y'">
-                                            <span class="text-[9px] px-1.5 py-0.2 rounded-full bg-green-100 text-green-800 font-semibold">
+                                        <template x-if="isPromoEligible(p)">
+                                            <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-green-100 text-green-800 font-semibold">
                                                 Syarat Terpenuhi
                                             </span>
                                         </template>
@@ -805,7 +805,6 @@ function cartPage() {
         voucherMessage: '',
         voucherMessageSuccess: false,
         noPromo: false,
-        promoEnabled: true, // Toggle untuk aktif/nonaktif promo
 
         initCart() {
             this.loadCart();
@@ -843,7 +842,7 @@ function cartPage() {
         goToStep(targetStep) {
             if (targetStep === 2) {
                 if (this.cart.length === 0) {
-                    alert('Keranjang belanja Anda masih kosong.');
+                    window.cafeAlert('Keranjang belanja Anda masih kosong.', 'Keranjang Kosong');
                     return;
                 }
             }
@@ -874,8 +873,15 @@ function cartPage() {
             }
         },
 
-        removeItem(index) {
-            if (confirm('Hapus menu ini dari pesanan?')) {
+        async removeItem(index) {
+            const ok = await window.cafeConfirm({
+                title: 'Hapus Menu?',
+                message: 'Hapus menu ini dari pesanan Anda?',
+                confirmText: 'Ya, Hapus',
+                cancelText: 'Batal',
+                variant: 'danger',
+            });
+            if (ok) {
                 this.cart.splice(index, 1);
                 this.saveCart();
                 if (this.cart.length === 0) {
@@ -885,8 +891,15 @@ function cartPage() {
             }
         },
 
-        clearCart() {
-            if (confirm('Kosongkan semua menu pesanan?')) {
+        async clearCart() {
+            const ok = await window.cafeConfirm({
+                title: 'Kosongkan Keranjang?',
+                message: 'Semua menu di daftar pesanan Anda akan dihapus.',
+                confirmText: 'Ya, Kosongkan',
+                cancelText: 'Batal',
+                variant: 'danger',
+            });
+            if (ok) {
                 this.cart = [];
                 this.saveCart();
                 this.step = 1;
@@ -928,23 +941,56 @@ function cartPage() {
             return this.availablePromos.filter(p => p.id !== activeId);
         },
 
+        _isItemEligibleForPromo(item, p) {
+            if (!p) return false;
+            const mId = item.menu_id || item.id;
+            if (p.applies_to === 'menu' && p.target_menu_id) {
+                return mId == p.target_menu_id;
+            }
+            if (p.applies_to === 'kategori' && p.target_category_id) {
+                return Boolean(this.menuCategories && this.menuCategories[mId] == p.target_category_id);
+            }
+            return true;
+        },
+
+        _eligibleSubtotal(p) {
+            return this.cart.reduce((sum, item) => {
+                if (!this._isItemEligibleForPromo(item, p)) return sum;
+                const price = parseFloat(item.harga) || 0;
+                const qty = parseInt(item.jumlah) || 0;
+                return sum + (price * qty);
+            }, 0);
+        },
+
+        _buyXGetYEligibleUnits(p) {
+            const units = [];
+            for (const item of this.cart) {
+                if (!this._isItemEligibleForPromo(item, p)) continue;
+                const price = parseFloat(item.harga) || 0;
+                const qty = parseInt(item.jumlah) || 0;
+                for (let i = 0; i < qty; i++) {
+                    units.push(price);
+                }
+            }
+            return units;
+        },
+
         isPromoEligible(p) {
             if (!p || p.type === 'non_diskon') return false;
             if (p.quota !== null && p.quota !== undefined && p.quota <= 0) return false;
             const minSpend = parseFloat(p.min_spend) || 0;
             if (this.subtotal < minSpend) return false;
 
-            if (p.target_menu_id) {
-                const hasMenu = this.cart.some(item => (item.menu_id || item.id) == p.target_menu_id);
-                if (!hasMenu) return false;
+            // Cek applies_to: jika khusus menu atau kategori tertentu, harus ada item yang sesuai di keranjang
+            if ((p.applies_to === 'menu' && p.target_menu_id) || (p.applies_to === 'kategori' && p.target_category_id)) {
+                const hasEligible = this.cart.some(item => this._isItemEligibleForPromo(item, p));
+                if (!hasEligible) return false;
             }
 
-            if (p.target_category_id) {
-                const hasCat = this.cart.some(item => {
-                    const mId = item.menu_id || item.id;
-                    return this.menuCategories && this.menuCategories[mId] == p.target_category_id;
-                });
-                if (!hasCat) return false;
+            // Khusus buy_x_get_y: backend menggunakan intdiv(jumlah_unit, 3) >= 1 → butuh minimal 3 unit eligible
+            if (p.type === 'buy_x_get_y') {
+                const eligibleUnits = this._buyXGetYEligibleUnits(p);
+                if (eligibleUnits.length < 3) return false;
             }
 
             return true;
@@ -959,7 +1005,13 @@ function cartPage() {
             if (minSpend > 0 && this.subtotal < minSpend) {
                 return 'Min. belanja ' + this.formatRupiah(minSpend) + ' (Kurang ' + this.formatRupiah(minSpend - this.subtotal) + ')';
             }
-            if (p.target_menu_id || p.target_category_id) {
+            if (p.type === 'buy_x_get_y') {
+                const units = this._buyXGetYEligibleUnits(p);
+                if (units.length < 3) {
+                    return 'Perlu minimal 3 item' + (p.applies_to === 'menu' || p.applies_to === 'kategori' ? ' yang sesuai' : '') + ' (ada ' + units.length + ')';
+                }
+            }
+            if ((p.applies_to === 'menu' && p.target_menu_id) || (p.applies_to === 'kategori' && p.target_category_id)) {
                 return 'Khusus menu atau kategori tertentu';
             }
             return 'Belum memenuhi syarat promo';
@@ -969,30 +1021,34 @@ function cartPage() {
             if (!p) return '';
             if (p.type === 'persen') return 'Diskon ' + p.value + '%';
             if (p.type === 'nominal') return 'Potongan ' + this.formatRupiah(p.value);
-            if (p.type === 'buy_x_get_y') return 'Promo Hemat Porsi';
+            if (p.type === 'buy_x_get_y') return 'Beli 2 Gratis 1';
             return 'Promo Spesial';
         },
 
         computeDiscountForPromo(p) {
             if (!this.isPromoEligible(p)) return 0;
             const sub = this.subtotal;
-            let val = parseFloat(p.value) || 0;
+            const eligibleSub = this._eligibleSubtotal(p);
+            const val = parseFloat(p.value) || 0;
             let disc = 0;
 
             if (p.type === 'nominal') {
-                disc = Math.min(val, sub);
+                disc = Math.min(val, eligibleSub);
             } else if (p.type === 'persen') {
-                disc = Math.min(sub, Math.round(sub * (val / 100)));
+                disc = Math.round(eligibleSub * (val / 100));
             } else if (p.type === 'buy_x_get_y') {
-                disc = Math.min(val, sub);
+                const units = this._buyXGetYEligibleUnits(p);
+                const freeCount = Math.floor(units.length / 3);
+                if (freeCount >= 1) {
+                    const sorted = units.slice().sort((a, b) => a - b);
+                    disc = sorted.slice(0, freeCount).reduce((sum, price) => sum + price, 0);
+                }
             }
 
-            return Math.max(0, disc);
+            return Math.max(0, Math.min(disc, sub));
         },
 
         get activePromo() {
-            // Jika promo dinonaktifkan, kembalikan null
-            if (!this.promoEnabled) return null;
             if (this.noPromo) return null;
 
             // Jika user memilih promo via ID tertentu
@@ -1062,11 +1118,7 @@ function cartPage() {
             }
 
             if (!this.isPromoEligible(found)) {
-                if (this.subtotal < (parseFloat(found.min_spend) || 0)) {
-                    this.voucherMessage = 'Belum memenuhi syarat minimal belanja ' + this.formatRupiah(found.min_spend) + '.';
-                } else {
-                    this.voucherMessage = 'Menu di keranjang belum memenuhi syarat promo ini.';
-                }
+                this.voucherMessage = this.getPromoIneligibleReason(found);
                 this.voucherMessageSuccess = false;
                 return;
             }
@@ -1084,26 +1136,26 @@ function cartPage() {
 
         async submitOrder() {
             if (!this.cafeIsOpen) {
-                alert('Mohon maaf, kafe sedang tutup. Pemesanan tidak dapat dilakukan saat ini.');
+                await window.cafeAlert('Mohon maaf, kafe sedang tutup. Pemesanan tidak dapat dilakukan saat ini.', 'Kafe Sedang Tutup');
                 return;
             }
             if (!this.customerName.trim()) {
-                alert('Silakan masukkan nama Anda.');
+                await window.cafeAlert('Silakan masukkan nama Anda terlebih dahulu.', 'Nama Belum Diisi');
                 return;
             }
 
             if (!this.customerPhone || !this.customerPhone.trim()) {
-                alert('Silakan masukkan nomor WhatsApp / HP Anda.');
+                await window.cafeAlert('Silakan masukkan nomor WhatsApp / HP Anda.', 'Nomor HP Belum Diisi');
                 return;
             }
 
             if (this.orderType === 'dine_in' && !this.tableNumber) {
-                alert('Silakan pilih nomor meja untuk pesanan santap di tempat (Dine In).');
+                await window.cafeAlert('Silakan pilih nomor meja untuk pesanan santap di tempat (Dine In).', 'Nomor Meja Belum Dipilih');
                 return;
             }
 
             if (this.cart.length === 0) {
-                alert('Keranjang belanja Anda masih kosong.');
+                await window.cafeAlert('Keranjang belanja Anda masih kosong.', 'Keranjang Kosong');
                 this.step = 1;
                 return;
             }
@@ -1118,9 +1170,9 @@ function cartPage() {
                     table_number: this.orderType === 'dine_in' ? (this.tableNumber ? parseInt(this.tableNumber) : null) : null,
                     notes: this.orderNotes ? this.orderNotes.trim() : null,
                     items: this.cart,
-                    promo_id: (this.promoEnabled && this.activePromo) ? this.activePromo.id : null,
-                    voucher_code: (this.promoEnabled && this.activePromo) ? (this.appliedVoucherCode || this.activePromo.code) : null,
-                    no_promo: (!this.promoEnabled || this.noPromo) ? 1 : 0
+                    promo_id: this.activePromo ? this.activePromo.id : null,
+                    voucher_code: this.activePromo ? (this.appliedVoucherCode || this.activePromo.code) : null,
+                    no_promo: this.noPromo ? 1 : 0
                 };
 
                 const response = await fetch("{{ route('pelanggan.pesanan.store') }}", {
@@ -1139,10 +1191,10 @@ function cartPage() {
                     localStorage.removeItem('abscafe_cart');
                     window.location.href = result.redirect_url;
                 } else {
-                    alert(result.message || 'Terjadi kendala saat memproses pesanan.');
+                    await window.cafeAlert(result.message || 'Terjadi kendala saat memproses pesanan.', 'Gagal Memproses Pesanan');
                 }
             } catch (error) {
-                alert('Koneksi terputus. Silakan coba kembali.');
+                await window.cafeAlert('Koneksi terputus. Silakan coba kembali.', 'Koneksi Bermasalah');
             } finally {
                 this.isSubmitting = false;
             }

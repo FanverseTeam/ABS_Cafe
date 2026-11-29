@@ -188,8 +188,8 @@ class OrderService
         $eligible = $this->eligibleSubtotal($promo, $items);
 
         $discount = match ($promo->type) {
-            'persen' => round($eligible * (float) $promo->value / 100, 2),
-            'nominal' => min((float) $promo->value, $eligible),
+            'persen' => round($eligible * min(100.0, max(0.0, (float) $promo->value)) / 100, 2),
+            'nominal' => min(max(0.0, (float) $promo->value), $eligible),
             'buy_x_get_y' => $this->buyXGetYDiscount($promo, $items),
             default => 0.0,
         };

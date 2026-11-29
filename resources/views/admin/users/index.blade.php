@@ -187,7 +187,7 @@
                             <i data-lucide="edit" class="w-3.5 h-3.5"></i>
                         </button>
                         @if($user->id !== Auth::id())
-                            <form action="{{ route('admin.users.destroy', $user->id) }}" method="POST" onsubmit="return confirm('Hapus pengguna ini?');" class="inline">
+                            <form action="{{ route('admin.users.destroy', $user->id) }}" method="POST" data-cafe-confirm data-cafe-confirm-title="Hapus Pengguna?" data-cafe-confirm-message="Akun pengguna ini akan dihapus dari sistem." data-cafe-confirm-accept="Ya, Hapus" data-cafe-confirm-variant="danger" class="inline">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="p-2 rounded-full bg-cafe-danger/10 text-cafe-danger hover:bg-cafe-danger/20" title="Hapus">
@@ -268,7 +268,7 @@
 
                                     <!-- Delete -->
                                     @if($user->id !== Auth::id())
-                                        <form action="{{ route('admin.users.destroy', $user->id) }}" method="POST" onsubmit="return confirm('Hapus pengguna ini?');" class="inline">
+                                        <form action="{{ route('admin.users.destroy', $user->id) }}" method="POST" data-cafe-confirm data-cafe-confirm-title="Hapus Pengguna?" data-cafe-confirm-message="Akun pengguna ini akan dihapus dari sistem." data-cafe-confirm-accept="Ya, Hapus" data-cafe-confirm-variant="danger" class="inline">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="p-1.5 rounded-full hover:bg-cafe-danger/10 text-cafe-danger" title="Hapus">

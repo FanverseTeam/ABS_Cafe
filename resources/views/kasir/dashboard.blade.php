@@ -90,7 +90,7 @@
                 <span>Buat Pesanan Sekarang</span>
             </a>
         @else
-            <button type="button" onclick="document.getElementById('penjaga_kasir_name')?.focus(); alert('Pilih nama penjaga kasir yang bertugas terlebih dahulu pada form di atas!');" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#E3DEA4] text-[#290024] text-xs font-bold shadow-md transition-all active:scale-95 shrink-0">
+            <button type="button" onclick="document.getElementById('penjaga_kasir_name')?.focus(); window.cafeAlert('Pilih nama penjaga kasir yang bertugas terlebih dahulu pada form di atas!', 'Penjaga Belum Dipilih');" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#E3DEA4] text-[#290024] text-xs font-bold shadow-md transition-all active:scale-95 shrink-0">
                 <i data-lucide="alert-triangle" class="w-4 h-4 text-[#775533]"></i>
                 <span>Pilih Penjaga Kasir Dahulu</span>
             </button>
@@ -226,7 +226,7 @@
                                         </button>
                                     </form>
                                 @else
-                                    <button type="button" onclick="document.getElementById('penjaga_kasir_name')?.focus(); alert('Wajib memilih nama penjaga kasir yang bertugas di bagian atas sebelum menerima pesanan!');" class="mt-1 px-3.5 py-1.5 rounded-full bg-cafe-beige/70 text-cafe-dark text-[11px] font-semibold hover:bg-cafe-beige transition-colors">
+                                    <button type="button" onclick="document.getElementById('penjaga_kasir_name')?.focus(); window.cafeAlert('Wajib memilih nama penjaga kasir yang bertugas di bagian atas sebelum menerima pesanan!', 'Penjaga Belum Dipilih');" class="mt-1 px-3.5 py-1.5 rounded-full bg-cafe-beige/70 text-cafe-dark text-[11px] font-semibold hover:bg-cafe-beige transition-colors">
                                         <i data-lucide="alert-triangle" class="w-3 h-3 inline-block -mt-0.5 text-cafe-warning"></i> Pilih Penjaga
                                     </button>
                                 @endif

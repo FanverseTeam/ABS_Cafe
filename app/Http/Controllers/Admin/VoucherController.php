@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\Category;
+use App\Models\Menu;
 use App\Models\Promo;
 use App\Support\HeicConverter;
 use Illuminate\Http\Request;
@@ -26,10 +27,12 @@ class VoucherController extends Controller
     {
         $promo = new Promo;
         $categories = Category::where('is_active', true)->orderBy('name')->get();
+        $menus = Menu::orderBy('name')->get();
 
         return view('promos.form', [
             'promo' => $promo,
             'categories' => $categories,
+            'menus' => $menus,
             'isEdit' => false,
             'action' => route('admin.vouchers.store'),
             'backUrl' => route('admin.vouchers.index'),
@@ -42,10 +45,12 @@ class VoucherController extends Controller
     {
         $promo = $promo instanceof Promo ? $promo : Promo::findOrFail($promo);
         $categories = Category::where('is_active', true)->orderBy('name')->get();
+        $menus = Menu::orderBy('name')->get();
 
         return view('promos.form', [
             'promo' => $promo,
             'categories' => $categories,
+            'menus' => $menus,
             'isEdit' => true,
             'action' => route('admin.vouchers.update', $promo->id),
             'backUrl' => route('admin.vouchers.index'),
@@ -73,6 +78,7 @@ class VoucherController extends Controller
             'value' => $validated['value'],
             'applies_to' => $validated['applies_to'],
             'target_category_id' => $validated['target_category_id'] ?? null,
+            'target_menu_id' => $validated['target_menu_id'] ?? null,
             'start_date' => $validated['start_date'],
             'end_date' => $validated['end_date'],
             'banner' => $bannerUrl,
@@ -112,6 +118,7 @@ class VoucherController extends Controller
             'value' => $validated['value'],
             'applies_to' => $validated['applies_to'],
             'target_category_id' => $validated['target_category_id'] ?? null,
+            'target_menu_id' => $validated['target_menu_id'] ?? null,
             'start_date' => $validated['start_date'],
             'end_date' => $validated['end_date'],
             'banner' => $bannerUrl,
@@ -190,19 +197,28 @@ class VoucherController extends Controller
             $validated['value'] = 0;
             $validated['applies_to'] = 'semua';
             $validated['target_category_id'] = null;
+            $validated['target_menu_id'] = null;
             $validated['min_spend'] = 0;
 
             return $validated;
         }
+
+        $type = $request->input('type');
+        $valueRules = match ($type) {
+            'persen' => 'required|numeric|min:0|max:100',
+            'buy_x_get_y' => 'nullable|numeric|min:0|max:100',
+            default => 'required|numeric|min:0',
+        };
 
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'code' => 'nullable|string|max:50|unique:promo,code'.($ignoreId ? ','.$ignoreId : ''),
             'description' => 'required|string',
             'type' => 'required|in:persen,nominal,buy_x_get_y',
-            'value' => 'required|numeric|min:0',
+            'value' => $valueRules,
             'applies_to' => 'required|in:semua,kategori,menu',
             'target_category_id' => 'nullable|required_if:applies_to,kategori|exists:kategori,id',
+            'target_menu_id' => 'nullable|required_if:applies_to,menu|exists:menu,id',
             'start_date' => 'required|date',
             'end_date' => 'required|date|after_or_equal:start_date',
             'banner' => $bannerRules,
@@ -218,9 +234,12 @@ class VoucherController extends Controller
             'value.required' => 'Nilai diskon wajib diisi.',
             'value.numeric' => 'Nilai diskon harus berupa angka.',
             'value.min' => 'Nilai diskon minimal 0.',
+            'value.max' => 'Persentase diskon maksimal 100%.',
             'applies_to.required' => 'Ketentuan berlaku untuk wajib dipilih.',
             'target_category_id.required_if' => 'Kategori target wajib dipilih jika promo berlaku untuk kategori.',
             'target_category_id.exists' => 'Kategori target yang dipilih tidak valid.',
+            'target_menu_id.required_if' => 'Menu target wajib dipilih jika promo berlaku untuk menu.',
+            'target_menu_id.exists' => 'Menu target yang dipilih tidak valid.',
             'start_date.required' => 'Tanggal mulai wajib diisi.',
             'start_date.date' => 'Format tanggal mulai tidak valid.',
             'end_date.required' => 'Tanggal selesai wajib diisi.',
@@ -231,6 +250,15 @@ class VoucherController extends Controller
         ]);
 
         $validated['code'] = $request->filled('code') ? strtoupper((string) $request->input('code')) : null;
+        if ($validated['type'] === 'buy_x_get_y') {
+            $validated['value'] = 100;
+        }
+        if ($validated['applies_to'] !== 'kategori') {
+            $validated['target_category_id'] = null;
+        }
+        if ($validated['applies_to'] !== 'menu') {
+            $validated['target_menu_id'] = null;
+        }
 
         return $validated;
     }

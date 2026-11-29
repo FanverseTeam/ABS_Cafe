@@ -79,7 +79,7 @@
                         <button onclick="editTableModal({{ json_encode($table) }})" class="p-1.5 rounded-full hover:bg-cafe-beige/60 text-cafe-brown hover:text-cafe-dark transition-colors" title="Edit Meja">
                             <i data-lucide="edit" class="w-3.5 h-3.5"></i>
                         </button>
-                        <form action="{{ route('admin.tables.destroy', $table->id) }}" method="POST" onsubmit="return confirm('Hapus meja #{{ $table->number }}?');" class="inline">
+                        <form action="{{ route('admin.tables.destroy', $table->id) }}" method="POST" data-cafe-confirm data-cafe-confirm-title="Hapus Meja #{{ $table->number }}?" data-cafe-confirm-message="Data meja #{{ $table->number }} akan dihapus dari sistem." data-cafe-confirm-accept="Ya, Hapus" data-cafe-confirm-variant="danger" class="inline">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="p-1.5 rounded-full hover:bg-cafe-danger/10 text-cafe-danger transition-colors" title="Hapus Meja">

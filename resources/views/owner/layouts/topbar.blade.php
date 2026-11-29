@@ -127,7 +127,7 @@
                 </div>
 
                 <div class="py-1 space-y-0.5">
-                    <button type="button" onclick="alert('Penggantian kata sandi dikelola oleh Administrator.')" role="menuitem" class="w-full flex min-h-[44px] items-center gap-2.5 px-3 py-2.5 text-xs text-cafe-text hover:bg-cafe-cream rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cafe-gold/70 text-left">
+                    <button type="button" onclick="window.cafeAlert('Penggantian kata sandi dikelola oleh Administrator.', 'Info Kata Sandi')" role="menuitem" class="w-full flex min-h-[44px] items-center gap-2.5 px-3 py-2.5 text-xs text-cafe-text hover:bg-cafe-cream rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cafe-gold/70 text-left">
                         <i data-lucide="key-round" class="w-4 h-4 text-cafe-muted shrink-0"></i>
                         <span>Ganti Password</span>
                     </button>

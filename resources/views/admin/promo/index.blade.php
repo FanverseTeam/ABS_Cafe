@@ -52,11 +52,13 @@
                         <div class="absolute top-3 right-3">
                             <span class="px-3 py-1 rounded-full bg-cafe-gold text-cafe-dark text-[10px] font-bold shadow-sm">
                                 @if($promo->type === 'persen')
-                                    Diskon {{ intval($promo->value) }}%
+                                    Diskon {{ rtrim(rtrim(number_format((float) $promo->value, 2, '.', ''), '0'), '.') }}%
                                 @elseif($promo->type === 'nominal')
                                     Potongan Rp {{ number_format($promo->value, 0, ',', '.') }}
+                                @elseif($promo->type === 'buy_x_get_y')
+                                    Beli 2 Gratis 1
                                 @else
-                                    Buy 2 Get 1 Free
+                                    Promo Spesial
                                 @endif
                             </span>
                         </div>
@@ -99,7 +101,7 @@
                         <button onclick="editPromoModal({{ json_encode($promo) }})" class="p-1.5 rounded-full text-cafe-brown hover:text-cafe-dark hover:bg-cafe-beige/60 transition-colors" title="Edit Promo">
                             <i data-lucide="edit" class="w-3.5 h-3.5"></i>
                         </button>
-                        <form action="{{ route('admin.promo.destroy', $promo->id) }}" method="POST" onsubmit="return confirm('Hapus promo ini?');" class="inline">
+                        <form action="{{ route('admin.promo.destroy', $promo->id) }}" method="POST" data-cafe-confirm data-cafe-confirm-title="Hapus Promo?" data-cafe-confirm-message="Promo ini akan dihapus secara permanen." data-cafe-confirm-accept="Ya, Hapus" data-cafe-confirm-variant="danger" class="inline">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="p-1.5 rounded-full text-cafe-danger hover:bg-cafe-danger/10 transition-colors" title="Hapus Promo">
