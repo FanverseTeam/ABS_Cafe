@@ -55,9 +55,11 @@
         $logoSrc .= '?v=' . filemtime(public_path(ltrim($configuredLogo, '/')));
     }
 
-    $badgeStyle = (! $onDark && ! $thermal)
-        ? 'background-color:#290024;padding:' . ($sizeConfig['padding'] ?? 4) . 'px;border:1px solid rgba(212,149,77,0.35);'
-        : 'background-color:transparent;';
+    $badgeStyle = match (true) {
+        $thermal => 'background-color:#000000;padding:' . ($sizeConfig['padding'] ?? 4) . 'px;-webkit-print-color-adjust:exact;print-color-adjust:exact;',
+        ! $onDark => 'background-color:#290024;padding:' . ($sizeConfig['padding'] ?? 4) . 'px;border:1px solid rgba(212,149,77,0.35);',
+        default => 'background-color:transparent;',
+    };
 
     $titleColor = $onDark ? '#F2F5E2' : '#290024';
     $subtitleColor = $onDark ? '#D4954D' : '#775533';
