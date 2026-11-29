@@ -259,8 +259,12 @@ class MenuController extends Controller
             'category_id' => 'required|exists:kategori,id',
             'price' => 'required|numeric|min:0',
             'description' => 'nullable|string',
-            'image_file' => 'nullable|file|max:51200|extensions:jpg,jpeg,png,webp,gif,svg,bmp,avif,heic,heif,tiff,tif,ico',
+            'image_file' => 'nullable|file|max:51200|extensions:jpg,jpeg,png,webp,gif,svg,bmp,avif,heic,heif,tiff,tif,ico,jfif,pjpeg,jpe',
             'variants' => 'nullable|array',
+        ], [
+            'image_file.file' => 'Foto menu harus berupa file gambar valid.',
+            'image_file.extensions' => 'Format foto menu harus berupa gambar (JPEG, JPG, PNG, WebP, GIF, BMP, HEIC, dll).',
+            'image_file.max' => 'Ukuran foto menu maksimal 50 MB.',
         ]);
     }
 }

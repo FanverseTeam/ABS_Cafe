@@ -145,6 +145,7 @@ class WebsiteController extends Controller
     public function updateProfile(Request $request)
     {
         $request->validate([
+            'cafe_logo' => 'nullable|file|max:51200|extensions:jpg,jpeg,png,webp,gif,svg,bmp,avif,heic,heif,tiff,tif,ico,jfif,pjpeg,jpe',
             'peta_lat' => ['nullable', 'numeric', 'between:-90,90'],
             'peta_lng' => ['nullable', 'numeric', 'between:-180,180'],
             'cafe_maps_url' => [
@@ -186,6 +187,9 @@ class WebsiteController extends Controller
             ],
             'whatsapp_pesan' => ['nullable', 'string', 'max:200'],
         ], [
+            'cafe_logo.file' => 'Logo harus berupa berkas gambar yang valid.',
+            'cafe_logo.extensions' => 'Format logo harus berupa berkas gambar (JPEG, JPG, PNG, WebP, SVG, HEIC, dll).',
+            'cafe_logo.max' => 'Ukuran logo maksimal 50 MB.',
             'peta_lat.numeric' => 'Latitude harus berupa angka.',
             'peta_lat.between' => 'Latitude harus antara -90 dan 90.',
             'peta_lng.numeric' => 'Longitude harus berupa angka.',
@@ -437,11 +441,11 @@ class WebsiteController extends Controller
 
         $request->validate([
             'slot' => 'required|string|in:'.implode(',', $allowedSlots),
-            'photo' => 'required|file|max:51200|extensions:jpg,jpeg,png,webp,gif,svg,bmp,avif,heic,heif,tiff,tif,ico',
+            'photo' => 'required|file|max:51200|extensions:jpg,jpeg,png,webp,gif,svg,bmp,avif,heic,heif,tiff,tif,ico,jfif,pjpeg,jpe',
         ], [
             'photo.required' => 'Pilih file foto untuk diupload.',
             'photo.file' => 'File harus berupa gambar.',
-            'photo.extensions' => 'Format foto harus berupa file gambar (JPG, PNG, WebP, HEIC, HEIF, AVIF, dll).',
+            'photo.extensions' => 'Format foto harus berupa file gambar (JPEG, JPG, PNG, WebP, HEIC, HEIF, AVIF, dll).',
             'photo.max' => 'Ukuran foto maksimal 50 MB.',
         ]);
 
@@ -455,7 +459,7 @@ class WebsiteController extends Controller
         }
 
         // Hapus file lama dengan ekstensi berbeda
-        $extensions = ['webp', 'jpg', 'jpeg', 'png', 'heic', 'heif', 'avif', 'gif', 'bmp', 'svg', 'tiff', 'tif', 'ico'];
+        $extensions = ['webp', 'jpg', 'jpeg', 'png', 'heic', 'heif', 'avif', 'gif', 'bmp', 'svg', 'tiff', 'tif', 'ico', 'jfif', 'pjpeg', 'jpe'];
         foreach ($extensions as $ext) {
             $oldFile = $targetDir.DIRECTORY_SEPARATOR."{$slot}.{$ext}";
             if (File::exists($oldFile)) {
@@ -497,7 +501,7 @@ class WebsiteController extends Controller
         }
 
         $targetDir = public_path('images/pelanggan');
-        $extensions = ['webp', 'jpg', 'jpeg', 'png', 'heic', 'heif', 'avif', 'gif', 'bmp', 'svg', 'tiff', 'tif', 'ico'];
+        $extensions = ['webp', 'jpg', 'jpeg', 'png', 'heic', 'heif', 'avif', 'gif', 'bmp', 'svg', 'tiff', 'tif', 'ico', 'jfif', 'pjpeg', 'jpe'];
         $deleted = false;
 
         foreach ($extensions as $ext) {
@@ -536,12 +540,12 @@ class WebsiteController extends Controller
     public function addGalleryPhoto(Request $request)
     {
         $request->validate([
-            'photo' => 'required|file|max:51200|extensions:jpg,jpeg,png,webp,gif,svg,bmp,avif,heic,heif,tiff,tif,ico',
+            'photo' => 'required|file|max:51200|extensions:jpg,jpeg,png,webp,gif,svg,bmp,avif,heic,heif,tiff,tif,ico,jfif,pjpeg,jpe',
             'title' => 'nullable|string|max:100',
         ], [
             'photo.required' => 'Pilih file foto galeri untuk diupload.',
             'photo.file' => 'File harus berupa gambar.',
-            'photo.extensions' => 'Format foto harus berupa file gambar (JPG, PNG, WebP, HEIC, HEIF, AVIF, dll).',
+            'photo.extensions' => 'Format foto harus berupa file gambar (JPEG, JPG, PNG, WebP, HEIC, HEIF, AVIF, dll).',
             'photo.max' => 'Ukuran foto maksimal 50 MB.',
         ]);
 
@@ -591,10 +595,10 @@ class WebsiteController extends Controller
     {
         $request->validate([
             'title' => 'nullable|string|max:100',
-            'photo' => 'nullable|file|max:51200|extensions:jpg,jpeg,png,webp,gif,svg,bmp,avif,heic,heif,tiff,tif,ico',
+            'photo' => 'nullable|file|max:51200|extensions:jpg,jpeg,png,webp,gif,svg,bmp,avif,heic,heif,tiff,tif,ico,jfif,pjpeg,jpe',
         ], [
             'photo.file' => 'File harus berupa gambar.',
-            'photo.extensions' => 'Format foto harus berupa file gambar (JPG, PNG, WebP, HEIC, HEIF, AVIF, dll).',
+            'photo.extensions' => 'Format foto harus berupa file gambar (JPEG, JPG, PNG, WebP, HEIC, HEIF, AVIF, dll).',
             'photo.max' => 'Ukuran foto maksimal 50 MB.',
         ]);
 

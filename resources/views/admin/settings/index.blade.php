@@ -55,10 +55,12 @@
                 <div class="space-y-1">
                     <label class="font-semibold text-cafe-dark">Upload Logo Website dari Galeri</label>
                     <div class="flex flex-col gap-3 rounded-xl border border-cafe-beige bg-[#F2F5E2]/60 p-3 sm:flex-row sm:items-center">
-                        <x-logo size="sm" :show-text="false" />
+                        <div id="settings-logo-preview" class="shrink-0 flex items-center justify-center">
+                            <x-logo size="sm" :show-text="false" />
+                        </div>
                         <div class="flex-1 space-y-1">
-                            <input type="file" name="cafe_logo" accept="image/*,.heic,.heif" class="w-full bg-beige focus:bg-beige text-xs p-2.5 rounded-xl border border-cafe-beige focus:border-cafe-gold focus:outline-none cursor-pointer file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-cafe-dark file:text-cafe-cream">
-                            <p class="text-[10px] text-cafe-muted">Pilih gambar logo dari penyimpanan lokal/galeri (JPG, PNG, WebP, HEIC, SVG).</p>
+                            <input type="file" name="cafe_logo" id="settings_logo_input" accept="image/*,.jpeg,.jpg,.png,.webp,.gif,.bmp,.svg,.heic,.heif,.avif,.jfif,.pjpeg,.jpe,.tif,.tiff,.JPEG,.JPG,.PNG,.WEBP,.GIF,.BMP,.SVG,.HEIC,.HEIF,.AVIF,.JFIF,.TIF,.TIFF,image/jpeg,image/pjpeg,image/png,image/webp,image/gif,image/bmp,image/svg+xml,image/heic,image/heif,image/avif,image/tiff" onchange="previewSettingsLogo(this)" class="w-full bg-beige focus:bg-beige text-xs p-2.5 rounded-xl border border-cafe-beige focus:border-cafe-gold focus:outline-none cursor-pointer file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-cafe-dark file:text-cafe-cream">
+                            <p class="text-[10px] text-cafe-muted">Pilih gambar logo dari penyimpanan lokal/galeri (JPEG, JPG, PNG, WebP, HEIC, SVG, dll). Maks 50MB.</p>
                         </div>
                     </div>
                 </div>
@@ -221,3 +223,33 @@
     @endif
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    async function previewSettingsLogo(input) {
+        if (!input || !input.files || !input.files[0]) return;
+        let file = input.files[0];
+
+        if (/\.(heic|heif)$/i.test(file.name) || file.type === 'image/heic' || file.type === 'image/heif') {
+            if (typeof window.heic2any === 'function') {
+                try {
+                    const blob = await window.heic2any({ blob: file, toType: 'image/jpeg', quality: 0.9 });
+                    const resBlob = Array.isArray(blob) ? blob[0] : blob;
+                    file = new File([resBlob], file.name.replace(/\.(heic|heif)$/i, '.jpg'), { type: 'image/jpeg' });
+                } catch (e) {
+                    console.warn('HEIC preview error:', e);
+                }
+            }
+        }
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const container = document.getElementById('settings-logo-preview');
+            if (container) {
+                container.innerHTML = '<span style="display:inline-flex;width:36px;height:36px;flex-shrink:0;align-items:center;justify-content:center;background-color:transparent;"><img src="' + e.target.result + '" style="display:block;width:100%;height:100%;object-fit:contain;"></span>';
+            }
+        };
+        reader.readAsDataURL(file);
+    }
+</script>
+@endpush

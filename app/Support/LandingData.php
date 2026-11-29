@@ -281,7 +281,7 @@ class LandingData
         $preload = (bool) ($slotConfig['preload'] ?? false);
 
         // 1. Cek file lokal standar (format yang didukung browser)
-        $extensions = ['webp', 'jpg', 'jpeg', 'png', 'avif', 'gif', 'bmp', 'svg', 'tiff', 'tif', 'ico'];
+        $extensions = ['webp', 'jpg', 'jpeg', 'png', 'avif', 'gif', 'bmp', 'svg', 'tiff', 'tif', 'ico', 'jfif', 'pjpeg', 'jpe'];
         foreach ($extensions as $ext) {
             $relativePath = "images/pelanggan/{$slot}.{$ext}";
             $fullPath = public_path($relativePath);
@@ -339,12 +339,14 @@ class LandingData
      */
     public static function defaultGallery(): array
     {
-        $hasLocalCafe = File::exists(public_path('images/pelanggan/gallery/cafe_portrait.jpg'));
+        $hasLocalCafe = File::exists(public_path('images/pelanggan/gallery/cafe_portrait.jpg'))
+            ? 'images/pelanggan/gallery/cafe_portrait.jpg'
+            : (File::exists(public_path('images/pelanggan/gallery/cafe_portrait.jpeg')) ? 'images/pelanggan/gallery/cafe_portrait.jpeg' : null);
 
         $items = [
             [
                 'id' => 'default_1',
-                'image' => $hasLocalCafe ? 'images/pelanggan/gallery/cafe_portrait.jpg' : 'https://images.unsplash.com/photo-1521017432531-fbd92d768814?auto=format&fit=crop&w=1000&q=80',
+                'image' => $hasLocalCafe ?: 'https://images.unsplash.com/photo-1521017432531-fbd92d768814?auto=format&fit=crop&w=1000&q=80',
                 'title' => 'Fasad & Sudut Hangat Kafe',
                 'alt' => 'Suasana cafe malam hari dengan lampu temaram',
             ],

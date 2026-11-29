@@ -79,8 +79,8 @@
                             <x-logo size="sm" :show-text="false" />
                         </div>
                         <div class="flex-1 space-y-1">
-                            <input type="file" name="cafe_logo" id="cafe_logo_input" accept="image/*,.heic,.heif" onchange="previewWebsiteLogo(this)" class="w-full bg-beige focus:bg-beige text-xs p-2.5 rounded-xl border border-cafe-beige focus:border-cafe-gold focus:outline-none cursor-pointer file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-cafe-dark file:text-cafe-cream">
-                            <p class="text-[10px] text-cafe-muted">Pilih gambar logo dari galeri (JPG, PNG, WebP, HEIC, SVG). Logo di seluruh website dan header akan otomatis diperbarui.</p>
+                            <input type="file" name="cafe_logo" id="cafe_logo_input" accept="image/*,.jpeg,.jpg,.png,.webp,.gif,.bmp,.svg,.heic,.heif,.avif,.jfif,.pjpeg,.jpe,.tif,.tiff,.JPEG,.JPG,.PNG,.WEBP,.GIF,.BMP,.SVG,.HEIC,.HEIF,.AVIF,.JFIF,.TIF,.TIFF,image/jpeg,image/pjpeg,image/png,image/webp,image/gif,image/bmp,image/svg+xml,image/heic,image/heif,image/avif,image/tiff" onchange="previewWebsiteLogo(this)" class="w-full bg-beige focus:bg-beige text-xs p-2.5 rounded-xl border border-cafe-beige focus:border-cafe-gold focus:outline-none cursor-pointer file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-cafe-dark file:text-cafe-cream">
+                            <p class="text-[10px] text-cafe-muted">Pilih gambar logo dari galeri (JPEG, JPG, PNG, WebP, HEIC, SVG, dll). Maks 50MB. Logo di seluruh website dan header akan otomatis diperbarui.</p>
                         </div>
                     </div>
                 </div>
@@ -387,12 +387,13 @@
                                 <!-- Pratinjau Foto -->
                                 <div class="relative w-full {{ $def['ratio'] }} mx-auto rounded-xl overflow-hidden border border-cafe-beige bg-[#290024] shadow-inner flex items-center justify-center">
                                     @if(!empty($slotPhoto['src']))
-                                        <img src="{{ $slotPhoto['src'] }}"
+                                        <img id="landing-slot-img-{{ $slotKey }}" src="{{ $slotPhoto['src'] }}"
                                              alt="{{ $def['title'] }}"
                                              class="w-full h-full object-cover"
                                              onerror="this.style.display='none'">
                                     @else
-                                        <span class="text-[11px] text-cafe-cream/60">Belum ada foto</span>
+                                        <span id="landing-slot-empty-{{ $slotKey }}" class="text-[11px] text-cafe-cream/60">Belum ada foto</span>
+                                        <img id="landing-slot-img-{{ $slotKey }}" src="" class="w-full h-full object-cover hidden" alt="{{ $def['title'] }}">
                                     @endif
                                 </div>
 
@@ -410,7 +411,9 @@
                                     <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                                         <input type="file"
                                                name="photo"
-                                               accept="image/*,.heic,.heif,.HEIC,.HEIF,image/heic,image/heif"
+                                               id="landing-slot-input-{{ $slotKey }}"
+                                               accept="image/*,.jpeg,.jpg,.png,.webp,.gif,.bmp,.svg,.heic,.heif,.avif,.jfif,.pjpeg,.jpe,.tif,.tiff,.JPEG,.JPG,.PNG,.WEBP,.GIF,.BMP,.SVG,.HEIC,.HEIF,.AVIF,.JFIF,.TIF,.TIFF,image/jpeg,image/pjpeg,image/png,image/webp,image/gif,image/bmp,image/svg+xml,image/heic,image/heif,image/avif,image/tiff"
+                                               onchange="previewLandingSlot(this, '{{ $slotKey }}')"
                                                required
                                                class="block w-full text-[11px] text-cafe-muted file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-[11px] file:font-semibold file:bg-cafe-dark file:text-cafe-cream hover:file:bg-cafe-brown cursor-pointer bg-beige/40 rounded-xl border border-cafe-beige p-1">
                                         <button type="submit" class="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 sm:py-1.5 rounded-xl bg-[#D4954D] hover:bg-[#c2843e] text-[#290024] font-bold text-[11px] transition-all active:scale-95 shadow-xs cursor-pointer">
@@ -480,7 +483,7 @@
                         <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
                             <div class="sm:col-span-5 space-y-1">
                                 <label class="block text-[11px] font-semibold text-cafe-dark">Pilih Berkas Foto</label>
-                                <input type="file" name="photo" id="gallery-add-input" accept="image/*,.heic,.heif,.HEIC,.HEIF,image/heic,image/heif" required
+                                <input type="file" name="photo" id="gallery-add-input" accept="image/*,.jpeg,.jpg,.png,.webp,.gif,.bmp,.svg,.heic,.heif,.avif,.jfif,.pjpeg,.jpe,.tif,.tiff,.JPEG,.JPG,.PNG,.WEBP,.GIF,.BMP,.SVG,.HEIC,.HEIF,.AVIF,.JFIF,.TIF,.TIFF,image/jpeg,image/pjpeg,image/png,image/webp,image/gif,image/bmp,image/svg+xml,image/heic,image/heif,image/avif,image/tiff" required
                                        onchange="previewGalleryAdd(this)"
                                        class="w-full text-xs text-cafe-dark file:mr-2 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-[11px] file:font-semibold file:bg-cafe-dark file:text-cafe-cream hover:file:bg-cafe-brown cursor-pointer border border-cafe-beige bg-white rounded-xl p-1">
                             </div>
@@ -815,9 +818,17 @@
                     </div>
                     <div class="space-y-1">
                         <label class="font-semibold text-cafe-dark">Ganti Berkas Foto (Opsional)</label>
-                        <input type="file" name="photo" accept="image/*,.heic,.heif,.HEIC,.HEIF,image/heic,image/heif"
+                        <input type="file" name="photo" id="edit-gallery-input" accept="image/*,.jpeg,.jpg,.png,.webp,.gif,.bmp,.svg,.heic,.heif,.avif,.jfif,.pjpeg,.jpe,.tif,.tiff,.JPEG,.JPG,.PNG,.WEBP,.GIF,.BMP,.SVG,.HEIC,.HEIF,.AVIF,.JFIF,.TIF,.TIFF,image/jpeg,image/pjpeg,image/png,image/webp,image/gif,image/bmp,image/svg+xml,image/heic,image/heif,image/avif,image/tiff"
+                               onchange="previewEditGallery(this)"
                                class="w-full text-xs text-cafe-dark file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-[11px] file:font-semibold file:bg-cafe-dark file:text-cafe-cream border border-cafe-beige bg-white rounded-xl p-1">
-                        <p class="text-[10px] text-cafe-muted">Kosongkan jika hanya ingin mengubah judul/keterangan. Semua format foto didukung (JPG, PNG, WebP, HEIC, dll).</p>
+                        <div id="edit-gallery-preview" class="hidden mt-2 flex items-center gap-2.5 p-2 rounded-xl bg-beige/40 border border-cafe-beige/60">
+                            <img id="edit-gallery-preview-img" src="" alt="Preview Foto Baru" class="w-12 h-12 object-cover rounded-lg border border-cafe-beige shrink-0 shadow-xs">
+                            <div class="text-[10px] text-cafe-muted">
+                                <span class="font-semibold text-cafe-dark block" id="edit-gallery-preview-name">Foto baru dipilih</span>
+                                <span>Preview foto yang akan menggantikan</span>
+                            </div>
+                        </div>
+                        <p class="text-[10px] text-cafe-muted">Kosongkan jika hanya ingin mengubah judul/keterangan. Semua format foto didukung (JPEG, JPG, PNG, WebP, GIF, BMP, HEIC, dll). Maks 50MB.</p>
                     </div>
                     <div class="flex items-center justify-end gap-2 pt-2">
                         <button type="button" onclick="closeEditGalleryModal()" class="px-4 py-2 rounded-xl bg-cafe-beige/60 text-cafe-dark font-semibold text-xs">
@@ -863,19 +874,88 @@
         const modal = document.getElementById('editGalleryModal');
         const form = document.getElementById('editGalleryForm');
         const inputTitle = document.getElementById('editGalleryTitle');
+        const fileInput = document.getElementById('edit-gallery-input');
+        const previewWrap = document.getElementById('edit-gallery-preview');
         if (!modal || !form || !inputTitle) return;
 
         form.action = "{{ url('admin/website/landing/gallery') }}/" + id + "/update";
         inputTitle.value = title;
+        if (fileInput) fileInput.value = '';
+        if (previewWrap) previewWrap.classList.add('hidden');
         modal.classList.remove('hidden');
         modal.classList.add('flex');
     }
 
     function closeEditGalleryModal() {
         const modal = document.getElementById('editGalleryModal');
+        const fileInput = document.getElementById('edit-gallery-input');
+        const previewWrap = document.getElementById('edit-gallery-preview');
         if (!modal) return;
+        if (fileInput) fileInput.value = '';
+        if (previewWrap) previewWrap.classList.add('hidden');
         modal.classList.add('hidden');
         modal.classList.remove('flex');
+    }
+
+    async function previewEditGallery(input) {
+        const previewWrap = document.getElementById('edit-gallery-preview');
+        const previewImg = document.getElementById('edit-gallery-preview-img');
+        const previewName = document.getElementById('edit-gallery-preview-name');
+        if (!input || !input.files || !input.files[0] || !previewWrap || !previewImg) return;
+
+        let file = input.files[0];
+        if (previewName) previewName.innerText = file.name;
+
+        if (/\.(heic|heif)$/i.test(file.name) || file.type === 'image/heic' || file.type === 'image/heif') {
+            if (typeof window.heic2any === 'function') {
+                try {
+                    const blob = await window.heic2any({ blob: file, toType: 'image/jpeg', quality: 0.9 });
+                    const resBlob = Array.isArray(blob) ? blob[0] : blob;
+                    file = new File([resBlob], file.name.replace(/\.(heic|heif)$/i, '.jpg'), { type: 'image/jpeg' });
+                } catch (e) {
+                    console.warn('HEIC preview error:', e);
+                }
+            }
+        }
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            previewImg.src = e.target.result;
+            previewWrap.classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+    }
+
+    async function previewLandingSlot(input, slotKey) {
+        if (!input || !input.files || !input.files[0]) return;
+        let file = input.files[0];
+
+        if (/\.(heic|heif)$/i.test(file.name) || file.type === 'image/heic' || file.type === 'image/heif') {
+            if (typeof window.heic2any === 'function') {
+                try {
+                    const blob = await window.heic2any({ blob: file, toType: 'image/jpeg', quality: 0.9 });
+                    const resBlob = Array.isArray(blob) ? blob[0] : blob;
+                    file = new File([resBlob], file.name.replace(/\.(heic|heif)$/i, '.jpg'), { type: 'image/jpeg' });
+                } catch (e) {
+                    console.warn('HEIC preview error:', e);
+                }
+            }
+        }
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = document.getElementById('landing-slot-img-' + slotKey);
+            const emptyText = document.getElementById('landing-slot-empty-' + slotKey);
+            if (img) {
+                img.src = e.target.result;
+                img.style.display = 'block';
+                img.classList.remove('hidden');
+            }
+            if (emptyText) {
+                emptyText.classList.add('hidden');
+            }
+        };
+        reader.readAsDataURL(file);
     }
 
     async function previewGalleryAdd(input) {

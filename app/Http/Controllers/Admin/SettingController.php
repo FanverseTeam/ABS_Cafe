@@ -53,6 +53,7 @@ class SettingController extends Controller
     public function updateProfile(Request $request)
     {
         $request->validate([
+            'cafe_logo' => 'nullable|file|max:51200|extensions:jpg,jpeg,png,webp,gif,svg,bmp,avif,heic,heif,tiff,tif,ico,jfif,pjpeg,jpe',
             'peta_lat' => ['nullable', 'numeric', 'between:-90,90'],
             'peta_lng' => ['nullable', 'numeric', 'between:-180,180'],
             'cafe_maps_url' => [
@@ -77,6 +78,9 @@ class SettingController extends Controller
                 },
             ],
         ], [
+            'cafe_logo.file' => 'Logo harus berupa berkas gambar yang valid.',
+            'cafe_logo.extensions' => 'Format logo harus berupa berkas gambar (JPEG, JPG, PNG, WebP, SVG, HEIC, dll).',
+            'cafe_logo.max' => 'Ukuran logo maksimal 50 MB.',
             'peta_lat.numeric' => 'Latitude harus berupa angka.',
             'peta_lat.between' => 'Latitude harus antara -90 dan 90.',
             'peta_lng.numeric' => 'Longitude harus berupa angka.',

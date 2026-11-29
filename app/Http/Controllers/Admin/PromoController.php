@@ -26,7 +26,9 @@ class PromoController extends Controller
 
     public function store(Request $request)
     {
-        $bannerRules = $request->hasFile('banner') ? 'nullable|file|max:51200' : 'nullable|string';
+        $bannerRules = $request->hasFile('banner')
+            ? 'nullable|file|max:51200|extensions:jpg,jpeg,png,webp,gif,svg,bmp,avif,heic,heif,tiff,tif,ico,jfif,pjpeg,jpe'
+            : 'nullable|string';
 
         $type = $request->input('type');
         $valueRules = match ($type) {
@@ -50,6 +52,7 @@ class PromoController extends Controller
             'min_spend' => 'nullable|numeric|min:0',
         ], [
             'banner.file' => 'Banner harus berupa file gambar valid.',
+            'banner.extensions' => 'Format banner harus berupa gambar (JPEG, JPG, PNG, WebP, GIF, BMP, HEIC, dll).',
             'banner.max' => 'Ukuran banner maksimal 50 MB.',
             'value.max' => 'Persentase diskon maksimal 100%.',
         ]);
@@ -91,7 +94,9 @@ class PromoController extends Controller
 
     public function update(Request $request, $id)
     {
-        $bannerRules = $request->hasFile('banner') ? 'nullable|file|max:51200' : 'nullable|string';
+        $bannerRules = $request->hasFile('banner')
+            ? 'nullable|file|max:51200|extensions:jpg,jpeg,png,webp,gif,svg,bmp,avif,heic,heif,tiff,tif,ico,jfif,pjpeg,jpe'
+            : 'nullable|string';
 
         $type = $request->input('type');
         $valueRules = match ($type) {
@@ -115,6 +120,7 @@ class PromoController extends Controller
             'min_spend' => 'nullable|numeric|min:0',
         ], [
             'banner.file' => 'Banner harus berupa file gambar valid.',
+            'banner.extensions' => 'Format banner harus berupa gambar (JPEG, JPG, PNG, WebP, GIF, BMP, HEIC, dll).',
             'banner.max' => 'Ukuran banner maksimal 50 MB.',
             'value.max' => 'Persentase diskon maksimal 100%.',
         ]);

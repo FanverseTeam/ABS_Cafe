@@ -138,7 +138,7 @@
                             <input type="file"
                                    name="image_file"
                                    id="edit-image-file"
-                                   accept="image/*,.heic,.heif,.HEIC,.HEIF,image/heic,image/heif"
+                                   accept="image/*,.jpeg,.jpg,.png,.webp,.gif,.bmp,.svg,.heic,.heif,.avif,.jfif,.pjpeg,.jpe,.tif,.tiff,.JPEG,.JPG,.PNG,.WEBP,.GIF,.BMP,.SVG,.HEIC,.HEIF,.AVIF,.JFIF,.TIF,.TIFF,image/jpeg,image/pjpeg,image/png,image/webp,image/gif,image/bmp,image/svg+xml,image/heic,image/heif,image/avif,image/tiff"
                                    class="w-full bg-[#F2F5E2] focus:bg-beige text-xs sm:text-sm text-cafe-dark px-3.5 py-2.5 sm:py-3 rounded-xl border border-cafe-beige focus:border-cafe-gold focus:ring-1 focus:ring-cafe-gold/40 focus:outline-none transition-all shadow-sm file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-cafe-gold/20 file:text-cafe-dark hover:file:bg-cafe-gold/30 cursor-pointer"
                                    onchange="previewEditImage(this)">
                         </div>
@@ -146,7 +146,7 @@
                             <img id="edit-preview-img" src="" alt="Preview" class="w-24 h-24 object-cover rounded-xl border border-cafe-beige shadow-sm">
                             <p class="text-[10px] text-cafe-muted mt-1">Preview foto yang akan diupload</p>
                         </div>
-                        <p class="text-[10px] text-cafe-muted">Semua format foto didukung (JPG, PNG, WEBP, HEIC, HEIF, dll). Maks 20MB. Foto lama akan dihapus otomatis.</p>
+                        <p class="text-[10px] text-cafe-muted">Semua format foto didukung (JPEG, JPG, PNG, WEBP, GIF, BMP, HEIC, HEIF, dll). Maks 50MB. Foto lama akan dihapus otomatis.</p>
                     </div>
                 </div>
             </div>
