@@ -101,26 +101,31 @@ class Menu extends Model
 
     // ─── Display & File helpers ──────────────────────────────────────────
 
-    public function imageUrl(): ?string
+    public function getImageAttribute(?string $value): ?string
     {
-        if (! $this->image) {
+        if (! $value) {
             return null;
         }
 
-        if (str_starts_with($this->image, 'http://') || str_starts_with($this->image, 'https://')) {
-            $localStoragePath = self::extractStoragePath($this->image);
-            if ($localStoragePath && (str_contains($this->image, '://localhost') || str_contains($this->image, '://127.0.0.1'))) {
+        if (str_starts_with($value, 'http://') || str_starts_with($value, 'https://')) {
+            $localStoragePath = self::extractStoragePath($value);
+            if ($localStoragePath && (str_contains($value, '://localhost') || str_contains($value, '://127.0.0.1'))) {
                 return asset('storage/'.$localStoragePath);
             }
 
-            return $this->image;
+            return $value;
         }
 
-        if (str_starts_with($this->image, '/storage/') || str_starts_with($this->image, 'storage/')) {
-            return asset(ltrim($this->image, '/'));
+        if (str_starts_with($value, '/storage/') || str_starts_with($value, 'storage/')) {
+            return asset(ltrim($value, '/'));
         }
 
-        return Storage::disk('public')->url($this->image);
+        return Storage::disk('public')->url($value);
+    }
+
+    public function imageUrl(): ?string
+    {
+        return $this->image;
     }
 
     public function getGambarAttribute(): ?string

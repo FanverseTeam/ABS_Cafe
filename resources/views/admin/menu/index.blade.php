@@ -97,7 +97,8 @@
                     <div>
                         <!-- Image Container -->
                         <div class="relative h-36 sm:h-44 w-full bg-cafe-beige overflow-hidden">
-                            <img src="{{ $menu->image }}" alt="{{ $menu->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                            <img src="{{ $menu->image }}" alt="{{ $menu->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                 onerror="this.onerror=null; this.src='{{ asset('images/logo.png') }}'; this.classList.add('p-4', 'object-contain', 'opacity-50');">
 
                             <!-- Category Badge -->
                             <div class="absolute top-2.5 left-2.5 sm:top-3 sm:left-3">
@@ -197,7 +198,8 @@
                             <tr class="hover:bg-cafe-cream/80 transition-colors {{ $idx % 2 === 1 ? 'bg-[#F2F5E2]/40' : '' }}">
                                 <td class="py-3 pl-6">
                                     <div class="flex items-center gap-3">
-                                        <img src="{{ $menu->image }}" alt="{{ $menu->name }}" class="w-11 h-11 rounded-xl object-cover bg-cafe-beige shrink-0 shadow-xs">
+                                        <img src="{{ $menu->image }}" alt="{{ $menu->name }}" class="w-11 h-11 rounded-xl object-cover bg-cafe-beige shrink-0 shadow-xs"
+                                             onerror="this.onerror=null; this.src='{{ asset('images/logo.png') }}'; this.classList.add('p-1', 'object-contain', 'opacity-50');">
                                         <div>
                                             <p class="font-semibold text-cafe-dark text-xs">{{ $menu->name }}</p>
                                             <p class="text-[11px] text-cafe-muted line-clamp-1 max-w-xs">{{ $menu->description }}</p>
@@ -432,7 +434,7 @@
         // Show current image, reset file input
         resetModalImage();
         if (menu.image) {
-            const imgUrl = menu.image.startsWith('http') ? menu.image : `/storage/${menu.image}`;
+            const imgUrl = menu.image.startsWith('http') ? menu.image : (menu.image.startsWith('/') ? menu.image : `/storage/${menu.image}`);
             document.getElementById('menu-current-image').src = imgUrl;
             document.getElementById('menu-current-image-wrap').classList.remove('hidden');
         }
