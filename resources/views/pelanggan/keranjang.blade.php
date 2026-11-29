@@ -398,9 +398,9 @@
                         </svg>
                         <span>Promo & Diskon</span>
                     </h2>
-                    <template x-if="activePromo">
-                        <span class="px-2.5 py-0.5 rounded-full bg-[#D4954D]/25 border border-[#D4954D]/50 text-[#290024] text-[10px] font-bold">
-                            Promo Terpakai
+                    <template x-if="activePromosList.length > 0">
+                        <span class="px-2.5 py-0.5 rounded-full bg-[#D4954D]/25 border border-[#D4954D]/50 text-[#290024] text-[10px] font-bold"
+                              x-text="activePromosList.length > 1 ? activePromosList.length + ' Promo Combo' : 'Promo Terpakai'">
                         </span>
                     </template>
                 </div>
@@ -422,30 +422,32 @@
                     <div x-show="voucherMessage" class="text-[11px] font-medium" :class="voucherMessageSuccess ? 'text-green-700' : 'text-red-600'" x-text="voucherMessage"></div>
                 </div>
 
-                <!-- Status Promo Aktif Saat Ini -->
-                <template x-if="activePromo">
-                    <div class="p-3 rounded-xl bg-[#E3DEA4]/40 border border-[#D4954D]/40 flex items-center justify-between gap-2.5">
-                        <div class="min-w-0 flex-1">
-                            <div class="flex items-center gap-1.5 flex-wrap">
-                                <span class="font-bold text-xs text-[#290024] break-words" x-text="activePromo.title"></span>
-                                <span x-show="activePromo.code" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#290024] text-[#E3DEA4] break-all" x-text="activePromo.code"></span>
-                                <template x-if="activePromo.type === 'buy_x_get_y'">
-                                    <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-[#D4954D]/20 border border-[#D4954D]/40 text-[#D4954D] font-bold"
-                                          x-text="'Beli ' + (activePromo.buy_qty || 2) + ' Gratis ' + (activePromo.get_qty || 1)"></span>
-                                </template>
+                <!-- Status Promo Aktif Saat Ini (Mendukung Combo Multi-Promo) -->
+                <div x-show="activePromosList.length > 0" class="space-y-2">
+                    <template x-for="ap in activePromosList" :key="ap.id">
+                        <div class="p-3 rounded-xl bg-[#E3DEA4]/40 border border-[#D4954D]/40 flex items-center justify-between gap-2.5">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="font-bold text-xs text-[#290024] break-words" x-text="ap.title"></span>
+                                    <span x-show="ap.code" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#290024] text-[#E3DEA4] break-all" x-text="ap.code"></span>
+                                    <template x-if="ap.type === 'buy_x_get_y'">
+                                        <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-[#D4954D]/20 border border-[#D4954D]/40 text-[#D4954D] font-bold"
+                                              x-text="'Beli ' + (ap.buy_qty || 2) + ' Gratis ' + (ap.get_qty || 1)"></span>
+                                    </template>
+                                </div>
+                                <p class="text-[11px] text-[#775533] mt-0.5 break-words">
+                                    Potongan: <strong class="text-[#290024]" x-text="formatRupiah(computeDiscountForPromo(ap))"></strong>
+                                    <span x-show="ap.min_spend > 0" class="text-[10px] opacity-80" x-text="'(Min. belanja ' + formatRupiah(ap.min_spend) + ')'"></span>
+                                </p>
                             </div>
-                            <p class="text-[11px] text-[#775533] mt-0.5 break-words">
-                                Potongan: <strong class="text-[#290024]" x-text="formatRupiah(discount)"></strong>
-                                <span x-show="activePromo.min_spend > 0" class="text-[10px] opacity-80" x-text="'(Min. belanja ' + formatRupiah(activePromo.min_spend) + ')'"></span>
-                            </p>
+                            <button type="button"
+                                    @click="removePromo(ap.id)"
+                                    class="text-[11px] font-semibold text-red-700 hover:underline shrink-0">
+                                Hapus
+                            </button>
                         </div>
-                        <button type="button"
-                                @click="removePromo()"
-                                class="text-[11px] font-semibold text-red-700 hover:underline shrink-0">
-                            Hapus
-                        </button>
-                    </div>
-                </template>
+                    </template>
+                </div>
 
                 <!-- Daftar Promo Tersedia / Otomatis (Hanya tampilkan yang belum terpakai agar tidak dobel) -->
                 <div x-show="unappliedPromos.length > 0" class="space-y-2 pt-1">
@@ -718,7 +720,7 @@
                     <div class="flex items-center justify-between text-green-700">
                         <span class="flex items-center gap-1">
                             <span>Diskon Promo</span>
-                            <span x-show="activePromo" class="text-[10px] px-1 rounded bg-green-200 text-green-900 font-semibold" x-text="activePromo ? activePromo.title : ''"></span>
+                            <span x-show="activePromosList.length > 0" class="text-[10px] px-1 rounded bg-green-200 text-green-900 font-semibold" x-text="activePromosList.map(p => p.title).join(' + ')"></span>
                         </span>
                         <span class="font-bold" x-text="'-' + formatRupiah(discount)"></span>
                     </div>
@@ -799,9 +801,8 @@ function cartPage() {
         activePromos: @json($activePromos ?? []),
         menuCategories: @json($menuCategories ?? []),
         cafeIsOpen: {{ json_encode($cafeSchedule['is_open'] ?? true) }},
-        selectedPromoId: null,
+        selectedPromoIds: [],
         inputVoucherCode: '',
-        appliedVoucherCode: '',
         voucherMessage: '',
         voucherMessageSuccess: false,
         noPromo: false,
@@ -937,8 +938,8 @@ function cartPage() {
 
         // Daftar promo/voucher yang belum sedang dipakai (agar tidak dobel dengan box promo aktif di atas)
         get unappliedPromos() {
-            const activeId = this.activePromo ? this.activePromo.id : null;
-            return this.availablePromos.filter(p => p.id !== activeId);
+            const activeIds = new Set(this.activePromosList.map(p => p.id));
+            return this.availablePromos.filter(p => !activeIds.has(p.id));
         },
 
         _isItemEligibleForPromo(item, p) {
@@ -1048,22 +1049,17 @@ function cartPage() {
             return Math.max(0, Math.min(disc, sub));
         },
 
-        get activePromo() {
-            if (this.noPromo) return null;
+        get activePromosList() {
+            if (this.noPromo) return [];
 
-            // Jika user memilih promo via ID tertentu
-            if (this.selectedPromoId) {
-                const chosen = this.activePromos.find(p => p.id === this.selectedPromoId);
-                if (chosen && this.isPromoEligible(chosen)) return chosen;
+            // Jika user sudah memilih / meng-combo promo secara manual
+            if (this.selectedPromoIds.length > 0) {
+                return this.selectedPromoIds
+                    .map(id => this.activePromos.find(p => p.id === id))
+                    .filter(p => p && this.isPromoEligible(p));
             }
 
-            // Jika user memasukkan voucher manual
-            if (this.appliedVoucherCode) {
-                const chosen = this.activePromos.find(p => p.code && p.code.toUpperCase() === this.appliedVoucherCode.toUpperCase());
-                if (chosen && this.isPromoEligible(chosen)) return chosen;
-            }
-
-            // Otomatis pilih promo terbaik yang memenuhi syarat
+            // Otomatis pilih promo terbaik yang memenuhi syarat sebagai awal
             let best = null;
             let maxDisc = 0;
             for (const p of this.availablePromos) {
@@ -1073,11 +1069,16 @@ function cartPage() {
                     best = p;
                 }
             }
-            return best;
+            return best ? [best] : [];
+        },
+
+        get activePromo() {
+            return this.activePromosList[0] || null;
         },
 
         get discount() {
-            return this.activePromo ? this.computeDiscountForPromo(this.activePromo) : 0;
+            const sum = this.activePromosList.reduce((acc, p) => acc + this.computeDiscountForPromo(p), 0);
+            return Math.min(this.subtotal, sum);
         },
 
         get total() {
@@ -1085,19 +1086,42 @@ function cartPage() {
         },
 
         selectPromo(p) {
+            if (!this.isPromoEligible(p)) return;
+            // Pertahankan promo yang sudah aktif sebelumnya agar bisa combo
+            if (!this.noPromo && this.selectedPromoIds.length === 0) {
+                const current = this.activePromosList;
+                this.selectedPromoIds = current.map(item => item.id);
+            }
             this.noPromo = false;
-            this.selectedPromoId = p.id;
-            this.appliedVoucherCode = p.code || '';
-            this.inputVoucherCode = p.code || '';
-            this.voucherMessage = 'Promo ' + p.title + ' berhasil dipasang!';
+            if (!this.selectedPromoIds.includes(p.id)) {
+                this.selectedPromoIds.push(p.id);
+            }
+            this.voucherMessage = this.selectedPromoIds.length > 1
+                ? 'Promo ' + p.title + ' berhasil di-combo!'
+                : 'Promo ' + p.title + ' berhasil dipasang!';
             this.voucherMessageSuccess = true;
         },
 
-        removePromo() {
-            this.noPromo = true;
-            this.selectedPromoId = null;
-            this.appliedVoucherCode = '';
-            this.inputVoucherCode = '';
+        removePromo(promoId = null) {
+            if (promoId === null) {
+                this.noPromo = true;
+                this.selectedPromoIds = [];
+                this.inputVoucherCode = '';
+                this.voucherMessage = 'Semua promo dilepas.';
+                this.voucherMessageSuccess = false;
+                return;
+            }
+
+            if (this.selectedPromoIds.length === 0) {
+                // Sedang memakai auto-promo tunggal lalu dilepas
+                this.noPromo = true;
+                this.selectedPromoIds = [];
+            } else {
+                this.selectedPromoIds = this.selectedPromoIds.filter(id => id !== promoId);
+                if (this.selectedPromoIds.length === 0) {
+                    this.noPromo = true;
+                }
+            }
             this.voucherMessage = 'Promo dilepas.';
             this.voucherMessageSuccess = false;
         },
@@ -1123,10 +1147,22 @@ function cartPage() {
                 return;
             }
 
+            if (this.activePromosList.some(p => p.id === found.id)) {
+                this.voucherMessage = 'Kode promo ' + found.code + ' sudah terpasang.';
+                this.voucherMessageSuccess = true;
+                this.inputVoucherCode = '';
+                return;
+            }
+
+            if (!this.noPromo && this.selectedPromoIds.length === 0) {
+                this.selectedPromoIds = this.activePromosList.map(item => item.id);
+            }
             this.noPromo = false;
-            this.selectedPromoId = found.id;
-            this.appliedVoucherCode = found.code;
-            this.voucherMessage = 'Kode promo ' + found.code + ' berhasil digunakan!';
+            this.selectedPromoIds.push(found.id);
+            this.inputVoucherCode = '';
+            this.voucherMessage = this.selectedPromoIds.length > 1
+                ? 'Kode promo ' + found.code + ' berhasil di-combo!'
+                : 'Kode promo ' + found.code + ' berhasil digunakan!';
             this.voucherMessageSuccess = true;
         },
 
@@ -1171,8 +1207,9 @@ function cartPage() {
                     notes: this.orderNotes ? this.orderNotes.trim() : null,
                     items: this.cart,
                     promo_id: this.activePromo ? this.activePromo.id : null,
-                    voucher_code: this.activePromo ? (this.appliedVoucherCode || this.activePromo.code) : null,
-                    no_promo: this.noPromo ? 1 : 0
+                    promo_ids: this.activePromosList.map(p => p.id),
+                    voucher_codes: this.activePromosList.map(p => p.code).filter(Boolean),
+                    no_promo: this.activePromosList.length === 0 ? 1 : 0
                 };
 
                 const response = await fetch("{{ route('pelanggan.pesanan.store') }}", {

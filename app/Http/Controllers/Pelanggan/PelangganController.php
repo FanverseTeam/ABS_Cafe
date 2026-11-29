@@ -23,6 +23,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 
 class PelangganController extends Controller
@@ -364,7 +365,11 @@ class PelangganController extends Controller
             'table_number' => 'nullable|integer',
             'notes' => 'nullable|string|max:500',
             'promo_id' => 'nullable|integer',
+            'promo_ids' => 'nullable|array',
+            'promo_ids.*' => 'integer',
             'voucher_code' => 'nullable|string|max:50',
+            'voucher_codes' => 'nullable|array',
+            'voucher_codes.*' => 'string|max:50',
             'no_promo' => 'nullable|boolean',
             'items' => 'required|array|min:1',
             'items.*.menu_id' => 'required|integer',
@@ -406,22 +411,21 @@ class PelangganController extends Controller
                 }
 
                 $orderService = app(OrderService::class);
-                $promo = null;
-                if (! empty($validated['voucher_code'])) {
-                    $promo = $orderService->findPromo((string) $validated['voucher_code']);
-                } elseif (! empty($validated['promo_id'])) {
-                    $promo = $orderService->findPromoById((int) $validated['promo_id']);
-                } elseif (empty($validated['no_promo'])) {
-                    $promo = $orderService->resolveBestAutoPromo($builtItems, $subtotal);
-                }
+                $promos = $orderService->resolvePromosForOrder([
+                    'promo_id' => $validated['promo_id'] ?? null,
+                    'promo_ids' => $validated['promo_ids'] ?? [],
+                    'voucher' => $validated['voucher_code'] ?? null,
+                    'voucher_codes' => $validated['voucher_codes'] ?? [],
+                    'no_promo' => $validated['no_promo'] ?? false,
+                ], $builtItems, $subtotal);
 
-                ['discount' => $discount] = $orderService->calculateDiscount($promo, $builtItems, $subtotal);
+                ['discount' => $discount, 'primary_promo' => $promo, 'applied' => $appliedPromos] = $orderService->calculateCombinedDiscount($promos, $builtItems, $subtotal);
 
                 $total = round(max(0, $subtotal - $discount), 2);
 
                 $orderCode = $orderService->generateCode();
 
-                $order = Order::create([
+                $orderAttributes = [
                     'order_code' => $orderCode,
                     'customer_name' => $validated['customer_name'],
                     'customer_phone' => $validated['customer_phone'] ?? null,
@@ -438,7 +442,13 @@ class PelangganController extends Controller
                     'payment_status' => 'menunggu_pembayaran',
                     'order_status' => 'baru',
                     'received_at' => now(),
-                ]);
+                ];
+
+                if (Schema::hasColumn('pesanan', 'applied_promos')) {
+                    $orderAttributes['applied_promos'] = ! empty($appliedPromos) ? $appliedPromos : null;
+                }
+
+                $order = Order::create($orderAttributes);
 
                 foreach ($builtItems as $item) {
                     OrderItem::create([

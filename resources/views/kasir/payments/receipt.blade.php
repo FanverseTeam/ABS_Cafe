@@ -32,9 +32,10 @@
                 <span class="font-semibold text-[#290024] uppercase">{{ $order->paymentMethodLabel() }}</span>
             </div>
             @if((float)$order->discount > 0)
-                <div class="flex items-center justify-between text-green-700">
-                    <span>Diskon{{ $order->promo ? ' ('.($order->promo->title ?: $order->promo->code).')' : '' }}</span>
-                    <span class="font-bold">-Rp {{ number_format($order->discount, 0, ',', '.') }}</span>
+                @php($promoSummary = $order->promoSummaryLabel())
+                <div class="flex items-center justify-between text-green-700 gap-2">
+                    <span>Diskon{{ $promoSummary ? ' ('.$promoSummary.')' : '' }}</span>
+                    <span class="font-bold shrink-0">-Rp {{ number_format($order->discount, 0, ',', '.') }}</span>
                 </div>
                 @if($order->promo && $order->promo->type === 'buy_x_get_y')
                     <div class="flex items-center justify-between text-green-700 text-[10px]">
@@ -113,7 +114,8 @@
                 <div class="flex justify-between"><span>Subtotal</span><span>Rp {{ number_format($order->subtotal, 0, ',', '.') }}</span></div>
                 <div class="flex justify-between"><span>Service</span><span>Rp {{ number_format($order->service_charge, 0, ',', '.') }}</span></div>
                 @if((float)$order->discount > 0)
-                    <div class="flex justify-between"><span>Diskon{{ $order->promo ? ' ('.$order->promo->code.')' : '' }}</span><span>-Rp {{ number_format($order->discount, 0, ',', '.') }}</span></div>
+                    @php($promoSummary = $order->promoSummaryLabel())
+                    <div class="flex justify-between gap-2"><span>Diskon{{ $promoSummary ? ' ('.$promoSummary.')' : '' }}</span><span class="shrink-0">-Rp {{ number_format($order->discount, 0, ',', '.') }}</span></div>
                     @if($order->promo && $order->promo->type === 'buy_x_get_y')
                         <div class="flex justify-between text-green-700 text-[10px]">
                             <span>Bonus: Beli {{ $order->promo->buy_qty ?? 2 }} Gratis {{ $order->promo->get_qty ?? 1 }}</span>

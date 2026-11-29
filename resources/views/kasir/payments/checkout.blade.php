@@ -39,9 +39,10 @@
                     <div class="flex justify-between text-cafe-muted"><span>Subtotal</span><span>Rp {{ number_format($order->subtotal, 0, ',', '.') }}</span></div>
                     <div class="flex justify-between text-cafe-muted"><span>Service Charge</span><span>Rp {{ number_format($order->service_charge, 0, ',', '.') }}</span></div>
                     @if((float)$order->discount > 0)
-                        <div class="flex justify-between text-cafe-danger">
-                            <span>Diskon{{ $order->promo ? ' ('.$order->promo->title.')' : '' }}</span>
-                            <span>-Rp {{ number_format($order->discount, 0, ',', '.') }}</span>
+                        @php($promoSummary = $order->promoSummaryLabel())
+                        <div class="flex justify-between text-cafe-danger gap-2">
+                            <span>Diskon{{ $promoSummary ? ' ('.$promoSummary.')' : '' }}</span>
+                            <span class="shrink-0">-Rp {{ number_format($order->discount, 0, ',', '.') }}</span>
                         </div>
                     @endif
                     <div class="flex justify-between border-t border-cafe-beige/50 pt-2">

@@ -448,14 +448,14 @@
                     <div class="pt-2 border-t border-[#E3DEA4]/60 space-y-1.5">
                         <label class="block text-[10px] font-bold text-[#775533] uppercase tracking-wider">Kode Voucher / Promo</label>
                         <div class="relative">
-                            <input type="text" id="voucher-code" placeholder="Ketik kode promo..." class="w-full bg-[#E3DEA4]/40 focus:bg-beige text-xs text-[#290024] placeholder:text-[#775533]/50 px-3 py-2 rounded-xl border border-[#E3DEA4] focus:border-[#D4954D] focus:outline-none">
+                            <input type="text" id="voucher-code" placeholder="Ketik kode promo (pisahkan koma untuk combo)..." class="w-full bg-[#E3DEA4]/40 focus:bg-beige text-xs text-[#290024] placeholder:text-[#775533]/50 px-3 py-2 rounded-xl border border-[#E3DEA4] focus:border-[#D4954D] focus:outline-none">
                         </div>
                         <p id="voucher-error" class="hidden text-[10px] font-medium text-cafe-danger"></p>
                         @if($promos->isNotEmpty())
                             <div class="flex flex-wrap gap-1 pt-1">
                                 @foreach($promos as $promo)
                                     @if($promo->code)
-                                        <button type="button" onclick="document.getElementById('voucher-code').value='{{ $promo->code }}'; refreshTotals();" class="px-2 py-0.5 rounded-full bg-[#D4954D]/15 text-[#290024] text-[10px] font-bold border border-[#D4954D]/30 hover:bg-[#D4954D]/30 transition-colors">
+                                        <button type="button" onclick="togglePosVoucher('{{ $promo->code }}')" class="px-2 py-0.5 rounded-full bg-[#D4954D]/15 text-[#290024] text-[10px] font-bold border border-[#D4954D]/30 hover:bg-[#D4954D]/30 transition-colors">
                                             {{ $promo->code }}
                                         </button>
                                     @endif
@@ -647,6 +647,24 @@ function goToCatalog() {
 }
 
 let totalsTimer = null;
+
+function togglePosVoucher(code) {
+    const input = document.getElementById('voucher-code');
+    if (!input) return;
+    const target = code.trim().toUpperCase();
+    const list = input.value
+        .split(',')
+        .map(s => s.trim().toUpperCase())
+        .filter(Boolean);
+    const idx = list.indexOf(target);
+    if (idx >= 0) {
+        list.splice(idx, 1);
+    } else {
+        list.push(target);
+    }
+    input.value = list.join(', ');
+    refreshTotals();
+}
 
 function refreshTotals() {
     clearTimeout(totalsTimer);

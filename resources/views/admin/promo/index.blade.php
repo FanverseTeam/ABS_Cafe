@@ -164,7 +164,7 @@
                 </div>
                 <div class="space-y-1">
                     <label class="font-semibold text-cafe-dark">Nilai / Diskon *</label>
-                    <input type="number" name="value" id="prm-value" value="100" min="0" required placeholder="20 atau 10000" class="w-full bg-[#E3DEA4]/40 focus:bg-beige text-xs p-2.5 rounded-xl border border-cafe-beige focus:border-cafe-gold focus:outline-none">
+                    <input type="number" name="value" id="prm-value" value="0" min="0" required placeholder="0" class="w-full bg-[#E3DEA4]/40 focus:bg-beige text-xs p-2.5 rounded-xl border border-cafe-beige focus:border-cafe-gold focus:outline-none">
                 </div>
             </div>
 

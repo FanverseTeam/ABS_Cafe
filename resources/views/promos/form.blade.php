@@ -153,9 +153,9 @@
                                    min="0"
                                    name="value"
                                    id="value"
-                                   value="{{ old('value', $promo->value !== null ? (float) $promo->value : 100) }}"
+                                   value="{{ old('value', $promo->value !== null ? (float) $promo->value : 0) }}"
                                    required
-                                   placeholder="100"
+                                   placeholder="0"
                                    class="w-full bg-[#E3DEA4]/40 focus:bg-beige text-xs sm:text-sm text-cafe-text px-4 py-2.5 rounded-xl border border-cafe-beige focus:border-cafe-gold focus:outline-none focus:ring-2 focus:ring-cafe-gold/20 transition-all min-h-[44px]">
                             <span id="value-suffix" class="absolute right-4 text-xs font-bold text-cafe-muted">%</span>
                         </div>
@@ -439,6 +439,10 @@
         if (type === 'persen') {
             if (valueContainer) valueContainer.classList.remove('hidden');
             if (buyXInfo) buyXInfo.classList.add('hidden');
+            if (valueInput.dataset.autoBuyX === '1') {
+                valueInput.value = '0';
+                delete valueInput.dataset.autoBuyX;
+            }
             valueInput.setAttribute('required', 'required');
             valueInput.setAttribute('max', '100');
             valueLabel.innerHTML = 'Nilai Diskon (%) <span class="text-cafe-danger">*</span>';
@@ -446,12 +450,16 @@
             valuePrefix.classList.add('hidden');
             valueSuffix.classList.remove('hidden');
             valueSuffix.textContent = '%';
-            valueInput.placeholder = '20';
+            valueInput.placeholder = '0';
             valueInput.classList.remove('pl-11');
             valueInput.classList.add('pr-10');
         } else if (type === 'nominal') {
             if (valueContainer) valueContainer.classList.remove('hidden');
             if (buyXInfo) buyXInfo.classList.add('hidden');
+            if (valueInput.dataset.autoBuyX === '1') {
+                valueInput.value = '0';
+                delete valueInput.dataset.autoBuyX;
+            }
             valueInput.setAttribute('required', 'required');
             valueInput.removeAttribute('max');
             valueLabel.innerHTML = 'Nominal Potongan (Rp) <span class="text-cafe-danger">*</span>';
@@ -467,6 +475,7 @@
             if (buyXInfo) buyXInfo.classList.remove('hidden');
             valueInput.removeAttribute('required');
             valueInput.removeAttribute('max');
+            valueInput.dataset.autoBuyX = '1';
             valueInput.value = '100';
         }
     }

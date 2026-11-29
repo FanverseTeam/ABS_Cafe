@@ -77,21 +77,26 @@ class PosController extends Controller
 
             if ($voucherInput) {
                 try {
-                    $promo = $this->orders->findPromo($voucherInput);
-                    ['discount' => $discount] = $this->orders->calculateDiscount($promo, $built['items'], $built['subtotal']);
+                    $promos = $this->orders->resolvePromosForOrder(['voucher' => $voucherInput], $built['items'], $built['subtotal']);
+                    ['discount' => $discount, 'primary_promo' => $promo, 'applied' => $applied] = $this->orders->calculateCombinedDiscount($promos, $built['items'], $built['subtotal']);
                 } catch (ValidationException $ve) {
                     $promo = null;
+                    $applied = [];
                     $discount = 0.0;
                     $voucherError = collect($ve->errors())->flatten()->first();
                 }
             } else {
                 $promo = $this->orders->resolveBestAutoPromo($built['items'], $built['subtotal']);
-                ['discount' => $discount] = $this->orders->calculateDiscount($promo, $built['items'], $built['subtotal']);
+                ['discount' => $discount, 'applied' => $applied] = $this->orders->calculateCombinedDiscount($promo ? [$promo] : [], $built['items'], $built['subtotal']);
             }
 
             $serviceActive = (bool) CafeSetting::get('service_charge_active', 0);
             $service = $serviceActive ? round(($built['subtotal'] - $discount) * (float) CafeSetting::get('service_charge_percent', 5) / 100, 2) : 0;
             $total = round($built['subtotal'] + $service - $discount, 2);
+
+            $promoLabel = ! empty($applied)
+                ? collect($applied)->map(fn ($p) => $p['code'] ?: $p['title'])->implode(' + ')
+                : ($promo?->code ?: $promo?->title);
 
             return response()->json([
                 'ok' => true,
@@ -99,8 +104,8 @@ class PosController extends Controller
                 'discount' => $discount,
                 'service' => $service,
                 'total' => $total,
-                'voucher' => $promo?->code ?: $promo?->title,
-                'promo_title' => $promo?->title,
+                'voucher' => $promoLabel,
+                'promo_title' => $promoLabel,
                 'is_auto_promo' => empty($voucherInput) && $promo !== null,
                 'voucher_error' => $voucherError,
             ]);
@@ -118,7 +123,7 @@ class PosController extends Controller
             'customer_phone' => 'nullable|string|max:30',
             'customer_email' => 'nullable|email|max:100',
             'cart' => 'required|string',
-            'voucher' => 'nullable|string|max:50',
+            'voucher' => 'nullable|string|max:255',
             'action' => 'required|in:save,pay',
             'payment_method' => 'nullable|string|max:30|not_in:ewallet',
             'cash_received' => 'nullable|numeric|min:0',

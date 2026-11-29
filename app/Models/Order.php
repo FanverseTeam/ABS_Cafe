@@ -31,6 +31,7 @@ class Order extends Model
         'service_charge',
         'discount',
         'promo_id',
+        'applied_promos',
         'total',
         'payment_method',
         'payment_status',
@@ -50,6 +51,7 @@ class Order extends Model
         'discount' => 'decimal:2',
         'total' => 'decimal:2',
         'table_number' => 'integer',
+        'applied_promos' => 'array',
         'paid_at' => 'datetime',
         'received_at' => 'datetime',
     ];
@@ -57,6 +59,22 @@ class Order extends Model
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    public function promoSummaryLabel(): string
+    {
+        $list = $this->applied_promos;
+        if (is_array($list) && count($list) > 0) {
+            return collect($list)
+                ->map(fn ($p) => ($p['title'] ?? 'Promo').(! empty($p['code']) ? ' ('.$p['code'].')' : ''))
+                ->implode(' + ');
+        }
+
+        if ($this->promo) {
+            return $this->promo->title.($this->promo->code ? ' ('.$this->promo->code.')' : '');
+        }
+
+        return '';
     }
 
     public function timelines(): HasMany

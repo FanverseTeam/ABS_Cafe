@@ -11,6 +11,7 @@ use App\Models\Promo;
 use App\Models\Table;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 
 class OrderService
@@ -181,6 +182,108 @@ class OrderService
     }
 
     /**
+     * Kumpulkan & validasi daftar promo (mendukung combo promo & multi-voucher).
+     *
+     * @param  array<string, mixed>  $data
+     * @param  array<int, array<string, mixed>>  $items
+     * @return array<int, Promo>
+     */
+    public function resolvePromosForOrder(array $data, array $items, float $subtotal): array
+    {
+        $promosById = [];
+
+        if (! empty($data['voucher_codes']) && is_array($data['voucher_codes'])) {
+            foreach ($data['voucher_codes'] as $code) {
+                $code = trim((string) $code);
+                if ($code !== '') {
+                    $p = $this->findPromo($code);
+                    if ($p) {
+                        $promosById[$p->id] = $p;
+                    }
+                }
+            }
+        }
+
+        if (! empty($data['voucher'])) {
+            $codes = array_filter(array_map('trim', explode(',', (string) $data['voucher'])));
+            foreach ($codes as $code) {
+                $p = $this->findPromo($code);
+                if ($p) {
+                    $promosById[$p->id] = $p;
+                }
+            }
+        }
+
+        if (! empty($data['promo_ids']) && is_array($data['promo_ids'])) {
+            foreach ($data['promo_ids'] as $id) {
+                $id = (int) $id;
+                if ($id > 0 && ! isset($promosById[$id])) {
+                    $p = $this->findPromoById($id);
+                    if ($p) {
+                        $promosById[$p->id] = $p;
+                    }
+                }
+            }
+        } elseif (! empty($data['promo_id'])) {
+            $id = (int) $data['promo_id'];
+            if ($id > 0 && ! isset($promosById[$id])) {
+                $p = $this->findPromoById($id);
+                if ($p) {
+                    $promosById[$p->id] = $p;
+                }
+            }
+        }
+
+        if (empty($promosById) && empty($data['no_promo'])) {
+            $best = $this->resolveBestAutoPromo($items, $subtotal);
+            if ($best) {
+                $promosById[$best->id] = $best;
+            }
+        }
+
+        return array_values($promosById);
+    }
+
+    /**
+     * Hitung total diskon gabungan dari beberapa promo (combo) yang memenuhi syarat.
+     *
+     * @param  array<int, Promo>  $promos
+     * @param  array<int, array<string, mixed>>  $items
+     * @return array{discount: float, primary_promo: Promo|null, applied: array<int, array<string, mixed>>}
+     */
+    public function calculateCombinedDiscount(array $promos, array $items, float $subtotal): array
+    {
+        $totalDiscount = 0.0;
+        $applied = [];
+        $primaryPromo = null;
+
+        foreach ($promos as $promo) {
+            if (! $promo instanceof Promo) {
+                continue;
+            }
+            ['discount' => $disc] = $this->calculateDiscount($promo, $items, $subtotal);
+            if ($disc <= 0) {
+                continue;
+            }
+            $primaryPromo ??= $promo;
+            $applied[] = [
+                'id' => $promo->id,
+                'title' => $promo->title,
+                'code' => $promo->code,
+                'type' => $promo->type,
+                'discount' => round($disc, 2),
+            ];
+            $totalDiscount += $disc;
+        }
+
+        return [
+            'discount' => round(min($totalDiscount, $subtotal), 2),
+            'primary_promo' => $primaryPromo,
+            'applied' => $applied,
+        ];
+    }
+
+    /**
      * @param  array<int, array<string, mixed>>  $items
      */
     private function computeDiscountAmount(Promo $promo, array $items, float $subtotal): float
@@ -252,15 +355,8 @@ class OrderService
     {
         return DB::transaction(function () use ($data, $cashier) {
             $built = $this->buildLines($data['items']);
-            $promo = null;
-            if (! empty($data['voucher'])) {
-                $promo = $this->findPromo((string) $data['voucher']);
-            } elseif (! empty($data['promo_id'])) {
-                $promo = $this->findPromoById((int) $data['promo_id']);
-            } elseif (empty($data['no_promo'])) {
-                $promo = $this->resolveBestAutoPromo($built['items'], $built['subtotal']);
-            }
-            ['discount' => $discount] = $this->calculateDiscount($promo, $built['items'], $built['subtotal']);
+            $promos = $this->resolvePromosForOrder($data, $built['items'], $built['subtotal']);
+            ['discount' => $discount, 'primary_promo' => $promo, 'applied' => $appliedPromos] = $this->calculateCombinedDiscount($promos, $built['items'], $built['subtotal']);
 
             $serviceActive = (bool) CafeSetting::get('service_charge_active', 0);
             $servicePercent = $serviceActive ? (float) CafeSetting::get('service_charge_percent', 5) : 0;
@@ -281,7 +377,7 @@ class OrderService
 
             $penjagaName = $penjagaName ?: $cashier->name;
 
-            $order = Order::create([
+            $orderData = [
                 'order_code' => $this->generateCode(),
                 'cash_shift_id' => $data['cash_shift_id'] ?? app(ShiftService::class)->activeDrawerShift()?->id,
                 'customer_name' => $data['customer_name'] ?: 'Pelanggan',
@@ -301,7 +397,13 @@ class OrderService
                 'order_status' => $data['order_status'] ?? 'diproses',
                 'cashier_name' => $data['cashier_name'] ?? $penjagaName,
                 'cashier_id' => $cashier->id,
-            ]);
+            ];
+
+            if (Schema::hasColumn('pesanan', 'applied_promos')) {
+                $orderData['applied_promos'] = ! empty($appliedPromos) ? $appliedPromos : null;
+            }
+
+            $order = Order::create($orderData);
 
             foreach ($built['items'] as $item) {
                 OrderItem::create([

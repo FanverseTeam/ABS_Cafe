@@ -276,14 +276,12 @@
                     <span class="font-semibold text-[#290024]">Rp {{ number_format($order->subtotal, 0, ',', '.') }}</span>
                 </div>
                 @if($order->promo || $order->discount > 0)
-                    <div class="flex items-center justify-between text-[#D4954D]">
+                    @php($promoSummary = $order->promoSummaryLabel())
+                    <div class="flex items-center justify-between text-[#D4954D] gap-2">
                         <span>
-                            Promo{{ $order->promo ? ': '.$order->promo->title : '' }}
-                            @if($order->promo?->code)
-                                ({{ $order->promo->code }})
-                            @endif
+                            Promo{{ $promoSummary ? ': '.$promoSummary : '' }}
                         </span>
-                        <span class="font-semibold">- Rp {{ number_format($order->discount, 0, ',', '.') }}</span>
+                        <span class="font-semibold shrink-0">- Rp {{ number_format($order->discount, 0, ',', '.') }}</span>
                     </div>
                 @endif
                 <div class="flex items-center justify-between pt-2.5 border-t border-[#E3DEA4] text-sm">
