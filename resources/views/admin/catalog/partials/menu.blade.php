@@ -174,6 +174,7 @@
                         alt="{{ $menu->name }}"
                         class="w-full h-full object-cover cursor-pointer"
                         loading="lazy"
+                        onerror="this.onerror=null; this.src='{{ asset('images/logo.png') }}'; this.classList.add('p-3', 'object-contain', 'opacity-50');"
                         onclick="openBottomSheet('{{ $sheetId }}')"
                     >
                     {{-- Badges --}}
@@ -493,7 +494,8 @@
                 <div class="bg-cafe-card rounded-2xl shadow-soft hover:shadow-soft-lg border border-cafe-beige/50 overflow-hidden flex flex-col justify-between transition-all group {{ $isTrashed ? 'opacity-80 bg-gray-50 border-dashed border-red-300' : '' }}">
                     <div>
                         <div class="relative h-32 sm:h-44 w-full bg-cafe-beige overflow-hidden">
-                            <img src="{{ $menu->image }}" alt="{{ $menu->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                            <img src="{{ $menu->image }}" alt="{{ $menu->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                 onerror="this.onerror=null; this.src='{{ asset('images/logo.png') }}'; this.classList.add('p-4', 'object-contain', 'opacity-50');">
 
                             <div class="absolute top-3 left-3">
                                 <span class="px-2.5 py-1 rounded-full bg-[#290024]/80 backdrop-blur-md text-[#F2F5E2] text-[10px] font-semibold tracking-wide">
@@ -597,7 +599,8 @@
                 <x-responsive-table.row :index="$idx">
                     <x-slot:title>
                         <div class="flex items-center gap-3">
-                            <img src="{{ $menu->image }}" alt="{{ $menu->name }}" class="w-12 h-12 rounded-xl object-cover bg-cafe-beige shrink-0 shadow-xs">
+                            <img src="{{ $menu->image }}" alt="{{ $menu->name }}" class="w-12 h-12 rounded-xl object-cover bg-cafe-beige shrink-0 shadow-xs"
+                                 onerror="this.onerror=null; this.src='{{ asset('images/logo.png') }}'; this.classList.add('p-1', 'object-contain', 'opacity-50');">
                             <div class="min-w-0 flex-1">
                                 <p class="font-bold text-xs sm:text-sm text-cafe-dark truncate">{{ $menu->name }}</p>
                                 <p class="text-[11px] text-cafe-muted mt-0.5">{{ $menu->category->name }}</p>
@@ -671,7 +674,8 @@
                     <x-slot:desktop>
                         <td class="hidden md:table-cell py-3 pl-6">
                             <div class="flex items-center gap-3">
-                                <img src="{{ $menu->image }}" alt="{{ $menu->name }}" class="w-11 h-11 rounded-xl object-cover bg-cafe-beige shrink-0 shadow-xs">
+                                <img src="{{ $menu->image }}" alt="{{ $menu->name }}" class="w-11 h-11 rounded-xl object-cover bg-cafe-beige shrink-0 shadow-xs"
+                                     onerror="this.onerror=null; this.src='{{ asset('images/logo.png') }}'; this.classList.add('p-1', 'object-contain', 'opacity-50');">
                                 <div>
                                     <p class="font-semibold text-cafe-dark text-xs">{{ $menu->name }}</p>
                                     <p class="text-[11px] text-cafe-muted line-clamp-1 max-w-xs">{{ $menu->description }}</p>

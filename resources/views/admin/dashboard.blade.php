@@ -182,7 +182,8 @@
                     <div class="flex items-center gap-3 mb-3">
                         <div class="w-12 h-12 rounded-xl bg-cafe-beige overflow-hidden shrink-0 border border-cafe-beige/60">
                             @if($bMenu->image)
-                                <img src="{{ $bMenu->image }}" alt="{{ $bMenu->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                <img src="{{ $bMenu->image }}" alt="{{ $bMenu->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                     onerror="this.onerror=null; this.src='{{ asset('images/logo.png') }}'; this.classList.add('p-2', 'object-contain', 'opacity-50');">
                             @else
                                 <div class="w-full h-full flex items-center justify-center text-cafe-muted">
                                     <i data-lucide="coffee" class="w-5 h-5"></i>
@@ -361,7 +362,8 @@
                         <div class="flex items-center justify-between gap-3 p-2.5 rounded-2xl hover:bg-cafe-beige/30 transition-colors">
                             <div class="flex items-center gap-3 min-w-0">
                                 <span class="font-serif font-bold text-xs text-cafe-gold w-4 text-center">#{{ $idx + 1 }}</span>
-                                <img src="{{ $menu->image }}" alt="{{ $menu->name }}" class="w-11 h-11 rounded-xl object-cover bg-cafe-beige shrink-0 shadow-xs">
+                                <img src="{{ $menu->image }}" alt="{{ $menu->name }}" class="w-11 h-11 rounded-xl object-cover bg-cafe-beige shrink-0 shadow-xs"
+                                     onerror="this.onerror=null; this.src='{{ asset('images/logo.png') }}'; this.classList.add('p-1', 'object-contain', 'opacity-50');">
                                 <div class="min-w-0">
                                     <p class="text-xs font-semibold text-cafe-dark truncate">{{ $menu->name }}</p>
                                     <p class="text-[11px] text-cafe-muted">Rp {{ number_format($menu->price, 0, ',', '.') }}</p>
