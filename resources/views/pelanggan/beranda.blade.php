@@ -177,13 +177,13 @@
                     {{ $landing['hero']['description'] ?? 'Nikmati kopi berkualitas, makanan lezat, dan suasana nyaman yang cocok untuk bekerja, belajar, atau sekadar bersantai bersama orang-orang tercinta.' }}
                 </p>
 
-                <!-- Tombol Aksi (Pesan Sekarang & Reservasi) -->
+                <!-- Tombol Aksi (Pesan Sekarang) -->
                 <div class="flex flex-wrap items-center gap-3 sm:gap-4 mt-2">
                     <!-- Tombol Pesan Sekarang -->
                     <a href="{{ route('pelanggan.menu') }}"
-                       class="inline-flex items-center justify-center gap-2.5 min-h-[44px] px-6 sm:px-7 py-3 rounded-full bg-[#D4954D] hover:bg-[#D4954D] text-[#290024] font-semibold text-xs sm:text-sm tracking-wide transition-all duration-200 shadow-[0_6px_20px_rgba(212,149,77,0.35)] hover:shadow-[0_8px_25px_rgba(212,149,77,0.45)] hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2F5E2] motion-reduce:transform-none">
+                       class="group inline-flex items-center justify-center gap-2.5 min-h-[46px] px-7 sm:px-8 py-3.5 rounded-full bg-gradient-to-r from-[#D4954D] via-[#E5A864] to-[#D4954D] bg-[length:200%_auto] hover:bg-right text-[#290024] font-bold text-xs sm:text-sm tracking-wide transition-all duration-300 shadow-[0_8px_24px_rgba(212,149,77,0.4),inset_0_1px_1px_rgba(255,255,255,0.4)] hover:shadow-[0_12px_32px_rgba(212,149,77,0.6)] hover:-translate-y-0.5 active:translate-y-0 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2F5E2]">
                         <!-- Ikon Sendok-Garpu -->
-                        <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <svg class="w-4 h-4 stroke-current group-hover:rotate-12 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M18 2v6a3 3 0 0 1-3 3 3 3 0 0 1-3-3V2"></path>
                             <path d="M15 2v16"></path>
                             <path d="M6 2v4a3 3 0 0 0 3 3 3 3 0 0 0 3-3V2"></path>
@@ -191,25 +191,7 @@
                         </svg>
                         <span>Pesan Sekarang</span>
                         <!-- Panah Kanan -->
-                        <svg class="w-4 h-4 stroke-current ml-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <line x1="5" y1="12" x2="19" y2="12"></line>
-                            <polyline points="12 5 19 12 12 19"></polyline>
-                        </svg>
-                    </a>
-
-                    <!-- Tombol Reservasi -->
-                    <a href="{{ route('pelanggan.reservasi') }}"
-                       class="inline-flex items-center justify-center gap-2.5 min-h-[44px] px-6 sm:px-7 py-3 rounded-full border border-[#D4954D] bg-[#050604] hover:bg-[#D4954D]/15 text-[#F2F5E2] font-semibold text-xs sm:text-sm tracking-wide transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4954D] motion-reduce:transform-none">
-                        <!-- Ikon Kalender -->
-                        <svg class="w-4 h-4 stroke-current text-[#D4954D]" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                            <line x1="16" y1="2" x2="16" y2="6"></line>
-                            <line x1="8" y1="2" x2="8" y2="6"></line>
-                            <line x1="3" y1="10" x2="21" y2="10"></line>
-                        </svg>
-                        <span>Reservasi</span>
-                        <!-- Panah Kanan -->
-                        <svg class="w-4 h-4 stroke-current text-[#D4954D] ml-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <svg class="w-4 h-4 stroke-current transform group-hover:translate-x-1.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <line x1="5" y1="12" x2="19" y2="12"></line>
                             <polyline points="12 5 19 12 12 19"></polyline>
                         </svg>
@@ -917,6 +899,7 @@
 <!-- ======================================================================= -->
 @if(isset($topFavorites) && $topFavorites->count() > 0)
 <section id="favorit" class="relative py-16 sm:py-24 bg-[#000000] border-t border-[#A09B90]/30 overflow-hidden animate-fade-in-up stagger-4">
+    <div id="menu" class="absolute -top-24 pointer-events-none" aria-hidden="true"></div>
     <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <!-- Header Section -->
         <div class="relative mx-auto max-w-3xl px-4 sm:px-6 text-center mb-12 sm:mb-16 reveal-on-scroll">
@@ -1119,7 +1102,7 @@
 <!-- ======================================================================= -->
     <!-- 5b. RESERVASI MEJA REAL-TIME BANNER                                    -->
     <!-- ======================================================================= -->
-    <section class="relative py-16 sm:py-24 bg-[#000000] border-t border-[#A09B90]/25 overflow-hidden animate-fade-in-up stagger-6">
+    <section id="reservasi" class="relative py-16 sm:py-24 bg-[#000000] border-t border-[#A09B90]/25 overflow-hidden animate-fade-in-up stagger-6">
     <div class="relative mx-auto max-w-4xl px-4 sm:px-6 reveal-on-scroll">
         <!-- Kotak Banner Reservasi Bergaya Elevated Card -->
         <div class="relative p-8 sm:p-12 md:p-14 rounded-3xl bg-[#050604] border border-[#A09B90]/40 shadow-[0_20px_50px_rgba(0,0,0,0.85)] text-center overflow-hidden">
