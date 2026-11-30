@@ -24,7 +24,11 @@ class OrderController extends Controller
             $search = $request->input('search');
             $query->where(function ($q) use ($search) {
                 $q->where('order_code', 'like', "%{$search}%")
-                    ->orWhere('customer_name', 'like', "%{$search}%");
+                    ->orWhere('customer_name', 'like', "%{$search}%")
+                    ->orWhere('table_number', 'like', "%{$search}%")
+                    ->orWhereHas('items', function ($itemQ) use ($search) {
+                        $itemQ->where('menu_name', 'like', "%{$search}%");
+                    });
             });
         }
 

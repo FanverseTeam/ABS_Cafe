@@ -48,10 +48,21 @@
         <!-- Search -->
         <form method="GET" action="{{ route('admin.menu.index') }}" class="relative flex-1 max-w-sm">
             <input type="hidden" name="view" value="{{ $viewMode }}">
-            <input type="hidden" name="category_id" value="{{ request('category_id') }}">
             <input type="hidden" name="sort" value="{{ request('sort') }}">
             <i data-lucide="search" class="w-4 h-4 text-cafe-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-            <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama menu atau deskripsi..." class="w-full bg-[#E3DEA4]/40 focus:bg-beige text-xs text-cafe-text placeholder:text-cafe-muted/70 pl-9 pr-3.5 py-2.5 rounded-full border border-cafe-beige focus:border-cafe-gold focus:outline-none transition-all">
+            <input type="text"
+                   name="search"
+                   value="{{ request('search') }}"
+                   placeholder="Cari nama menu, varian, atau rasa..."
+                   autocomplete="off"
+                   class="w-full bg-[#E3DEA4]/40 focus:bg-beige text-xs text-cafe-text placeholder:text-cafe-muted/70 pl-9 pr-8 py-2.5 rounded-full border border-cafe-beige focus:border-cafe-gold focus:outline-none transition-all">
+            @if(request('search'))
+                <a href="{{ route('admin.menu.index', array_merge(request()->except('search'))) }}"
+                   class="absolute right-3 top-1/2 -translate-y-1/2 text-cafe-muted hover:text-cafe-dark transition-colors"
+                   title="Hapus pencarian">
+                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                </a>
+            @endif
         </form>
 
         <!-- Category Tabs -->
@@ -93,7 +104,9 @@
     @if($viewMode === 'grid')
         <div class="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
             @forelse($menus as $menu)
-                <div class="bg-cafe-card rounded-2xl shadow-soft hover:shadow-soft-lg border border-cafe-beige/50 overflow-hidden flex flex-col justify-between transition-all group">
+                <div data-menu-item="true"
+                     data-search-text="{{ strtolower($menu->name . ' ' . ($menu->variant_group ?? '') . ' ' . ($menu->variant_label ?? '') . ' ' . ($menu->description ?? '') . ' ' . ($menu->category?->name ?? '')) }}"
+                     class="bg-cafe-card rounded-2xl shadow-soft hover:shadow-soft-lg border border-cafe-beige/50 overflow-hidden flex flex-col justify-between transition-all group">
                     <div>
                         <!-- Image Container -->
                         <div class="relative h-36 sm:h-44 w-full bg-cafe-beige overflow-hidden">
@@ -195,7 +208,9 @@
                     </thead>
                     <tbody class="divide-y divide-cafe-beige/30">
                         @foreach($menus as $idx => $menu)
-                            <tr class="hover:bg-cafe-cream/80 transition-colors {{ $idx % 2 === 1 ? 'bg-[#F2F5E2]/40' : '' }}">
+                            <tr data-menu-item="true"
+                                data-search-text="{{ strtolower($menu->name . ' ' . ($menu->variant_group ?? '') . ' ' . ($menu->variant_label ?? '') . ' ' . ($menu->description ?? '') . ' ' . ($menu->category?->name ?? '')) }}"
+                                class="hover:bg-cafe-cream/80 transition-colors {{ $idx % 2 === 1 ? 'bg-[#F2F5E2]/40' : '' }}">
                                 <td class="py-3 pl-6">
                                     <div class="flex items-center gap-3">
                                         <img src="{{ $menu->image }}" alt="{{ $menu->name }}" class="w-11 h-11 rounded-xl object-cover bg-cafe-beige shrink-0 shadow-xs"
@@ -327,6 +342,10 @@
                     <input type="checkbox" name="is_available" id="menu-input-available" value="1" checked class="w-4 h-4 rounded text-cafe-dark accent-[#290024]">
                     <span class="font-semibold text-cafe-dark">Status Tersedia (Bisa Dipesan)</span>
                 </label>
+                <label class="flex items-center gap-2 cursor-pointer select-none">
+                    <input type="checkbox" name="is_best_seller" id="menu-input-bestseller" value="1" class="w-4 h-4 rounded text-cafe-dark accent-[#290024]">
+                    <span class="font-semibold text-cafe-dark">Tandai Menu Best Seller</span>
+                </label>
             </div>
 
             <div class="flex items-center justify-end gap-3 pt-4 border-t border-cafe-beige">
@@ -418,9 +437,11 @@
         document.getElementById('menu-input-price').value = '20000';
         document.getElementById('menu-input-desc').value = '';
         resetModalImage();
-        document.getElementById('menu-input-available').checked = true;
-        document.getElementById('menu-input-bestseller').checked = false;
-        setVariantRows([]);
+        if (document.getElementById('menu-input-available')) document.getElementById('menu-input-available').checked = true;
+        if (document.getElementById('menu-input-bestseller')) document.getElementById('menu-input-bestseller').checked = false;
+        if (typeof setVariantRows === 'function') {
+            setVariantRows([]);
+        }
         document.getElementById('menu-modal').classList.remove('hidden');
     }
 
@@ -438,8 +459,8 @@
             document.getElementById('menu-current-image').src = imgUrl;
             document.getElementById('menu-current-image-wrap').classList.remove('hidden');
         }
-        document.getElementById('menu-input-available').checked = Boolean(menu.is_available);
-        document.getElementById('menu-input-bestseller').checked = Boolean(menu.is_best_seller);
+        if (document.getElementById('menu-input-available')) document.getElementById('menu-input-available').checked = Boolean(menu.is_available);
+        if (document.getElementById('menu-input-bestseller')) document.getElementById('menu-input-bestseller').checked = Boolean(menu.is_best_seller);
         if (document.getElementById('menu-input-variant-group')) {
             document.getElementById('menu-input-variant-group').value = menu.variant_group || '';
         }
@@ -462,6 +483,34 @@
     function closeDeleteMenuModal() {
         document.getElementById('delete-menu-modal').classList.add('hidden');
     }
+
+    // Live search instant filtering
+    (function () {
+        function initMenuLiveSearch() {
+            const searchInput = document.querySelector('input[name="search"]');
+            const menuCards = document.querySelectorAll('[data-menu-item="true"]');
+
+            if (!searchInput || menuCards.length === 0) return;
+
+            searchInput.addEventListener('input', function () {
+                const q = (this.value || '').trim().toLowerCase();
+                menuCards.forEach(card => {
+                    const text = card.getAttribute('data-search-text') || '';
+                    if (!q || text.includes(q)) {
+                        card.style.display = '';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initMenuLiveSearch);
+        } else {
+            initMenuLiveSearch();
+        }
+    })();
 </script>
 
 @include('admin.catalog.partials.merge-menu', ['mergeAction' => route('admin.menu.merge')])

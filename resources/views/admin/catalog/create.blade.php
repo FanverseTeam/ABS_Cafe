@@ -140,7 +140,7 @@
                             <img id="create-preview-img" src="" alt="Preview" class="w-24 h-24 object-cover rounded-xl border border-cafe-beige shadow-sm">
                             <p class="text-[10px] text-cafe-muted mt-1">Preview foto yang akan diupload</p>
                         </div>
-                        <p class="text-[10px] text-cafe-muted">Semua format foto didukung (JPEG, JPG, PNG, WEBP, GIF, BMP, HEIC, HEIF, dll). Maks 50MB. Nama file otomatis disesuaikan dengan nama menu.</p>
+                        <p class="text-[10px] text-cafe-muted">Semua format foto didukung (JPEG, JPG, PNG, WEBP, GIF, BMP, HEIC, AVIF, dll). Foto otomatis dikonversi ke JPG/PNG dan dikompres optimal tanpa mengurangi kualitas visual. Maks 50MB.</p>
                     </div>
                 </div>
             </div>

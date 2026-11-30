@@ -18,18 +18,22 @@
         {{-- Search bar + action-sheet trigger --}}
         <div class="flex items-center gap-2">
             <div class="flex-1 min-w-0">
-                <x-mobile.search-bar
-                    name="search"
-                    :value="request('search')"
-                    placeholder="Cari nama menu..."
-                    :action="route('admin.catalog.index')"
-                    :hidden-fields="[
-                        'tab'         => 'menu',
-                        'sort'        => request('sort'),
-                        'category_id' => request('category_id'),
-                        'status'      => request('status'),
-                    ]"
-                />
+                <button type="button"
+                        onclick="openMenuSearchModal()"
+                        class="w-full h-12 bg-[#F2F5E2] border border-[#E3DEA4] rounded-full pl-10 pr-4 flex items-center justify-between text-left cursor-pointer transition-all active:scale-[0.99] relative">
+                    <i data-lucide="search" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#775533]"></i>
+                    <span class="text-sm {{ request('search') ? 'text-[#290024] font-semibold' : 'text-[#775533]/60' }} truncate">
+                        {{ request('search') ? 'Pencarian: "' . request('search') . '"' : 'Cari nama menu, varian, rasa...' }}
+                    </span>
+                    @if(request('search'))
+                        <a href="{{ route('admin.catalog.index', array_merge(request()->except('search', 'page'), ['tab' => 'menu'])) }}"
+                           onclick="event.stopPropagation()"
+                           class="w-7 h-7 rounded-full bg-[#E3DEA4]/70 hover:bg-[#E3DEA4] text-[#290024] flex items-center justify-center transition-colors shrink-0"
+                           title="Hapus pencarian">
+                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                        </a>
+                    @endif
+                </button>
             </div>
 
             {{-- Filter & Sort sheet --}}
@@ -165,6 +169,8 @@
             {{-- Single card per menu --}}
             <div
                 data-menu-id="{{ $menu->id }}"
+                data-menu-item="true"
+                data-search-text="{{ strtolower($menu->name . ' ' . ($menu->variant_group ?? '') . ' ' . ($menu->variant_label ?? '') . ' ' . ($menu->description ?? '') . ' ' . ($menu->category?->name ?? '')) }}"
                 class="bg-[#F2F5E2] rounded-2xl border border-[#E3DEA4]/60 shadow-sm overflow-hidden flex flex-col transition-all hover:border-[#290024]/20 {{ $isTrashed ? 'opacity-75 bg-gray-100/80 border-dashed border-red-300' : '' }}"
             >
                 {{-- Square photo area --}}
@@ -438,16 +444,26 @@
 
     {{-- Toolbar --}}
     <div class="bg-cafe-card p-4 sm:p-5 rounded-2xl shadow-soft border border-cafe-beige/40 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
-        {{-- Search --}}
-        <form method="GET" action="{{ route('admin.catalog.index') }}" class="relative flex-1 max-w-sm">
-            <input type="hidden" name="tab" value="menu">
-            <input type="hidden" name="view" value="{{ $viewMode }}">
-            <input type="hidden" name="category_id" value="{{ request('category_id') }}">
-            <input type="hidden" name="status" value="{{ request('status') }}">
-            <input type="hidden" name="sort" value="{{ request('sort') }}">
-            <i data-lucide="search" class="w-4 h-4 text-cafe-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-            <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama menu atau deskripsi..." class="w-full bg-[#E3DEA4]/40 focus:bg-beige text-xs text-cafe-text placeholder:text-cafe-muted/70 pl-9 pr-3.5 py-2.5 rounded-full border border-cafe-beige focus:border-cafe-gold focus:outline-none transition-all">
-        </form>
+        {{-- Tombol Kaca Pembesar (Membuka Pop-up Pencarian) --}}
+        <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button"
+                    onclick="openMenuSearchModal()"
+                    class="w-10 h-10 rounded-full bg-[#E3DEA4]/50 hover:bg-[#E3DEA4] text-cafe-dark border border-cafe-beige transition-all shadow-xs flex items-center justify-center cursor-pointer group active:scale-95 relative"
+                    title="Cari Menu"
+                    aria-label="Cari Menu">
+                <i data-lucide="search" class="w-4 h-4 text-cafe-bronze group-hover:scale-110 transition-transform"></i>
+                @if(request('search'))
+                    <span class="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-cafe-gold ring-2 ring-cafe-card animate-pulse"></span>
+                @endif
+            </button>
+            @if(request('search'))
+                <a href="{{ route('admin.catalog.index', array_merge(request()->except('search', 'page'), ['tab' => 'menu'])) }}"
+                   class="p-2 rounded-full hover:bg-cafe-beige/60 text-cafe-muted hover:text-cafe-dark transition-colors shrink-0"
+                   title="Hapus Filter Pencarian: '{{ request('search') }}'">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </a>
+            @endif
+        </div>
 
         {{-- Category Tabs --}}
         <div class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
@@ -491,7 +507,9 @@
                 @php
                     $isTrashed = $menu->trashed();
                 @endphp
-                <div class="bg-cafe-card rounded-2xl shadow-soft hover:shadow-soft-lg border border-cafe-beige/50 overflow-hidden flex flex-col justify-between transition-all group {{ $isTrashed ? 'opacity-80 bg-gray-50 border-dashed border-red-300' : '' }}">
+                <div data-menu-item="true"
+                     data-search-text="{{ strtolower($menu->name . ' ' . ($menu->variant_group ?? '') . ' ' . ($menu->variant_label ?? '') . ' ' . ($menu->description ?? '') . ' ' . ($menu->category?->name ?? '')) }}"
+                     class="bg-cafe-card rounded-2xl shadow-soft hover:shadow-soft-lg border border-cafe-beige/50 overflow-hidden flex flex-col justify-between transition-all group {{ $isTrashed ? 'opacity-80 bg-gray-50 border-dashed border-red-300' : '' }}">
                     <div>
                         <div class="relative h-32 sm:h-44 w-full bg-cafe-beige overflow-hidden">
                             <img src="{{ $menu->image }}" alt="{{ $menu->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
@@ -596,7 +614,9 @@
             </x-slot:headers>
 
             @foreach($menus as $idx => $menu)
-                <x-responsive-table.row :index="$idx">
+                <x-responsive-table.row :index="$idx"
+                                        data-menu-item="true"
+                                        data-search-text="{{ strtolower($menu->name . ' ' . ($menu->variant_group ?? '') . ' ' . ($menu->variant_label ?? '') . ' ' . ($menu->description ?? '') . ' ' . ($menu->category?->name ?? '')) }}">
                     <x-slot:title>
                         <div class="flex items-center gap-3">
                             <img src="{{ $menu->image }}" alt="{{ $menu->name }}" class="w-12 h-12 rounded-xl object-cover bg-cafe-beige shrink-0 shadow-xs"
@@ -792,9 +812,250 @@
     </div>
 </div>
 
+<!-- MODAL POP UP PENCARIAN MENU -->
+<div id="menu-search-modal" class="fixed inset-0 z-50 flex items-start justify-center pt-8 sm:pt-16 p-3 sm:p-4 overflow-y-auto hidden" role="dialog" aria-modal="true">
+    <!-- Backdrop with blur -->
+    <div class="fixed inset-0 bg-[#290024]/60 backdrop-blur-sm transition-opacity" onclick="closeMenuSearchModal()"></div>
+
+    <!-- Modal Content -->
+    <div class="relative w-full max-w-2xl bg-[#F2F5E2] rounded-3xl shadow-soft-lg border border-[#E3DEA4] overflow-hidden z-10 flex flex-col my-auto sm:my-0 animate-in fade-in zoom-in-95 duration-150">
+        <!-- Header Form Input -->
+        <form id="menu-search-modal-form" method="GET" action="{{ route('admin.catalog.index') }}" class="p-3 sm:p-4 border-b border-[#E3DEA4] bg-[#F2F5E2]">
+            <input type="hidden" name="tab" value="menu">
+            <input type="hidden" name="view" value="{{ $viewMode }}">
+            <input type="hidden" name="status" value="{{ request('status') }}">
+            <input type="hidden" name="sort" value="{{ request('sort') }}">
+
+            <div class="relative flex items-center">
+                <i data-lucide="search" class="w-5 h-5 text-cafe-bronze absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input type="text"
+                       name="search"
+                       id="menu-search-modal-input"
+                       value="{{ request('search') }}"
+                       placeholder="Ketik nama menu, varian, rasa, atau kategori..."
+                       autocomplete="off"
+                       class="w-full bg-[#E3DEA4]/40 focus:bg-beige text-sm sm:text-base font-medium text-cafe-dark placeholder:text-cafe-muted/60 pl-11 pr-24 py-3 sm:py-3.5 rounded-2xl border border-cafe-beige focus:border-cafe-gold focus:outline-none transition-all">
+
+                <div class="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                    <button type="button"
+                            id="menu-search-clear-btn"
+                            onclick="clearMenuSearchModalInput()"
+                            class="p-1.5 rounded-full hover:bg-cafe-beige/60 text-cafe-muted hover:text-cafe-dark transition-colors {{ request('search') ? '' : 'hidden' }}"
+                            title="Hapus input">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                    <button type="button"
+                            onclick="closeMenuSearchModal()"
+                            class="px-2.5 py-1 rounded-xl bg-cafe-beige/50 hover:bg-cafe-beige text-[11px] font-bold text-cafe-dark transition-colors"
+                            title="Tutup (Esc)">
+                        ESC
+                    </button>
+                </div>
+            </div>
+        </form>
+
+        <!-- Live Results Body -->
+        <div id="menu-search-results" class="max-h-[60vh] overflow-y-auto divide-y divide-[#E3DEA4]/40 p-2 sm:p-3">
+            <div id="menu-search-default-hint" class="p-8 text-center text-cafe-muted">
+                <i data-lucide="coffee" class="w-10 h-10 text-cafe-muted/60 mx-auto mb-2 animate-bounce"></i>
+                <p class="text-xs font-semibold text-cafe-dark">Pencarian Cepat Menu ABS Cafe</p>
+                <p class="text-[11px] text-cafe-muted mt-1">Ketik minimal 1 karakter untuk mencari otomatis, atau tekan Enter untuk melihat hasil di katalog.</p>
+
+                <div class="flex flex-wrap justify-center gap-1.5 mt-4">
+                    <span class="text-[10px] text-cafe-muted self-center mr-1">Rekomendasi pencarian:</span>
+                    <button type="button" onclick="setQuickSearch('Kopi')" class="px-2.5 py-1 rounded-full bg-cafe-beige/60 hover:bg-cafe-gold/20 text-cafe-dark text-[11px] font-medium transition-colors">Kopi</button>
+                    <button type="button" onclick="setQuickSearch('Latte')" class="px-2.5 py-1 rounded-full bg-cafe-beige/60 hover:bg-cafe-gold/20 text-cafe-dark text-[11px] font-medium transition-colors">Latte</button>
+                    <button type="button" onclick="setQuickSearch('Snack')" class="px-2.5 py-1 rounded-full bg-cafe-beige/60 hover:bg-cafe-gold/20 text-cafe-dark text-[11px] font-medium transition-colors">Snack</button>
+                    <button type="button" onclick="setQuickSearch('Ice')" class="px-2.5 py-1 rounded-full bg-cafe-beige/60 hover:bg-cafe-gold/20 text-cafe-dark text-[11px] font-medium transition-colors">Ice</button>
+                </div>
+            </div>
+
+            <div id="menu-search-loading" class="hidden p-8 text-center text-cafe-muted">
+                <div class="inline-block w-6 h-6 border-2 border-cafe-gold border-t-transparent rounded-full animate-spin"></div>
+                <p class="text-xs text-cafe-muted mt-2">Mencari menu...</p>
+            </div>
+
+            <div id="menu-search-empty" class="hidden p-8 text-center">
+                <i data-lucide="search-x" class="w-10 h-10 text-cafe-muted/60 mx-auto mb-2"></i>
+                <p class="text-xs font-bold text-cafe-dark">Tidak Ada Menu Ditemukan</p>
+                <p class="text-[11px] text-cafe-muted mt-1" id="menu-search-empty-text">Coba gunakan kata kunci lain.</p>
+            </div>
+
+            <div id="menu-search-items-list" class="space-y-1"></div>
+        </div>
+
+        <!-- Footer -->
+        <div class="px-4 py-3 bg-[#E3DEA4]/30 border-t border-[#E3DEA4] flex items-center justify-between text-[11px] text-cafe-muted">
+            <div class="flex items-center gap-1.5">
+                <i data-lucide="info" class="w-3.5 h-3.5 text-cafe-bronze"></i>
+                <span>Tekan <strong class="text-cafe-dark">Enter</strong> untuk terapkan ke katalog</span>
+            </div>
+            <button type="button" onclick="document.getElementById('menu-search-modal-form').submit()" class="px-3.5 py-1.5 rounded-full bg-cafe-dark hover:bg-cafe-brown text-cafe-cream font-semibold text-xs shadow-xs transition-all cursor-pointer">
+                Terapkan Pencarian
+            </button>
+        </div>
+    </div>
+</div>
+
 @include('admin.catalog.partials.merge-menu', ['mergeAction' => route('admin.catalog.menu.merge')])
 
 <script>
+    function openMenuSearchModal() {
+        const modal = document.getElementById('menu-search-modal');
+        if (!modal) return;
+        modal.classList.remove('hidden');
+        modal.style.display = 'flex';
+        const input = document.getElementById('menu-search-modal-input');
+        if (input) {
+            setTimeout(() => {
+                input.focus();
+                input.select();
+            }, 50);
+            if (input.value.trim()) {
+                performModalLiveSearch(input.value.trim());
+            }
+        }
+        if (window.lucide && typeof lucide.createIcons === 'function') {
+            lucide.createIcons();
+        }
+    }
+
+    function closeMenuSearchModal() {
+        const modal = document.getElementById('menu-search-modal');
+        if (!modal) return;
+        modal.classList.add('hidden');
+        modal.style.display = 'none';
+    }
+
+    window.openMenuSearchModal = openMenuSearchModal;
+    window.closeMenuSearchModal = closeMenuSearchModal;
+
+    function clearMenuSearchModalInput() {
+        const input = document.getElementById('menu-search-modal-input');
+        if (input) {
+            input.value = '';
+            input.focus();
+            document.getElementById('menu-search-clear-btn')?.classList.add('hidden');
+            document.getElementById('menu-search-default-hint')?.classList.remove('hidden');
+            document.getElementById('menu-search-empty')?.classList.add('hidden');
+            document.getElementById('menu-search-loading')?.classList.add('hidden');
+            const list = document.getElementById('menu-search-items-list');
+            if (list) list.innerHTML = '';
+        }
+    }
+
+    function setQuickSearch(term) {
+        const input = document.getElementById('menu-search-modal-input');
+        if (input) {
+            input.value = term;
+            performModalLiveSearch(term);
+        }
+    }
+
+    let searchDebounceTimer = null;
+    function performModalLiveSearch(query) {
+        const q = (query || '').trim();
+        const clearBtn = document.getElementById('menu-search-clear-btn');
+        const defaultHint = document.getElementById('menu-search-default-hint');
+        const loading = document.getElementById('menu-search-loading');
+        const empty = document.getElementById('menu-search-empty');
+        const emptyText = document.getElementById('menu-search-empty-text');
+        const list = document.getElementById('menu-search-items-list');
+
+        if (clearBtn) {
+            if (q.length > 0) clearBtn.classList.remove('hidden');
+            else clearBtn.classList.add('hidden');
+        }
+
+        if (!q) {
+            if (defaultHint) defaultHint.classList.remove('hidden');
+            if (loading) loading.classList.add('hidden');
+            if (empty) empty.classList.add('hidden');
+            if (list) list.innerHTML = '';
+            return;
+        }
+
+        if (defaultHint) defaultHint.classList.add('hidden');
+        if (empty) empty.classList.add('hidden');
+        if (loading) loading.classList.remove('hidden');
+
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = setTimeout(async () => {
+            try {
+                const resp = await fetch(`/admin/katalog?search=${encodeURIComponent(q)}&ajax=1`);
+                const data = await resp.json();
+                if (loading) loading.classList.add('hidden');
+
+                if (!data.success || !data.data || data.data.length === 0) {
+                    if (list) list.innerHTML = '';
+                    if (empty) {
+                        empty.classList.remove('hidden');
+                        if (emptyText) emptyText.innerText = `Tidak ada menu ditemukan untuk "${q}".`;
+                    }
+                    if (window.lucide && typeof lucide.createIcons === 'function') {
+                        lucide.createIcons();
+                    }
+                    return;
+                }
+
+                if (empty) empty.classList.add('hidden');
+                if (list) {
+                    list.innerHTML = data.data.map(item => `
+                        <div class="p-2.5 sm:p-3 rounded-2xl hover:bg-cafe-cream/90 transition-all flex items-center justify-between gap-3 group border border-transparent hover:border-[#E3DEA4]">
+                            <div class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer" onclick="window.location.href='/admin/katalog?search=${encodeURIComponent(item.name)}'">
+                                <img src="${item.image || '/images/logo.png'}" alt="${item.name}" class="w-12 h-12 rounded-xl object-cover bg-cafe-beige shrink-0 border border-cafe-beige shadow-xs" onerror="this.onerror=null; this.src='/images/logo.png';">
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <h5 class="font-bold text-xs sm:text-sm text-cafe-dark truncate group-hover:text-cafe-brown transition-colors">${item.name}</h5>
+                                        ${item.variant_label ? `<span class="px-1.5 py-0.2 rounded-full text-[9px] font-semibold border bg-cafe-success/10 text-cafe-success border-cafe-success/30">${item.variant_label}</span>` : ''}
+                                        ${item.is_best_seller ? `<span class="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-cafe-gold text-cafe-dark">Best</span>` : ''}
+                                    </div>
+                                    <div class="flex items-center gap-2 mt-0.5 text-[11px] text-cafe-muted">
+                                        <span>${item.category || '-'}</span>
+                                        <span>&bull;</span>
+                                        <span class="font-bold text-cafe-dark">${item.price_label}</span>
+                                        <span>&bull;</span>
+                                        <span class="${item.is_available ? 'text-emerald-700' : 'text-amber-700 font-semibold'}">${item.is_available ? 'Tersedia' : 'Habis'}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <a href="${item.edit_url}" class="px-3 py-1.5 rounded-full bg-cafe-card hover:bg-cafe-beige/70 text-cafe-dark border border-cafe-beige text-xs font-semibold flex items-center gap-1 transition-all">
+                                    <span>Edit</span>
+                                </a>
+                            </div>
+                        </div>
+                    `).join('');
+                    if (window.lucide && typeof lucide.createIcons === 'function') {
+                        lucide.createIcons();
+                    }
+                }
+            } catch (err) {
+                console.warn('Search error:', err);
+                if (loading) loading.classList.add('hidden');
+            }
+        }, 220);
+    }
+
+    document.addEventListener('keydown', function (e) {
+        if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
+            e.preventDefault();
+            openMenuSearchModal();
+        }
+        if (e.key === 'Escape') {
+            closeMenuSearchModal();
+        }
+    });
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const input = document.getElementById('menu-search-modal-input');
+        if (input) {
+            input.addEventListener('input', function() {
+                performModalLiveSearch(this.value);
+            });
+        }
+    });
+
     function openDeleteMenuModal(id, name) {
         document.getElementById('delete-menu-message').innerText = `Apakah Anda yakin ingin menghapus "${name}"?`;
         document.getElementById('delete-menu-form').action = `/admin/katalog/menu/${id}`;

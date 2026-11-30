@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\Menu;
 use App\Services\MenuMergeService;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 
@@ -31,14 +32,19 @@ class CatalogController extends Controller
         }
 
         if ($request->filled('search')) {
-            $search = $request->input('search');
+            $search = trim($request->input('search'));
             $menuQuery->where(function ($query) use ($search) {
                 $query->where('name', 'like', "%{$search}%")
-                    ->orWhere('description', 'like', "%{$search}%");
+                    ->orWhere('description', 'like', "%{$search}%")
+                    ->orWhere('variant_group', 'like', "%{$search}%")
+                    ->orWhere('variant_label', 'like', "%{$search}%")
+                    ->orWhereHas('category', function ($catQuery) use ($search) {
+                        $catQuery->where('name', 'like', "%{$search}%");
+                    });
             });
         }
 
-        if ($request->filled('category_id') && $request->input('category_id') !== 'all') {
+        if (! $request->filled('search') && $request->filled('category_id') && $request->input('category_id') !== 'all') {
             $menuQuery->where('category_id', $request->input('category_id'));
         }
 
@@ -48,6 +54,29 @@ class CatalogController extends Controller
             'harga_desc' => $menuQuery->orderBy('price', 'desc'),
             default => $menuQuery->orderBy('sold_count', 'desc'),
         };
+
+        if ($request->ajax() || $request->input('ajax') === '1' || $request->wantsJson()) {
+            $results = $menuQuery->take(15)->get()->map(function ($m) {
+                return [
+                    'id' => $m->id,
+                    'name' => $m->name,
+                    'price_label' => $m->priceRangeLabel(),
+                    'category' => $m->category?->name,
+                    'variant_label' => $m->variant_label,
+                    'image' => $m->image,
+                    'is_available' => (bool) $m->is_available,
+                    'is_best_seller' => (bool) $m->is_best_seller,
+                    'is_trashed' => $m->trashed(),
+                    'edit_url' => route('admin.catalog.menu.edit', $m->id),
+                ];
+            });
+
+            return response()->json([
+                'success' => true,
+                'total' => $results->count(),
+                'data' => $results,
+            ]);
+        }
 
         $menus = $menuQuery->paginate(20)->withQueryString();
         $viewMode = $request->input('view', 'grid');
@@ -147,21 +176,22 @@ class CatalogController extends Controller
             $variantLabel = trim($m[2]);
         }
 
-        if ($request->hasFile('image_file')) {
-            $menu->updateImageFile($request->file('image_file'));
-        }
-
-        $menu->update([
+        $data = [
             'name' => $request->input('name'),
             'variant_group' => $variantGroup,
             'variant_label' => $variantLabel,
             'category_id' => $request->input('category_id'),
             'price' => $request->input('price'),
             'description' => $request->input('description'),
-            'image' => $menu->image,
             'is_available' => $request->boolean('is_available'),
             'is_best_seller' => $request->boolean('is_best_seller'),
-        ]);
+        ];
+
+        if ($request->hasFile('image_file')) {
+            $data['image'] = $menu->updateImageFile($request->file('image_file'));
+        }
+
+        $menu->update($data);
 
         ActivityLog::create([
             'user_name' => Auth::user()->name,
@@ -301,11 +331,30 @@ class CatalogController extends Controller
             'category_id' => 'required|exists:kategori,id',
             'price' => 'required|numeric|min:0',
             'description' => 'nullable|string',
-            'image_file' => 'nullable|file|max:51200|extensions:jpg,jpeg,png,webp,gif,svg,bmp,avif,heic,heif,tiff,tif,ico,jfif,pjpeg,jpe',
+            'image_file' => [
+                'nullable',
+                'file',
+                'max:51200',
+                function ($attribute, $value, $fail) {
+                    if (! $value instanceof UploadedFile) {
+                        return;
+                    }
+                    $allowedExts = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg', 'bmp', 'avif', 'heic', 'heif', 'tiff', 'tif', 'ico', 'jfif', 'pjpeg', 'jpe'];
+                    $ext = strtolower($value->getClientOriginalExtension());
+                    $mime = strtolower((string) $value->getMimeType());
+                    $clientMime = strtolower((string) $value->getClientMimeType());
+
+                    $isAllowedExt = in_array($ext, $allowedExts, true);
+                    $isImageMime = str_starts_with($mime, 'image/') || str_starts_with($clientMime, 'image/');
+
+                    if (! $isAllowedExt && ! $isImageMime) {
+                        $fail('Format foto menu harus berupa gambar (JPEG, JPG, PNG, WebP, GIF, BMP, HEIC, dll).');
+                    }
+                },
+            ],
             'variants' => 'nullable|array',
         ], [
             'image_file.file' => 'Foto menu harus berupa file gambar valid.',
-            'image_file.extensions' => 'Format foto menu harus berupa gambar (JPEG, JPG, PNG, WebP, GIF, BMP, HEIC, dll).',
             'image_file.max' => 'Ukuran foto menu maksimal 50 MB.',
         ]);
     }

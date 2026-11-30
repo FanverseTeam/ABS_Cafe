@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Support\HeicConverter;
+use App\Support\ImageOptimizer;
 use App\Support\LogsActivity;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -13,7 +13,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 class Menu extends Model
 {
@@ -109,7 +108,7 @@ class Menu extends Model
 
         if (str_starts_with($value, 'http://') || str_starts_with($value, 'https://')) {
             $localStoragePath = self::extractStoragePath($value);
-            if ($localStoragePath && (str_contains($value, '://localhost') || str_contains($value, '://127.0.0.1'))) {
+            if ($localStoragePath) {
                 return asset('storage/'.$localStoragePath);
             }
 
@@ -145,22 +144,18 @@ class Menu extends Model
 
     /**
      * Upload and attach a new photo file, deleting any previously uploaded local file.
+     * Automatically converts to JPG/PNG, scales to max 1600px, and optimizes without quality loss.
+     * Returns the stored relative URL (e.g. '/storage/menus/...').
      */
     public function updateImageFile(UploadedFile $file): string
     {
-        $file = HeicConverter::convertUploadedFile($file);
         $this->deleteImageFile();
 
-        $slug = Str::slug($this->name) ?: 'menu';
-        $extension = strtolower($file->getClientOriginalExtension() ?: 'jpg');
-        $filename = "{$slug}-".time().'-'.Str::random(6).".{$extension}";
+        $url = ImageOptimizer::optimizeAndStore($file, $this->name, 'menus');
 
-        $path = $file->storeAs('menus', $filename, 'public');
-        $url = '/storage/'.$path;
+        $this->attributes['image'] = $url;
 
-        $this->image = $url;
-
-        return asset(ltrim($url, '/'));
+        return $url;
     }
 
     /**
@@ -168,11 +163,12 @@ class Menu extends Model
      */
     public function deleteImageFile(): void
     {
-        if (! $this->image) {
+        $currentImage = $this->getRawOriginal('image') ?? ($this->attributes['image'] ?? null);
+        if (! $currentImage) {
             return;
         }
 
-        $relativePath = self::extractStoragePath($this->image);
+        $relativePath = self::extractStoragePath($currentImage);
         if ($relativePath && Storage::disk('public')->exists($relativePath)) {
             Storage::disk('public')->delete($relativePath);
         }
