@@ -367,19 +367,12 @@ class OrderService
             $penjagaName = $data['cashier_name']
                 ?? session('active_penjaga_kasir')
                 ?? CafeSetting::get('active_penjaga_kasir')
-                ?? $cashier?->name;
-
-            if (empty($penjagaName) && ($data['source'] ?? 'offline') !== 'web') {
-                throw ValidationException::withMessages([
-                    'penjaga' => 'Wajib memilih nama penjaga kasir yang bertugas sebelum membuat pesanan.',
-                ]);
-            }
-
-            $penjagaName = $penjagaName ?: $cashier->name;
+                ?? $cashier?->name
+                ?? 'Kasir';
 
             $orderData = [
                 'order_code' => $this->generateCode(),
-                'cash_shift_id' => $data['cash_shift_id'] ?? app(ShiftService::class)->activeDrawerShift()?->id,
+                'cash_shift_id' => $data['cash_shift_id'] ?? (Schema::hasTable('shift') ? app(ShiftService::class)->activeDrawerShift()?->id : null),
                 'customer_name' => $data['customer_name'] ?: 'Pelanggan',
                 'customer_phone' => $data['customer_phone'] ?? null,
                 'customer_email' => $data['customer_email'] ?? null,

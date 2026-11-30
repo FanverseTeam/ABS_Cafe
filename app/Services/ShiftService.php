@@ -10,6 +10,7 @@ use App\Models\CashShift;
 use App\Models\Order;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 
 class ShiftService
@@ -18,8 +19,12 @@ class ShiftService
      * Dapatkan shift aktif di laci saat ini.
      * Jika belum ada shift buka, buat satu otomatis agar transaksi tidak terblokir.
      */
-    public function activeDrawerShift(): CashShift
+    public function activeDrawerShift(): ?CashShift
     {
+        if (! Schema::hasTable('shift')) {
+            return null;
+        }
+
         $shift = CashShift::with('user')
             ->where('status', 'buka')
             ->latest('opened_at')
@@ -46,7 +51,7 @@ class ShiftService
     /**
      * Shift aktif untuk user: selalu kembalikan shift laci aktif (auto-create jika perlu).
      */
-    public function activeFor(User $user): CashShift
+    public function activeFor(User $user): ?CashShift
     {
         return $this->activeDrawerShift();
     }
@@ -58,6 +63,16 @@ class ShiftService
      */
     public function calculateNextOpeningCash(): array
     {
+        if (! Schema::hasTable('shift') || ! Schema::hasTable('kas')) {
+            return [
+                'amount' => (float) CafeSetting::get('default_opening_cash', 100000),
+                'source_text' => 'Modal Awal Laci dari Pengaturan Bisnis',
+                'source_key' => 'setting:default_opening_cash',
+                'last_shift' => null,
+                'adjustments_total' => 0.0,
+            ];
+        }
+
         $lastClosed = CashShift::with('user')
             ->where('status', 'tutup')
             ->latest('closed_at')
@@ -252,8 +267,12 @@ class ShiftService
     /**
      * Buat penyesuaian kas laci oleh Owner atau Admin.
      */
-    public function createAdjustment(User $user, float $amount, string $reason): CashAdjustment
+    public function createAdjustment(User $user, float $amount, string $reason): ?CashAdjustment
     {
+        if (! Schema::hasTable('kas')) {
+            return null;
+        }
+
         if (! in_array($user->primaryRole(), ['admin', 'owner'], true)) {
             abort(403, 'Hanya Owner atau Admin yang dapat membuat penyesuaian kas.');
         }

@@ -9,12 +9,11 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, HasRoles, Notifiable;
+    use HasFactory, Notifiable;
 
     protected $table = 'pengguna';
 
@@ -76,15 +75,7 @@ class User extends Authenticatable
 
     public function primaryRole(): string
     {
-        if (! empty($this->role)) {
-            return $this->role;
-        }
-
-        if (method_exists($this, 'getRoleNames') && $this->getRoleNames()->isNotEmpty()) {
-            return $this->getRoleNames()->first();
-        }
-
-        return 'staf';
+        return ! empty($this->role) ? $this->role : 'staf';
     }
 
     public function roleLabel(): string

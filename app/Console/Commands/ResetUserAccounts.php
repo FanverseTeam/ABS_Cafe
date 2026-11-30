@@ -8,6 +8,7 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 
 #[Signature('app:reset-user-accounts')]
 #[Description('Reset password dan akun admin (admin123), kasir (kasir123), dan owner (owner123)')]
@@ -74,33 +75,35 @@ class ResetUserAccounts extends Command
             ['name' => 'Bagas Aditya', 'phone' => '087811223344'],
         ];
 
-        foreach ($samplePenjaga as $p) {
-            PenjagaKasir::firstOrCreate(
-                ['name' => $p['name']],
-                [
-                    'phone' => $p['phone'],
-                    'status' => 'aktif',
-                ]
-            );
-            $this->line(" - Penjaga Kasir: {$p['name']} ({$p['phone']})");
-        }
+        if (Schema::hasTable('penjaga_kasir')) {
+            foreach ($samplePenjaga as $p) {
+                PenjagaKasir::firstOrCreate(
+                    ['name' => $p['name']],
+                    [
+                        'phone' => $p['phone'],
+                        'status' => 'aktif',
+                    ]
+                );
+                $this->line(" - Penjaga Kasir: {$p['name']} ({$p['phone']})");
+            }
 
-        // Pastikan akun kasir lama selain 'kasir' dipindahkan ke penjaga_kasir dan role diubah ke staf
-        $otherKasirs = User::where('role', 'kasir')->where('username', '!=', 'kasir')->get();
-        foreach ($otherKasirs as $oldKasir) {
-            PenjagaKasir::firstOrCreate(
-                ['name' => $oldKasir->name],
-                [
-                    'phone' => $oldKasir->phone,
-                    'status' => 'aktif',
-                ]
-            );
+            // Pastikan akun kasir lama selain 'kasir' dipindahkan ke penjaga_kasir dan role diubah ke staf
+            $otherKasirs = User::where('role', 'kasir')->where('username', '!=', 'kasir')->get();
+            foreach ($otherKasirs as $oldKasir) {
+                PenjagaKasir::firstOrCreate(
+                    ['name' => $oldKasir->name],
+                    [
+                        'phone' => $oldKasir->phone,
+                        'status' => 'aktif',
+                    ]
+                );
 
-            $oldKasir->update([
-                'role' => 'staf',
-                'status' => 'nonaktif',
-            ]);
-            $this->line("   * Mengonversi eks-kasir {$oldKasir->name} ({$oldKasir->username}) ke daftar Penjaga Kasir.");
+                $oldKasir->update([
+                    'role' => 'staf',
+                    'status' => 'nonaktif',
+                ]);
+                $this->line("   * Mengonversi eks-kasir {$oldKasir->name} ({$oldKasir->username}) ke daftar Penjaga Kasir.");
+            }
         }
 
         $this->info('Berhasil! Semua akun siap digunakan.');

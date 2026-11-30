@@ -86,10 +86,9 @@ class OrderController extends Controller
 
     public function accept(Request $request, Order $order)
     {
-        $penjagaName = session('active_penjaga_kasir') ?: CafeSetting::get('active_penjaga_kasir');
-        if (! $penjagaName) {
-            return back()->with('error', 'Wajib memilih nama penjaga kasir yang bertugas di Dashboard sebelum menerima pesanan!');
-        }
+        $penjagaName = session('active_penjaga_kasir')
+            ?: CafeSetting::get('active_penjaga_kasir')
+            ?: (Auth::user()?->name ?: 'Kasir');
 
         try {
             $this->orders->advanceStatus($order, Auth::user(), 'diterima');

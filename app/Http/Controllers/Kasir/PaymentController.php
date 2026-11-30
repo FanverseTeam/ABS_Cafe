@@ -57,10 +57,9 @@ class PaymentController extends Controller
 
     public function pay(Request $request, Order $order)
     {
-        $penjagaName = session('active_penjaga_kasir') ?: CafeSetting::get('active_penjaga_kasir');
-        if (! $penjagaName) {
-            return back()->withInput()->with('error', 'Wajib memilih nama penjaga kasir yang bertugas di Dashboard sebelum memproses pembayaran!');
-        }
+        $penjagaName = session('active_penjaga_kasir')
+            ?: CafeSetting::get('active_penjaga_kasir')
+            ?: (Auth::user()?->name ?: 'Kasir');
 
         $data = $request->validate([
             'method' => 'required|string|max:30|not_in:ewallet',

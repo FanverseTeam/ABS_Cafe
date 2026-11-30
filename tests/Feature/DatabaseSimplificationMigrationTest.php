@@ -23,8 +23,7 @@ class DatabaseSimplificationMigrationTest extends TestCase
             'metode_bayar', 'promo', 'pengaturan',
             'shift', 'kas',
             'pesanan', 'pesanan_item', 'pesanan_riwayat', 'pembayaran',
-            'reservasi', 'log_aktivitas', 'peran', 'izin', 'peran_izin',
-            'pengguna_peran', 'pengguna_izin',
+            'reservasi', 'log_aktivitas',
         ];
 
         foreach ($newTables as $table) {

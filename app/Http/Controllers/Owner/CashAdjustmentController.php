@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\CashAdjustment;
 use App\Services\ShiftService;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 
 class CashAdjustmentController extends Controller
@@ -15,9 +17,9 @@ class CashAdjustmentController extends Controller
 
     public function index()
     {
-        $adjustments = CashAdjustment::with(['user', 'appliedShift'])
-            ->latest()
-            ->paginate(20);
+        $adjustments = Schema::hasTable('kas')
+            ? CashAdjustment::with(['user', 'appliedShift'])->latest()->paginate(20)
+            : new LengthAwarePaginator([], 0, 20);
 
         $nextOpening = $this->shifts->calculateNextOpeningCash();
 
@@ -26,6 +28,10 @@ class CashAdjustmentController extends Controller
 
     public function store(Request $request)
     {
+        if (! Schema::hasTable('kas')) {
+            return back()->with('error', 'Fitur penyesuaian kas dinonaktifkan.');
+        }
+
         $data = $request->validate([
             'amount' => 'required|numeric|not_in:0',
             'reason' => 'required|string|max:500',

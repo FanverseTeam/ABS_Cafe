@@ -45,6 +45,10 @@ class CashierController extends Controller
 
     public function show(Request $request, int $id)
     {
+        if (! Schema::hasTable('penjaga_kasir')) {
+            return redirect()->route('admin.staff.index');
+        }
+
         $period = PeriodFilter::fromRequest($request);
         $penjaga = PenjagaKasir::findOrFail($id);
 

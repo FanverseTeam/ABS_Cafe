@@ -33,6 +33,10 @@ class DashboardController extends Controller
             $activePenjaga = $penjagaList->first()?->name;
         }
 
+        if (! $activePenjaga) {
+            $activePenjaga = Auth::user()?->name ?? 'Kasir';
+        }
+
         session(['active_penjaga_kasir' => $activePenjaga]);
         if ($activePenjaga) {
             CafeSetting::set('active_penjaga_kasir', $activePenjaga);
