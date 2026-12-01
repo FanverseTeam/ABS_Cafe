@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\CatalogController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\FotoDiagnosticController;
 use App\Http\Controllers\Admin\MenuController;
 use App\Http\Controllers\Admin\OperationsController;
 use App\Http\Controllers\Admin\OrderController;
@@ -28,6 +29,7 @@ use App\Http\Controllers\Owner\PromoController as OwnerPromoController;
 use App\Http\Controllers\Owner\ReportController as OwnerReportController;
 use App\Http\Controllers\Owner\StaffController as OwnerStaffController;
 use App\Http\Controllers\Pelanggan\PelangganController;
+use App\Http\Controllers\PublicStorageController;
 use Illuminate\Support\Facades\Route;
 
 // Splash / Layar Animasi Selamat Datang Staf (Portal Staf ABS Cafe)
@@ -64,6 +66,11 @@ Route::post('/session/ping', function () {
 
     return response()->json(['status' => 'ok']);
 })->middleware('auth')->name('session.ping');
+
+// Foto menu/upload publik. Cadangan bila symlink public/storage tidak ada di hosting.
+Route::get('/storage/{path}', [PublicStorageController::class, 'show'])
+    ->where('path', '.*')
+    ->name('storage.public');
 
 // Halaman Publik Customer
 Route::get('/', [PelangganController::class, 'index'])->name('pelanggan.beranda');
@@ -389,3 +396,8 @@ Route::prefix('kasir')->name('kasir.')->middleware(['auth', 'role:kasir', 'noind
     // Logout (nama route khusus kasir agar view mudah dipakai)
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 });
+
+// Diagnostik upload foto menu (admin saja).
+Route::get('/admin/diagnostik-foto', [FotoDiagnosticController::class, 'index'])
+    ->middleware(['admin.auth', 'noindex.staf'])
+    ->name('admin.foto.diagnostik');

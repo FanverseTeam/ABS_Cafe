@@ -37,7 +37,6 @@ class OrderTest extends TestCase
     public function test_kasir_can_accept_web_order(): void
     {
         $this->actingAsKasir();
-        $this->openShift();
         $order = Order::factory()->web()->create(['order_status' => 'baru']);
 
         $this->post("/kasir/pesanan/{$order->id}/terima")->assertRedirect();
@@ -49,7 +48,6 @@ class OrderTest extends TestCase
     public function test_kasir_can_advance_order_status(): void
     {
         $this->actingAsKasir();
-        $this->openShift();
         $order = Order::factory()->create(['order_status' => 'diproses']);
 
         $this->post("/kasir/pesanan/{$order->id}/status", ['status' => 'siap'])->assertRedirect();
@@ -60,7 +58,6 @@ class OrderTest extends TestCase
     public function test_invalid_status_target_is_rejected(): void
     {
         $this->actingAsKasir();
-        $this->openShift();
         $order = Order::factory()->create(['order_status' => 'diproses']);
 
         $this->post("/kasir/pesanan/{$order->id}/status", ['status' => 'baru'])
@@ -73,7 +70,6 @@ class OrderTest extends TestCase
     public function test_kasir_can_cancel_order(): void
     {
         $this->actingAsKasir();
-        $this->openShift();
         $order = Order::factory()->create();
 
         $this->post("/kasir/pesanan/{$order->id}/batal", ['cancel_reason' => 'Salah input'])->assertRedirect();
@@ -86,25 +82,14 @@ class OrderTest extends TestCase
     public function test_cancel_requires_reason(): void
     {
         $this->actingAsKasir();
-        $this->openShift();
         $order = Order::factory()->create();
 
         $this->post("/kasir/pesanan/{$order->id}/batal", [])->assertSessionHasErrors('cancel_reason');
     }
 
-    public function test_transaction_routes_require_active_shift(): void
-    {
-        $this->actingAsKasir();
-        $order = Order::factory()->create();
-
-        $this->post("/kasir/pesanan/{$order->id}/status", ['status' => 'siap'])
-            ->assertRedirect(route('kasir.shift.open'));
-    }
-
     public function test_kasir_can_scan_qr_order_and_advances_status_to_diproses(): void
     {
         $this->actingAsKasir();
-        $this->openShift();
         $order = Order::factory()->web()->create([
             'order_status' => 'baru',
             'payment_status' => 'menunggu_pembayaran',
@@ -124,7 +109,6 @@ class OrderTest extends TestCase
     public function test_kasir_can_scan_qr_via_post_submit_json(): void
     {
         $this->actingAsKasir();
-        $this->openShift();
         $order = Order::factory()->web()->create([
             'order_status' => 'baru',
             'payment_status' => 'menunggu_pembayaran',
@@ -163,10 +147,9 @@ class OrderTest extends TestCase
             ->assertJsonPath('is_processed', true);
     }
 
-    public function test_unscanned_web_orders_do_not_appear_in_kasir_order_list_until_scanned(): void
+    public function test_web_order_appears_in_kasir_and_moves_to_web_tab_after_scan(): void
     {
         $this->actingAsKasir();
-        $this->openShift();
 
         $order = Order::factory()->web()->create([
             'order_code' => '#ORD-UNSCANNED-999',
@@ -174,19 +157,28 @@ class OrderTest extends TestCase
             'payment_status' => 'menunggu_pembayaran',
         ]);
 
-        // Sebelum di-scan, tidak muncul di tab aktif maupun tab web
-        $this->get('/kasir/pesanan')->assertDontSee('#ORD-UNSCANNED-999');
-        $this->get('/kasir/pesanan?tab=web')->assertDontSee('#ORD-UNSCANNED-999');
-        $this->get('/kasir/pembayaran')->assertDontSee('#ORD-UNSCANNED-999');
+        // Pesanan web baru tampil di daftar aktif dan pembayaran, tetapi belum masuk tab web sebelum di-scan
+        $this->get('/kasir/pesanan')
+            ->assertOk()
+            ->assertViewHas('orders', fn ($orders) => $orders->contains('id', $order->id));
+
+        $this->get('/kasir/pesanan?tab=web')
+            ->assertOk()
+            ->assertViewHas('orders', fn ($orders) => ! $orders->contains('id', $order->id));
+
+        $this->get('/kasir/pembayaran')->assertSee('#ORD-UNSCANNED-999');
 
         // Kasir scan QR code pesanan
         $this->get('/kasir/pesanan/scan/'.urlencode($order->order_code));
 
-        // Setelah di-scan, status menjadi diproses dan muncul di daftar pesanan kasir
+        // Setelah di-scan, status menjadi diproses dan muncul di tab web
         $this->assertSame('diproses', $order->fresh()->order_status);
-        $this->get('/kasir/pesanan')->assertSee('#ORD-UNSCANNED-999');
-        $this->get('/kasir/pesanan?tab=web')->assertSee('#ORD-UNSCANNED-999');
-        $this->get('/kasir/pembayaran')->assertSee('#ORD-UNSCANNED-999');
+        $this->get('/kasir/pesanan')
+            ->assertOk()
+            ->assertViewHas('orders', fn ($orders) => $orders->contains('id', $order->id));
+        $this->get('/kasir/pesanan?tab=web')
+            ->assertOk()
+            ->assertViewHas('orders', fn ($orders) => $orders->contains('id', $order->id));
         $this->get('/kasir/pembayaran')->assertSee('#ORD-UNSCANNED-999');
     }
 }

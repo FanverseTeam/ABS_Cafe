@@ -90,7 +90,7 @@
     <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
 
     <!-- Custom JS (ABS Cafe Admin) -->
-    <script src="{{ asset('js/admin-app.js') }}"></script>
+    <script src="{{ asset('js/admin-app.js') }}?v={{ @filemtime(public_path('js/admin-app.js')) ?: '1' }}"></script>
 
     <style>
         body {

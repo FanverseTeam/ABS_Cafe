@@ -7,6 +7,7 @@ use App\Models\ActivityLog;
 use App\Models\CafeSetting;
 use App\Models\Table;
 use App\Support\HeicConverter;
+use App\Support\ImageOptimizer;
 use App\Support\LandingData;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -145,7 +146,7 @@ class WebsiteController extends Controller
     public function updateProfile(Request $request)
     {
         $request->validate([
-            'cafe_logo' => 'nullable|file|max:51200',
+            'cafe_logo' => 'nullable|file',
             'peta_lat' => ['nullable', 'numeric', 'between:-90,90'],
             'peta_lng' => ['nullable', 'numeric', 'between:-180,180'],
             'cafe_maps_url' => [
@@ -188,7 +189,6 @@ class WebsiteController extends Controller
             'whatsapp_pesan' => ['nullable', 'string', 'max:200'],
         ], [
             'cafe_logo.file' => 'Logo harus berupa berkas yang valid.',
-            'cafe_logo.max' => 'Ukuran logo maksimal 50 MB.',
             'peta_lat.numeric' => 'Latitude harus berupa angka.',
             'peta_lat.between' => 'Latitude harus antara -90 dan 90.',
             'peta_lng.numeric' => 'Longitude harus berupa angka.',
@@ -440,11 +440,10 @@ class WebsiteController extends Controller
 
         $request->validate([
             'slot' => 'required|string|in:'.implode(',', $allowedSlots),
-            'photo' => 'required|file|max:51200',
+            'photo' => 'required|file',
         ], [
             'photo.required' => 'Pilih file foto untuk diupload.',
             'photo.file' => 'File yang diupload tidak valid.',
-            'photo.max' => 'Ukuran foto maksimal 50 MB.',
         ]);
 
         $slot = $request->input('slot');
@@ -464,7 +463,12 @@ class WebsiteController extends Controller
         }
 
         // Simpan file baru
+        $destinationPath = $targetDir.DIRECTORY_SEPARATOR."{$slot}.{$extension}";
         $file->move($targetDir, "{$slot}.{$extension}");
+
+        if ($slot === 'hero_cup') {
+            ImageOptimizer::cropSquareFileInPlace($destinationPath);
+        }
 
         LandingData::clearCache();
 
@@ -534,12 +538,11 @@ class WebsiteController extends Controller
     public function addGalleryPhoto(Request $request)
     {
         $request->validate([
-            'photo' => 'required|file|max:51200',
+            'photo' => 'required|file',
             'title' => 'nullable|string|max:100',
         ], [
             'photo.required' => 'Pilih file foto galeri untuk diupload.',
             'photo.file' => 'File yang diupload tidak valid.',
-            'photo.max' => 'Ukuran foto maksimal 50 MB.',
         ]);
 
         $file = HeicConverter::convertUploadedFile($request->file('photo'));
@@ -588,10 +591,9 @@ class WebsiteController extends Controller
     {
         $request->validate([
             'title' => 'nullable|string|max:100',
-            'photo' => 'nullable|file|max:51200',
+            'photo' => 'nullable|file',
         ], [
             'photo.file' => 'File yang diupload tidak valid.',
-            'photo.max' => 'Ukuran foto maksimal 50 MB.',
         ]);
 
         $items = LandingData::rawGallery();

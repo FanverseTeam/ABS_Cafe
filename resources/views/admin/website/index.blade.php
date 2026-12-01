@@ -80,7 +80,7 @@
                         </div>
                         <div class="flex-1 space-y-1">
                             <input type="file" name="cafe_logo" id="cafe_logo_input" accept="*/*" onchange="previewWebsiteLogo(this)" class="w-full bg-beige focus:bg-beige text-xs p-2.5 rounded-xl border border-cafe-beige focus:border-cafe-gold focus:outline-none cursor-pointer file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-cafe-dark file:text-cafe-cream">
-                            <p class="text-[10px] text-cafe-muted">Pilih gambar logo dari galeri (JPEG, JPG, PNG, WebP, HEIC, SVG, dll). Maks 50MB. Logo di seluruh website dan header akan otomatis diperbarui.</p>
+                            <p class="text-[10px] text-cafe-muted">Pilih gambar logo dari galeri (semua ukuran, rasio, &amp; format didukung). Logo di seluruh website dan header akan otomatis diperbarui.</p>
                         </div>
                     </div>
                 </div>
@@ -334,7 +334,7 @@
                 <div class="flex items-center justify-between border-b border-cafe-beige/40 pb-4 mb-6">
                     <div>
                         <h4 class="font-serif font-bold text-base text-cafe-dark">1. Foto &amp; Media Landing Page</h4>
-                        <p class="text-xs text-cafe-muted mt-0.5">Format file yang didukung: JPG, PNG, atau WebP (maks. 5 MB per foto). Foto langsung diperbarui di halaman publik.</p>
+                        <p class="text-xs text-cafe-muted mt-0.5">Mendukung semua ukuran, format, dan rasio foto (otomatis disesuaikan; slot Cangkir Hero di-crop 1:1). Foto langsung diperbarui di halaman publik.</p>
                     </div>
                 </div>
 
@@ -413,6 +413,7 @@
                                                name="photo"
                                                id="landing-slot-input-{{ $slotKey }}"
                                                accept="*/*"
+                                               @if($slotKey === 'hero_cup') data-crop="1:1" @endif
                                                onchange="previewLandingSlot(this, '{{ $slotKey }}')"
                                                required
                                                class="block w-full text-[11px] text-cafe-muted file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-[11px] file:font-semibold file:bg-cafe-dark file:text-cafe-cream hover:file:bg-cafe-brown cursor-pointer bg-beige/40 rounded-xl border border-cafe-beige p-1">
@@ -904,19 +905,10 @@
         if (!input || !input.files || !input.files[0] || !previewWrap || !previewImg) return;
 
         let file = input.files[0];
-        if (previewName) previewName.innerText = file.name;
-
-        if (/\.(heic|heif)$/i.test(file.name) || file.type === 'image/heic' || file.type === 'image/heif') {
-            if (typeof window.heic2any === 'function') {
-                try {
-                    const blob = await window.heic2any({ blob: file, toType: 'image/jpeg', quality: 0.9 });
-                    const resBlob = Array.isArray(blob) ? blob[0] : blob;
-                    file = new File([resBlob], file.name.replace(/\.(heic|heif)$/i, '.jpg'), { type: 'image/jpeg' });
-                } catch (e) {
-                    console.warn('HEIC preview error:', e);
-                }
-            }
+        if (typeof compressFileInput === 'function') {
+            file = (await compressFileInput(input)) || file;
         }
+        if (previewName) previewName.innerText = file.name;
 
         const reader = new FileReader();
         reader.onload = function(e) {
@@ -929,17 +921,8 @@
     async function previewLandingSlot(input, slotKey) {
         if (!input || !input.files || !input.files[0]) return;
         let file = input.files[0];
-
-        if (/\.(heic|heif)$/i.test(file.name) || file.type === 'image/heic' || file.type === 'image/heif') {
-            if (typeof window.heic2any === 'function') {
-                try {
-                    const blob = await window.heic2any({ blob: file, toType: 'image/jpeg', quality: 0.9 });
-                    const resBlob = Array.isArray(blob) ? blob[0] : blob;
-                    file = new File([resBlob], file.name.replace(/\.(heic|heif)$/i, '.jpg'), { type: 'image/jpeg' });
-                } catch (e) {
-                    console.warn('HEIC preview error:', e);
-                }
-            }
+        if (typeof compressFileInput === 'function') {
+            file = (await compressFileInput(input)) || file;
         }
 
         const reader = new FileReader();
@@ -967,24 +950,11 @@
 
         if (input.files && input.files[0]) {
             let file = input.files[0];
+            if (typeof compressFileInput === 'function') {
+                file = (await compressFileInput(input)) || file;
+            }
             nameEl.innerText = file.name;
             sizeEl.innerText = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
-
-            if (/\.(heic|heif)$/i.test(file.name) || file.type === 'image/heic' || file.type === 'image/heif') {
-                if (typeof window.heic2any === 'function') {
-                    try {
-                        const blob = await window.heic2any({ blob: file, toType: 'image/jpeg', quality: 0.9 });
-                        const resBlob = Array.isArray(blob) ? blob[0] : blob;
-                        const newFile = new File([resBlob], file.name.replace(/\.(heic|heif)$/i, '.jpg'), { type: 'image/jpeg' });
-                        const dt = new DataTransfer();
-                        dt.items.add(newFile);
-                        input.files = dt.files;
-                        file = newFile;
-                    } catch (e) {
-                        console.warn('HEIC client preview error:', e);
-                    }
-                }
-            }
 
             const reader = new FileReader();
             reader.onload = function(e) {
@@ -1000,17 +970,8 @@
     async function previewWebsiteLogo(input) {
         if (!input || !input.files || !input.files[0]) return;
         let file = input.files[0];
-
-        if (/\.(heic|heif)$/i.test(file.name) || file.type === 'image/heic' || file.type === 'image/heif') {
-            if (typeof window.heic2any === 'function') {
-                try {
-                    const blob = await window.heic2any({ blob: file, toType: 'image/jpeg', quality: 0.9 });
-                    const resBlob = Array.isArray(blob) ? blob[0] : blob;
-                    file = new File([resBlob], file.name.replace(/\.(heic|heif)$/i, '.jpg'), { type: 'image/jpeg' });
-                } catch (e) {
-                    console.warn('HEIC preview error:', e);
-                }
-            }
+        if (typeof compressFileInput === 'function') {
+            file = (await compressFileInput(input)) || file;
         }
 
         const reader = new FileReader();

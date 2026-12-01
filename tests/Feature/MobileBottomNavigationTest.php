@@ -137,16 +137,15 @@ class MobileBottomNavigationTest extends TestCase
         $this->assertNavLinksResolve($this->load(route('owner.dashboard')));
     }
 
-    public function test_kasir_bottom_navigation_has_new_order_badge_and_expected_more_sheet(): void
+    public function test_kasir_bottom_navigation_has_new_order_badge_and_expected_items(): void
     {
         $this->actingAsKasir();
-        $this->openShift();
         Order::factory()->web()->create();
 
         $html = $this->load(route('kasir.dashboard'));
 
         $this->assertSame(
-            ['Beranda', 'Menu', 'Pesanan', 'Meja', 'Lainnya'],
+            ['Beranda', 'Menu', 'Pesanan', 'Meja', 'Pembayaran'],
             $this->labelsWithin($html, 'mobile-bottom-nav'),
         );
         $this->assertCount(5, $this->itemsWithin($html, 'mobile-bottom-nav'));
@@ -160,27 +159,14 @@ class MobileBottomNavigationTest extends TestCase
         $this->assertNotNull($orders);
         $this->assertSame('1', $this->badgeWithin($orders));
 
-        $sheet = $this->regionHtml($html, 'mobile-more-sheet');
-        $sheetLabels = $this->labelsWithin($html, 'mobile-more-sheet');
-
-        foreach ([
-            'Pembayaran & Struk',
-            'Reservasi & Meja',
-        ] as $label) {
-            $this->assertContains($label, $sheetLabels);
-        }
-
-        $this->assertNotContains('Keluar', $sheetLabels);
-        $this->assertNotContains('Profil Saya', $sheetLabels);
-
-        $this->assertStringNotContainsString('Manajemen User Staf', $sheet);
-        $this->assertStringNotContainsString('Dashboard Bisnis', $sheet);
+        $this->assertStringNotContainsString('id="mobile-more-sheet"', $html);
+        $this->assertStringNotContainsString('Manajemen User Staf', $html);
+        $this->assertStringNotContainsString('Dashboard Bisnis', $html);
     }
 
     public function test_kasir_active_item_tracks_dashboard_and_subpages(): void
     {
         $this->actingAsKasir();
-        $this->openShift();
 
         $dashboard = $this->activeNavItem($this->load(route('kasir.dashboard')));
         $this->assertNotNull($dashboard);
@@ -192,13 +178,12 @@ class MobileBottomNavigationTest extends TestCase
 
         $payments = $this->activeNavItem($this->load(route('kasir.payments.index')));
         $this->assertNotNull($payments);
-        $this->assertSame('mobile-more-button', $payments->getAttribute('id'));
+        $this->assertSame(route('kasir.payments.index'), $payments->getAttribute('href'));
     }
 
     public function test_kasir_navigation_links_are_reachable(): void
     {
         $this->actingAsKasir();
-        $this->openShift();
 
         $this->assertNavLinksResolve($this->load(route('kasir.dashboard')));
     }
@@ -210,7 +195,6 @@ class MobileBottomNavigationTest extends TestCase
             ->assertDontSee('id="mobile-bottom-nav"', false);
 
         $this->actingAsKasir();
-        $this->openShift();
         $order = Order::factory()->paid()->create();
 
         $receipt = $this->get(route('kasir.payments.receipt', $order))

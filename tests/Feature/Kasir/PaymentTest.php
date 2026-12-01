@@ -15,7 +15,6 @@ class PaymentTest extends TestCase
     public function test_payment_index_loads(): void
     {
         $this->actingAsKasir();
-        $this->openShift();
 
         $this->get('/kasir/pembayaran')->assertOk();
     }
@@ -23,7 +22,6 @@ class PaymentTest extends TestCase
     public function test_checkout_loads_for_unpaid_order(): void
     {
         $this->actingAsKasir();
-        $this->openShift();
         $order = Order::factory()->create(['payment_status' => 'menunggu_pembayaran']);
 
         $this->get("/kasir/pembayaran/{$order->id}/bayar")->assertOk();
@@ -32,7 +30,6 @@ class PaymentTest extends TestCase
     public function test_checkout_redirects_when_already_paid(): void
     {
         $this->actingAsKasir();
-        $this->openShift();
         $order = Order::factory()->paid()->create();
 
         $this->get("/kasir/pembayaran/{$order->id}/bayar")
@@ -42,7 +39,6 @@ class PaymentTest extends TestCase
     public function test_pay_cash_marks_order_paid_and_returns_receipt(): void
     {
         $this->actingAsKasir();
-        $this->openShift();
         $order = Order::factory()->create(['total' => 22000, 'payment_status' => 'menunggu_pembayaran']);
 
         $this->post("/kasir/pembayaran/{$order->id}/bayar", [
@@ -64,7 +60,6 @@ class PaymentTest extends TestCase
     public function test_pay_cash_rejects_insufficient_amount(): void
     {
         $this->actingAsKasir();
-        $this->openShift();
         $order = Order::factory()->create(['total' => 50000, 'payment_status' => 'menunggu_pembayaran']);
 
         $this->post("/kasir/pembayaran/{$order->id}/bayar", [
@@ -78,7 +73,6 @@ class PaymentTest extends TestCase
     public function test_pay_non_cash_marks_order_paid(): void
     {
         $this->actingAsKasir();
-        $this->openShift();
         $order = Order::factory()->create(['total' => 30000, 'payment_status' => 'menunggu_pembayaran']);
 
         $this->post("/kasir/pembayaran/{$order->id}/bayar", [
@@ -93,7 +87,6 @@ class PaymentTest extends TestCase
     public function test_paying_order_increments_sold_count(): void
     {
         $this->actingAsKasir();
-        $this->openShift();
         $menu = Menu::factory()->create(['sold_count' => 0]);
         $order = Order::factory()->create(['payment_status' => 'menunggu_pembayaran', 'total' => 30000]);
         OrderItem::factory()->for($order)->create(['menu_id' => $menu->id, 'quantity' => 3, 'price' => 10000, 'subtotal' => 30000]);
@@ -107,7 +100,6 @@ class PaymentTest extends TestCase
     public function test_receipt_page_and_json_load(): void
     {
         $this->actingAsKasir();
-        $this->openShift();
         $order = Order::factory()->paid()->create();
         OrderItem::factory()->for($order)->create();
 

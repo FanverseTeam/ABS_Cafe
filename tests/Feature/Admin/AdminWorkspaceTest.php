@@ -29,7 +29,7 @@ class AdminWorkspaceTest extends TestCase
 
         $response->assertOk()
             ->assertSee('Dashboard')
-            ->assertSee('Manajemen User Staf & Hak Akses')
+            ->assertSee('Manajemen Staf dan Akun')
             ->assertSee('Manajemen Menu')
             ->assertSee('Meja')
             ->assertSee('Promo / Voucher')
@@ -111,7 +111,7 @@ class AdminWorkspaceTest extends TestCase
             'username' => 'stafbaru',
             'email' => 'stafbaru@example.com',
             'password' => 'rahasia123',
-            'role' => 'kasir',
+            'role' => 'admin',
             'phone' => '081200000000',
             'status' => 'aktif',
         ])->assertRedirect();
@@ -119,15 +119,10 @@ class AdminWorkspaceTest extends TestCase
         $user = User::where('username', 'stafbaru')->firstOrFail();
 
         $this->post(route('admin.staff.update', $user->id), [
-            'name' => 'Staf Diperbarui',
-            'username' => 'stafbaru',
-            'email' => 'stafbaru@example.com',
-            'role' => 'kasir',
-            'phone' => '081200000000',
-            'status' => 'aktif',
+            'username' => 'stafbaru.updated',
         ])->assertRedirect();
 
-        $this->assertDatabaseHas('pengguna', ['id' => $user->id, 'name' => 'Staf Diperbarui']);
+        $this->assertDatabaseHas('pengguna', ['id' => $user->id, 'username' => 'stafbaru.updated']);
 
         $this->post(route('admin.staff.toggle.status', $user->id))->assertRedirect();
         $this->assertSame('nonaktif', $user->fresh()->status);
@@ -195,7 +190,7 @@ class AdminWorkspaceTest extends TestCase
 
         $this->get(route('admin.operations.index'))
             ->assertOk()
-            ->assertSee('Denah Meja')
+            ->assertSee('Denah &amp; Kelola Meja', false)
             ->assertDontSee('Metode Pembayaran');
     }
 
@@ -229,7 +224,6 @@ class AdminWorkspaceTest extends TestCase
         $this->post(route('admin.website.profile'), [
             'cafe_name' => 'ABS Cafe Baru',
             'cafe_tagline' => 'Tagline Baru',
-            'cafe_logo' => 'images/logo.png',
             'cafe_address' => 'Alamat Baru',
             'cafe_phone' => '081200000000',
             'cafe_email' => 'halo@abscafe.com',
@@ -247,7 +241,8 @@ class AdminWorkspaceTest extends TestCase
         $this->get(route('admin.website.index'))
             ->assertOk()
             ->assertSee('Profil Cafe')
-            ->assertSee('Akun Saya')
+            ->assertSee('Landing Page')
+            ->assertSee('URL QR Meja')
             ->assertDontSee('Metode Pembayaran &amp; QRIS', false)
             ->assertDontSee('Format Nota &amp; Struk', false)
             ->assertDontSee('Tampilan &amp; Banner', false);

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Support\ImageOptimizer;
 use App\Support\LogsActivity;
+use App\Support\PublicStorage;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -12,7 +13,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Storage;
 
 class Menu extends Model
 {
@@ -119,7 +119,7 @@ class Menu extends Model
             return asset(ltrim($value, '/'));
         }
 
-        return Storage::disk('public')->url($value);
+        return PublicStorage::url($value);
     }
 
     public function imageUrl(): ?string
@@ -151,7 +151,7 @@ class Menu extends Model
     {
         $this->deleteImageFile();
 
-        $url = ImageOptimizer::optimizeAndStore($file, $this->name, 'menus');
+        $url = ImageOptimizer::optimizeAndStore($file, $this->name, 'menus', true);
 
         $this->attributes['image'] = $url;
 
@@ -169,8 +169,8 @@ class Menu extends Model
         }
 
         $relativePath = self::extractStoragePath($currentImage);
-        if ($relativePath && Storage::disk('public')->exists($relativePath)) {
-            Storage::disk('public')->delete($relativePath);
+        if ($relativePath && PublicStorage::exists($relativePath)) {
+            PublicStorage::delete($relativePath);
         }
     }
 

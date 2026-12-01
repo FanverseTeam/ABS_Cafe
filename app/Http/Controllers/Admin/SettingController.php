@@ -53,7 +53,7 @@ class SettingController extends Controller
     public function updateProfile(Request $request)
     {
         $request->validate([
-            'cafe_logo' => 'nullable|file|max:51200',
+            'cafe_logo' => 'nullable|file',
             'peta_lat' => ['nullable', 'numeric', 'between:-90,90'],
             'peta_lng' => ['nullable', 'numeric', 'between:-180,180'],
             'cafe_maps_url' => [

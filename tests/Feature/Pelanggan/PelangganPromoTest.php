@@ -46,7 +46,7 @@ class PelangganPromoTest extends TestCase
 
         $response = $this->get(route('pelanggan.keranjang'));
         $response->assertOk()
-            ->assertSee('Promo &amp; Diskon', false)
+            ->assertSee('Promo & Diskon', false)
             ->assertSee('Promo Diskon 10rb')
             ->assertSee('HEMAT10');
     }
@@ -72,8 +72,8 @@ class PelangganPromoTest extends TestCase
 
         // Belanja 2 item @ 25.000 = subtotal 50.000 (memenuhi min_spend 40.000)
         // Diskon 15% dari 50.000 = 7.500
-        // Pajak 10% dari (50.000 - 7.500) = 4.250
-        // Total = 46.750
+        // Pajak = 0
+        // Total = 42.500
         $payload = [
             'customer_name' => 'Budi Santoso',
             'customer_phone' => '081234567890',
@@ -98,7 +98,7 @@ class PelangganPromoTest extends TestCase
         $this->assertSame($promo->id, $order->promo_id);
         $this->assertEquals(7500, (float) $order->discount);
         $this->assertEquals(50000, (float) $order->subtotal);
-        $this->assertEquals(46750, (float) $order->total);
+        $this->assertEquals(42500, (float) $order->total);
 
         // Halaman pesanan sukses memuat nama promo & potongan
         $responseSukses = $this->get(route('pelanggan.pesanan.sukses', $order->order_code));

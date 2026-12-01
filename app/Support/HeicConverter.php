@@ -72,6 +72,13 @@ class HeicConverter
             return false;
         }
 
+        // Konverter ini memakai PowerShell (hanya ada di Windows/Laragon lokal).
+        // Di hosting Linux, exec() biasanya dinonaktifkan dan akan memicu error 500,
+        // jadi lewati saja: konversi HEIC dilakukan di browser (heic2any).
+        if (PHP_OS_FAMILY !== 'Windows' || ! self::execAvailable()) {
+            return false;
+        }
+
         $scriptPath = storage_path('app/convert-heic.ps1');
         if (! file_exists($scriptPath)) {
             self::ensureScriptExists($scriptPath);
@@ -87,7 +94,13 @@ class HeicConverter
 
         $output = [];
         $exitCode = 0;
-        exec($cmd, $output, $exitCode);
+        try {
+            exec($cmd, $output, $exitCode);
+        } catch (\Throwable $e) {
+            Log::warning('Gagal menjalankan konverter HEIC: '.$e->getMessage());
+
+            return false;
+        }
 
         if ($exitCode === 0 && file_exists($outputPath) && filesize($outputPath) > 0) {
             return true;
@@ -96,6 +109,17 @@ class HeicConverter
         Log::warning('Gagal mengonversi file HEIC ke JPG: '.implode("\n", $output));
 
         return false;
+    }
+
+    private static function execAvailable(): bool
+    {
+        if (! function_exists('exec')) {
+            return false;
+        }
+
+        $disabled = array_map('trim', explode(',', (string) ini_get('disable_functions')));
+
+        return ! in_array('exec', $disabled, true);
     }
 
     /**

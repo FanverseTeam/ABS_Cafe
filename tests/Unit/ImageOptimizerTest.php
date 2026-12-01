@@ -32,4 +32,26 @@ class ImageOptimizerTest extends TestCase
             Storage::disk('public')->assertExists($relativePath);
         }
     }
+
+    public function test_optimize_and_store_auto_crops_any_aspect_ratio_to_square_when_requested(): void
+    {
+        if (! extension_loaded('gd')) {
+            $this->markTestSkipped('GD extension required for square crop dimension check.');
+        }
+
+        Storage::fake('public');
+
+        foreach ([[1600, 900], [720, 1440]] as [$w, $h]) {
+            $file = UploadedFile::fake()->image("ratio_{$w}x{$h}.jpg", $w, $h);
+            $url = ImageOptimizer::optimizeAndStore($file, 'Crop Menu', 'menus', true);
+            $relativePath = ltrim(str_replace('/storage/', '', $url), '/');
+
+            Storage::disk('public')->assertExists($relativePath);
+
+            $info = getimagesize(Storage::disk('public')->path($relativePath));
+            $this->assertNotFalse($info);
+            $this->assertSame($info[0], $info[1]);
+            $this->assertSame(min($w, $h), $info[0]);
+        }
+    }
 }

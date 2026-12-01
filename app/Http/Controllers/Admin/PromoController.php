@@ -27,7 +27,7 @@ class PromoController extends Controller
     public function store(Request $request)
     {
         $bannerRules = $request->hasFile('banner')
-            ? 'nullable|file|max:51200'
+            ? 'nullable|file'
             : 'nullable|string';
 
         $type = $request->input('type');
@@ -94,7 +94,7 @@ class PromoController extends Controller
     public function update(Request $request, $id)
     {
         $bannerRules = $request->hasFile('banner')
-            ? 'nullable|file|max:51200'
+            ? 'nullable|file'
             : 'nullable|string';
 
         $type = $request->input('type');

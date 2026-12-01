@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Integration;
 
-use App\Models\CashShift;
 use App\Models\Menu;
 use App\Models\Order;
 use App\Models\Table;
@@ -19,13 +18,10 @@ class PosShiftFlowTest extends TestCase
         return json_encode([['menu_id' => $menu->id, 'quantity' => $qty]]);
     }
 
-    public function test_cash_sale_flow_reconciles_shift_end_to_end(): void
+    public function test_cash_sale_flow_works_end_to_end(): void
     {
         $kasir = User::factory()->kasir()->create();
         $this->actingAs($kasir);
-
-        $this->post('/kasir/shift/buka', ['opening_cash' => 100000])->assertRedirect();
-        $shift = CashShift::where('user_id', $kasir->id)->where('status', 'buka')->firstOrFail();
 
         $menu = Menu::factory()->create(['price' => 20000, 'sold_count' => 0]);
 
@@ -38,7 +34,7 @@ class PosShiftFlowTest extends TestCase
             'cash_received' => 50000,
         ])->assertRedirect();
 
-        $order = Order::where('cash_shift_id', $shift->id)->firstOrFail();
+        $order = Order::where('customer_name', 'Budi')->latest('id')->firstOrFail();
         $this->assertSame('lunas', $order->payment_status);
         $this->assertSame(20000.0, (float) $order->total);
         $this->assertDatabaseHas('pembayaran', ['order_id' => $order->id, 'method' => 'tunai', 'amount' => 20000]);
@@ -48,22 +44,13 @@ class PosShiftFlowTest extends TestCase
 
         $this->post("/kasir/pesanan/{$order->id}/status", ['status' => 'siap'])->assertRedirect();
         $this->post("/kasir/pesanan/{$order->id}/status", ['status' => 'selesai'])->assertRedirect();
-
-        $this->post('/kasir/shift/tutup', ['closing_cash' => 120000])->assertRedirect();
-
-        $shift->refresh();
-        $this->assertSame('tutup', $shift->status);
-        $this->assertSame(120000.0, (float) $shift->expected_cash);
-        $this->assertSame(0.0, (float) $shift->cash_difference);
-        $this->assertSame(20000.0, (float) $shift->total_sales);
-        $this->assertSame(1, (int) $shift->total_transactions);
+        $this->assertSame('selesai', $order->fresh()->order_status);
     }
 
     public function test_dine_in_order_pays_and_releases_table_end_to_end(): void
     {
         $kasir = User::factory()->kasir()->create();
         $this->actingAs($kasir);
-        $this->openShift();
 
         $menu = Menu::factory()->create(['price' => 15000, 'sold_count' => 0]);
         Table::factory()->create(['number' => 5, 'status' => 'tersedia']);

@@ -93,7 +93,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <!-- Custom JS helpers -->
-    <script src="{{ asset('js/admin-app.js') }}"></script>
+    <script src="{{ asset('js/admin-app.js') }}?v={{ @filemtime(public_path('js/admin-app.js')) ?: '1' }}"></script>
 
     <style>
         body {

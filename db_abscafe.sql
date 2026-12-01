@@ -3,9 +3,9 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost:3306
--- Generation Time: Dec 01, 2026 at 01:25 AM
--- Server version: 8.0.30
--- PHP Version: 8.5.9
+-- Generation Time: Dec 01, 2026 at 04:48 PM
+-- Server version: 10.11.19-MariaDB-cll-lve-log
+-- PHP Version: 8.4.28
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -18,7 +18,7 @@ SET time_zone = "+00:00";
 /*!40101 SET NAMES utf8mb4 */;
 
 --
--- Database: `db_abscafe`
+-- Database: `midversemyida35d_db_abscafe`
 --
 
 -- --------------------------------------------------------
@@ -28,9 +28,9 @@ SET time_zone = "+00:00";
 --
 
 CREATE TABLE `favorit` (
-  `id` bigint UNSIGNED NOT NULL,
-  `user_id` bigint UNSIGNED NOT NULL,
-  `menu_id` bigint UNSIGNED NOT NULL,
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `user_id` bigint(20) UNSIGNED NOT NULL,
+  `menu_id` bigint(20) UNSIGNED NOT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -42,12 +42,12 @@ CREATE TABLE `favorit` (
 --
 
 CREATE TABLE `kategori` (
-  `id` bigint UNSIGNED NOT NULL,
-  `name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `icon` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'coffee',
-  `order` int NOT NULL DEFAULT '0',
-  `is_active` tinyint(1) NOT NULL DEFAULT '1',
-  `description` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `icon` varchar(255) NOT NULL DEFAULT 'coffee',
+  `order` int(11) NOT NULL DEFAULT 0,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `description` text DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -79,12 +79,12 @@ INSERT INTO `kategori` (`id`, `name`, `icon`, `order`, `is_active`, `description
 --
 
 CREATE TABLE `log_aktivitas` (
-  `id` bigint UNSIGNED NOT NULL,
-  `user_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `role` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'admin',
-  `activity` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `activity_type` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'sistem',
-  `ip_address` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `user_name` varchar(255) NOT NULL,
+  `role` varchar(255) NOT NULL DEFAULT 'admin',
+  `activity` text NOT NULL,
+  `activity_type` varchar(255) NOT NULL DEFAULT 'sistem',
+  `ip_address` varchar(255) DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -95,7 +95,52 @@ CREATE TABLE `log_aktivitas` (
 
 INSERT INTO `log_aktivitas` (`id`, `user_name`, `role`, `activity`, `activity_type`, `ip_address`, `created_at`, `updated_at`) VALUES
 (1, 'Admin Utama ABS Cafe', 'admin', 'Admin Admin Utama ABS Cafe berhasil masuk ke dashboard', 'sistem', '103.31.118.13', '2026-12-01 01:23:52', '2026-12-01 01:23:52'),
-(2, 'Admin Utama ABS Cafe', 'admin', 'Menambahkan menu baru: Jas Jus (Rp 20.000)', 'menu', '103.31.118.13', '2026-12-01 01:25:02', '2026-12-01 01:25:02');
+(2, 'Admin Utama ABS Cafe', 'admin', 'Menambahkan menu baru: Jas Jus (Rp 20.000)', 'menu', '103.31.118.13', '2026-12-01 01:25:02', '2026-12-01 01:25:02'),
+(3, 'Admin Utama ABS Cafe', 'admin', 'Menghapus menu: Jas Jus (Soft Delete)', 'menu', '103.31.118.13', '2026-12-01 01:25:55', '2026-12-01 01:25:55'),
+(4, 'Admin Utama ABS Cafe', 'admin', 'Menambahkan meja nomor #89 (Kapasitas: 4)', 'meja', '103.31.118.13', '2026-12-01 01:27:48', '2026-12-01 01:27:48'),
+(5, 'Admin Utama ABS Cafe', 'admin', 'Admin Admin Utama ABS Cafe berhasil masuk ke dashboard', 'sistem', '103.31.118.13', '2026-12-01 01:28:44', '2026-12-01 01:28:44'),
+(6, 'Admin Utama ABS Cafe', 'admin', 'Membuat promo baru: Buy 2 Get 1', 'promo', '103.31.118.13', '2026-12-01 01:32:04', '2026-12-01 01:32:04'),
+(7, 'Admin Utama ABS Cafe', 'admin', 'Menghapus meja #89', 'meja', '103.31.118.13', '2026-12-01 01:32:35', '2026-12-01 01:32:35'),
+(8, 'Admin Utama ABS Cafe', 'admin', 'Menambahkan meja nomor #89 (Kapasitas: 4)', 'meja', '103.31.118.13', '2026-12-01 01:32:47', '2026-12-01 01:32:47'),
+(9, 'Admin Utama ABS Cafe', 'admin', 'Menghapus meja #89', 'meja', '103.31.118.13', '2026-12-01 01:32:52', '2026-12-01 01:32:52'),
+(10, 'Admin Utama ABS Cafe', 'admin', 'Menambahkan meja nomor #89 (Kapasitas: 4)', 'meja', '103.31.118.13', '2026-12-01 01:33:06', '2026-12-01 01:33:06'),
+(11, 'Admin Utama ABS Cafe', 'admin', 'Admin Admin Utama ABS Cafe keluar dari sistem', 'sistem', '103.31.118.13', '2026-12-01 01:47:26', '2026-12-01 01:47:26'),
+(12, 'Kasir ABS Cafe', 'kasir', 'Kasir Kasir ABS Cafe berhasil masuk ke dashboard', 'sistem', '127.0.0.1', '2026-12-01 02:04:47', '2026-12-01 02:04:47'),
+(13, 'Kasir ABS Cafe', 'kasir', 'Menerima pembayaran #ORD-00002 sebesar Rp 10.000 via TUNAI', 'transaksi', '127.0.0.1', '2026-12-01 02:12:50', '2026-12-01 02:12:50'),
+(14, 'Kasir ABS Cafe', 'kasir', 'Mencetak struk pembayaran #ORD-00002', 'transaksi', '127.0.0.1', '2026-12-01 02:12:50', '2026-12-01 02:12:50'),
+(15, 'Kasir ABS Cafe', 'kasir', 'Kasir Kasir ABS Cafe berhasil masuk ke dashboard', 'sistem', '103.31.118.13', '2026-12-01 02:20:43', '2026-12-01 02:20:43'),
+(16, 'Kasir ABS Cafe', 'kasir', 'Scan QR pesanan #ORD-00003 - status diubah menjadi Sedang Diproses', 'pesanan', '103.31.118.13', '2026-12-01 02:26:20', '2026-12-01 02:26:20'),
+(17, 'Kasir ABS Cafe', 'kasir', 'Menerima pembayaran #ORD-00003 sebesar Rp 10.000 via QRIS', 'transaksi', '103.31.118.13', '2026-12-01 02:26:27', '2026-12-01 02:26:27'),
+(18, 'Kasir ABS Cafe', 'kasir', 'Mencetak struk pembayaran #ORD-00003', 'transaksi', '103.31.118.13', '2026-12-01 02:26:27', '2026-12-01 02:26:27'),
+(19, 'Kasir ABS Cafe', 'kasir', 'Kasir Kasir ABS Cafe berhasil masuk ke dashboard', 'sistem', '103.31.118.13', '2026-12-01 02:32:54', '2026-12-01 02:32:54'),
+(20, 'Kasir ABS Cafe', 'kasir', 'Scan QR pesanan #ORD-00004 - status diubah menjadi Sedang Diproses', 'pesanan', '103.31.118.13', '2026-12-01 02:34:07', '2026-12-01 02:34:07'),
+(21, 'Kasir ABS Cafe', 'kasir', 'Menerima pembayaran #ORD-00004 sebesar Rp 10.000 via TUNAI', 'transaksi', '103.31.118.13', '2026-12-01 02:34:16', '2026-12-01 02:34:16'),
+(22, 'Kasir ABS Cafe', 'kasir', 'Mencetak struk pembayaran #ORD-00004', 'transaksi', '103.31.118.13', '2026-12-01 02:34:16', '2026-12-01 02:34:16'),
+(23, 'apipi', 'pelanggan', 'Reservasi daring baru RSV-261201-001 oleh apipi untuk Meja #1 pada 02 Dec 2026 19:00', 'reservasi', '103.31.118.13', '2026-12-01 03:59:15', '2026-12-01 03:59:15'),
+(24, 'efendy', 'pelanggan', 'Reservasi daring baru RSV-261201-002 oleh efendy untuk Meja #8 pada 02 Dec 2026 19:00', 'reservasi', '103.31.118.13', '2026-12-01 04:03:15', '2026-12-01 04:03:15'),
+(25, 'Admin Utama ABS Cafe', 'admin', 'Admin Admin Utama ABS Cafe berhasil masuk ke dashboard', 'sistem', '103.31.118.13', '2026-12-01 04:06:38', '2026-12-01 04:06:38'),
+(26, 'Kasir ABS Cafe', 'kasir', 'Kasir Kasir ABS Cafe berhasil masuk ke dashboard', 'sistem', '103.31.118.13', '2026-12-01 04:26:46', '2026-12-01 04:26:46'),
+(27, 'Admin Utama ABS Cafe', 'admin', 'Admin Admin Utama ABS Cafe keluar dari sistem', 'sistem', '103.31.118.13', '2026-12-01 04:37:29', '2026-12-01 04:37:29'),
+(28, 'Kasir ABS Cafe', 'kasir', 'Kasir Kasir ABS Cafe berhasil masuk ke dashboard', 'sistem', '103.31.118.13', '2026-12-01 04:37:43', '2026-12-01 04:37:43'),
+(29, 'Kasir ABS Cafe', 'kasir', 'Menerima pembayaran #ORD-00005 sebesar Rp 39.000 via TUNAI', 'transaksi', '103.31.118.13', '2026-12-01 04:38:00', '2026-12-01 04:38:00'),
+(30, 'Kasir ABS Cafe', 'kasir', 'Mencetak struk pembayaran #ORD-00005', 'transaksi', '103.31.118.13', '2026-12-01 04:38:00', '2026-12-01 04:38:00'),
+(31, 'Kasir ABS Cafe', 'kasir', 'Menerima pembayaran #ORD-00001 sebesar Rp 25.000 via DEBIT', 'transaksi', '103.31.118.13', '2026-12-01 04:39:08', '2026-12-01 04:39:08'),
+(32, 'Kasir ABS Cafe', 'kasir', 'Mencetak struk pembayaran #ORD-00001', 'transaksi', '103.31.118.13', '2026-12-01 04:39:08', '2026-12-01 04:39:08'),
+(33, 'Kasir ABS Cafe', 'kasir', 'Kasir Kasir ABS Cafe keluar dari sistem', 'sistem', '103.31.118.13', '2026-12-01 04:47:43', '2026-12-01 04:47:43'),
+(34, 'Admin Utama ABS Cafe', 'admin', 'Admin Admin Utama ABS Cafe berhasil masuk ke dashboard', 'sistem', '103.31.118.13', '2026-12-01 04:47:55', '2026-12-01 04:47:55'),
+(35, 'Admin Utama ABS Cafe', 'admin', 'Menambahkan data staf: Nisa (Kasir)', 'pengguna', '103.31.118.13', '2026-12-01 04:48:22', '2026-12-01 04:48:22'),
+(36, 'Admin Utama ABS Cafe', 'admin', 'Admin Admin Utama ABS Cafe keluar dari sistem', 'sistem', '103.31.118.13', '2026-12-01 04:48:30', '2026-12-01 04:48:30'),
+(37, 'Kasir ABS Cafe', 'kasir', 'Kasir Kasir ABS Cafe berhasil masuk ke dashboard', 'sistem', '103.31.118.13', '2026-12-01 04:48:54', '2026-12-01 04:48:54'),
+(38, 'Kasir ABS Cafe', 'kasir', 'Memperbarui status #ORD-00005 menjadi siap', 'pesanan', '103.31.118.13', '2026-12-01 04:50:03', '2026-12-01 04:50:03'),
+(39, 'Kasir ABS Cafe', 'kasir', 'Memperbarui status #ORD-00005 menjadi selesai', 'pesanan', '103.31.118.13', '2026-12-01 04:50:08', '2026-12-01 04:50:08'),
+(40, 'Kasir ABS Cafe', 'kasir', 'Membatalkan pesanan #ORD-00004', 'pesanan', '103.31.118.13', '2026-12-01 04:50:28', '2026-12-01 04:50:28'),
+(41, 'Kasir ABS Cafe', 'kasir', 'Kasir Kasir ABS Cafe keluar dari sistem', 'sistem', '103.31.118.13', '2026-12-01 04:50:42', '2026-12-01 04:50:42'),
+(42, 'Owner ABS Cafe', 'owner', 'Owner Owner ABS Cafe berhasil masuk ke dashboard', 'sistem', '103.31.118.13', '2026-12-01 04:51:03', '2026-12-01 04:51:03'),
+(43, 'Owner ABS Cafe', 'owner', 'Owner Owner ABS Cafe keluar dari sistem', 'sistem', '103.31.118.13', '2026-12-01 04:51:32', '2026-12-01 04:51:32'),
+(44, 'Admin Utama ABS Cafe', 'admin', 'Admin Admin Utama ABS Cafe berhasil masuk ke dashboard', 'sistem', '103.31.118.13', '2026-12-01 07:53:50', '2026-12-01 07:53:50'),
+(45, 'Admin Utama ABS Cafe', 'admin', 'Memperbarui username/password akun role: admin', 'pengguna', '103.31.118.13', '2026-12-01 07:54:22', '2026-12-01 07:54:22'),
+(46, 'Admin Utama ABS Cafe', 'admin', 'Memperbarui username/password akun role: kasir', 'pengguna', '103.31.118.13', '2026-12-01 07:54:32', '2026-12-01 07:54:32'),
+(47, 'Admin Utama ABS Cafe', 'admin', 'Memperbarui username/password akun role: owner', 'pengguna', '103.31.118.13', '2026-12-01 07:54:41', '2026-12-01 07:54:41');
 
 -- --------------------------------------------------------
 
@@ -104,13 +149,13 @@ INSERT INTO `log_aktivitas` (`id`, `user_name`, `role`, `activity`, `activity_ty
 --
 
 CREATE TABLE `meja` (
-  `id` bigint UNSIGNED NOT NULL,
-  `number` int NOT NULL,
-  `capacity` int NOT NULL DEFAULT '2',
-  `status` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'tersedia',
-  `location_notes` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `area` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `notes` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `number` int(11) NOT NULL,
+  `capacity` int(11) NOT NULL DEFAULT 2,
+  `status` varchar(255) NOT NULL DEFAULT 'tersedia',
+  `location_notes` varchar(255) DEFAULT NULL,
+  `area` varchar(50) DEFAULT NULL,
+  `notes` text DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -121,7 +166,7 @@ CREATE TABLE `meja` (
 
 INSERT INTO `meja` (`id`, `number`, `capacity`, `status`, `location_notes`, `area`, `notes`, `created_at`, `updated_at`) VALUES
 (1, 1, 2, 'tersedia', 'Lantai 1 Indoor', NULL, NULL, '2026-10-11 23:40:53', '2026-11-29 09:45:12'),
-(2, 2, 5, 'terpakai', 'Lantai 1 Indoor', NULL, NULL, '2026-10-11 23:40:53', '2026-12-01 01:23:25'),
+(2, 2, 5, 'tersedia', 'Lantai 1 Indoor', NULL, NULL, '2026-10-11 23:40:53', '2026-12-01 04:39:08'),
 (3, 3, 5, 'tersedia', 'Lantai 1 Indoor', NULL, NULL, '2026-10-11 23:40:53', '2026-11-29 09:44:31'),
 (4, 4, 5, 'tersedia', 'Lantai 1 Indoor', NULL, NULL, '2026-10-11 23:40:53', '2026-11-20 10:42:14'),
 (5, 5, 5, 'tersedia', 'Lantai 1 Indoor', NULL, NULL, '2026-10-11 23:40:53', '2026-11-20 10:42:41'),
@@ -136,7 +181,8 @@ INSERT INTO `meja` (`id`, `number`, `capacity`, `status`, `location_notes`, `are
 (14, 14, 4, 'tersedia', 'Lantai 1 Outdoor Garden', NULL, NULL, '2026-11-20 10:47:00', '2026-11-20 10:47:00'),
 (15, 15, 4, 'tersedia', 'Lantai 1 Outdoor Garden', NULL, NULL, '2026-11-20 10:47:11', '2026-11-20 10:47:11'),
 (16, 16, 4, 'tersedia', 'Lantai 1 Outdoor Garden', NULL, NULL, '2026-11-20 10:47:21', '2026-11-20 10:47:21'),
-(17, 17, 18, 'tersedia', 'Indor Garden + Karaoke', NULL, NULL, '2026-11-20 10:47:51', '2026-11-20 10:47:51');
+(17, 17, 18, 'tersedia', 'Indor Garden + Karaoke', NULL, NULL, '2026-11-20 10:47:51', '2026-11-20 10:47:51'),
+(20, 89, 4, 'tersedia', NULL, NULL, NULL, '2026-12-01 01:33:06', '2026-12-01 01:33:06');
 
 -- --------------------------------------------------------
 
@@ -145,18 +191,18 @@ INSERT INTO `meja` (`id`, `number`, `capacity`, `status`, `location_notes`, `are
 --
 
 CREATE TABLE `menu` (
-  `id` bigint UNSIGNED NOT NULL,
-  `merged_into_menu_id` bigint UNSIGNED DEFAULT NULL,
-  `category_id` bigint UNSIGNED NOT NULL,
-  `name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `variant_group` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `variant_label` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `price` decimal(12,2) NOT NULL DEFAULT '0.00',
-  `description` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
-  `image` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `is_available` tinyint(1) NOT NULL DEFAULT '1',
-  `is_best_seller` tinyint(1) NOT NULL DEFAULT '0',
-  `sold_count` int NOT NULL DEFAULT '0',
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `merged_into_menu_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `category_id` bigint(20) UNSIGNED NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `variant_group` varchar(255) DEFAULT NULL,
+  `variant_label` varchar(255) DEFAULT NULL,
+  `price` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `description` text DEFAULT NULL,
+  `image` varchar(255) DEFAULT NULL,
+  `is_available` tinyint(1) NOT NULL DEFAULT 1,
+  `is_best_seller` tinyint(1) NOT NULL DEFAULT 0,
+  `sold_count` int(11) NOT NULL DEFAULT 0,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   `deleted_at` timestamp NULL DEFAULT NULL
@@ -167,8 +213,8 @@ CREATE TABLE `menu` (
 --
 
 INSERT INTO `menu` (`id`, `merged_into_menu_id`, `category_id`, `name`, `variant_group`, `variant_label`, `price`, `description`, `image`, `is_available`, `is_best_seller`, `sold_count`, `created_at`, `updated_at`, `deleted_at`) VALUES
-(1, NULL, 1, 'Espresso (Hot)', 'Espresso', 'Hot', 10000.00, 'Ekstraksi kopi murni kaya crema dengan citarasa bold dan aromatik.', 'https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?w=500&auto=format&fit=crop&q=80', 1, 0, 0, '2026-10-15 14:06:21', '2026-10-15 14:06:21', NULL),
-(2, NULL, 1, 'Americano (Ice)', 'Americano', 'Ice', 10000.00, 'Espresso murni diekstraksi berpadu air mineral dingin dan es batu segar.', 'https://images.unsplash.com/photo-1551030173-122aabc4489c?w=500&auto=format&fit=crop&q=80', 1, 1, 0, '2026-10-15 14:06:21', '2026-11-24 05:12:36', NULL),
+(1, NULL, 1, 'Espresso (Hot)', 'Espresso', 'Hot', 10000.00, 'Ekstraksi kopi murni kaya crema dengan citarasa bold dan aromatik.', 'https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?w=500&auto=format&fit=crop&q=80', 1, 0, 3, '2026-10-15 14:06:21', '2026-12-01 04:39:08', NULL),
+(2, NULL, 1, 'Americano (Ice)', 'Americano', 'Ice', 10000.00, 'Espresso murni diekstraksi berpadu air mineral dingin dan es batu segar.', 'https://images.unsplash.com/photo-1551030173-122aabc4489c?w=500&auto=format&fit=crop&q=80', 1, 1, 2, '2026-10-15 14:06:21', '2026-12-01 04:39:08', NULL),
 (3, NULL, 1, 'Long Black (Ice)', 'Long Black', 'Ice', 12000.00, 'Double shot espresso dituang di atas air es dingin dengan crema lembut terjaga.', 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=500&auto=format&fit=crop&q=80', 1, 0, 0, '2026-10-15 14:06:21', '2026-10-15 14:06:21', NULL),
 (4, NULL, 1, 'Vietnam Drip (Ice)', 'Vietnam Drip', 'Ice', 13000.00, 'Kopi seduh drip tradisional khas Vietnam dengan susu kental manis dan es batu.', 'https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?w=500&auto=format&fit=crop&q=80', 1, 1, 0, '2026-10-15 14:06:21', '2026-10-20 13:43:03', NULL),
 (5, NULL, 1, 'Vietnam Drip (Hot)', 'Vietnam Drip', 'Hot', 12000.00, 'Seduhan kopi drip tradisional menetes hangat di atas susu kental manis legit.', 'https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=500&auto=format&fit=crop&q=80', 1, 0, 0, '2026-10-15 14:06:21', '2026-10-20 13:43:03', NULL),
@@ -186,7 +232,7 @@ INSERT INTO `menu` (`id`, `merged_into_menu_id`, `category_id`, `name`, `variant
 (17, NULL, 2, 'Sea Salt Spanish Latte (Ice)', 'Sea Salt Spanish Latte', 'Ice', 14000.00, 'Spanish latte berpadu krim sea salt gurih di lapisan atas yang menyegarkan. (NEW)', 'https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=500&auto=format&fit=crop&q=80', 1, 1, 0, '2026-10-15 14:06:21', '2026-11-02 07:43:15', NULL),
 (18, NULL, 2, 'Oreo Spanish Latte (Ice)', 'Oreo Spanish Latte', 'Ice', 16000.00, 'Kopi susu Spanyol berpadu sensasi renyah remahan biskuit cokelat Oreo. (NEW)', 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=500&auto=format&fit=crop&q=80', 1, 0, 0, '2026-10-15 14:06:21', '2026-10-15 14:06:21', NULL),
 (19, NULL, 2, 'Coffee Milk (Ice)', 'Coffee Milk', 'Ice', 16000.00, 'Kopi susu klasik racikan rahasia barista ABS Cafe, creamy dan pas. (NEW)', 'https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?w=500&auto=format&fit=crop&q=80', 1, 0, 0, '2026-10-15 14:06:21', '2026-10-15 14:06:21', NULL),
-(20, NULL, 2, 'Choco Matcha (Ice)', 'Choco Matcha', 'Ice', 16000.00, 'Perpaduan dua rasa favorit: cokelat Belgia pekat dan matcha Jepang beraroma earthy. (NEW)', 'https://images.unsplash.com/photo-1536256263959-770b48d82b0a?w=500&auto=format&fit=crop&q=80', 1, 1, 0, '2026-10-15 14:06:21', '2026-11-02 07:43:15', NULL),
+(20, NULL, 2, 'Choco Matcha (Ice)', 'Choco Matcha', 'Ice', 16000.00, 'Perpaduan dua rasa favorit: cokelat Belgia pekat dan matcha Jepang beraroma earthy. (NEW)', 'https://images.unsplash.com/photo-1536256263959-770b48d82b0a?w=500&auto=format&fit=crop&q=80', 1, 1, 1, '2026-10-15 14:06:21', '2026-12-01 04:38:00', NULL),
 (21, NULL, 2, 'Matcha Coffee (Ice)', 'Matcha Coffee', 'Ice', 18000.00, 'Seduhan matcha Uji berpadu shot espresso murni dan susu segar dingin. (NEW)', 'https://images.unsplash.com/photo-1536256263959-770b48d82b0a?w=500&auto=format&fit=crop&q=80', 1, 0, 0, '2026-10-15 14:06:21', '2026-10-15 14:06:21', NULL),
 (22, NULL, 2, 'Salted Brown Sugar Coffee (Ice)', 'Salted Brown Sugar Coffee', 'Ice', 15000.00, 'Kopi susu aren legit dengan sentuhan gurih garam laut premium. (NEW)', 'https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?w=500&auto=format&fit=crop&q=80', 1, 0, 0, '2026-10-15 14:06:21', '2026-10-15 14:06:21', NULL),
 (23, NULL, 3, 'Kopi Tubruk', NULL, NULL, 6000.00, 'Kopi hitam tubruk tradisional aroma pekat dan rasa khas otentik.', 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=500&auto=format&fit=crop&q=80', 1, 0, 0, '2026-10-15 14:06:21', '2026-10-15 14:06:21', NULL),
@@ -219,7 +265,7 @@ INSERT INTO `menu` (`id`, `merged_into_menu_id`, `category_id`, `name`, `variant
 (50, NULL, 6, 'Teh Tarik (Ice)', 'Teh Tarik', 'Ice', 8000.00, 'Teh susu kocok khas berbusa lembut disajikan dingin menyegarkan.', 'https://images.unsplash.com/photo-1572442388796-11668a67e53d?w=500&auto=format&fit=crop&q=80', 1, 0, 0, '2026-10-15 14:06:21', '2026-10-20 13:43:03', NULL),
 (51, NULL, 6, 'Teh Tarik (Hot)', 'Teh Tarik', 'Hot', 8000.00, 'Teh susu hangat yang creamy dengan aroma teh pekat legit.', 'https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=500&auto=format&fit=crop&q=80', 1, 0, 0, '2026-10-15 14:06:21', '2026-10-20 13:43:03', NULL),
 (52, NULL, 6, 'Brown Sugar Milk Tea (Ice)', 'Brown Sugar Milk Tea', 'Ice', 14000.00, 'Milk tea dingin berpadu sirup gula aren legit manis gurih.', 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=500&auto=format&fit=crop&q=80', 1, 1, 0, '2026-10-15 14:06:21', '2026-10-20 13:43:03', NULL),
-(53, NULL, 6, 'Brown Sugar Milk Tea (Hot)', 'Brown Sugar Milk Tea', 'Hot', 15000.00, 'Milk tea hangat aromatik dengan rasa manis legit gula aren.', 'https://images.unsplash.com/photo-1576092768241-dec231879fc3?w=500&auto=format&fit=crop&q=80', 1, 0, 0, '2026-10-15 14:06:21', '2026-10-20 13:43:03', NULL),
+(53, NULL, 6, 'Brown Sugar Milk Tea (Hot)', 'Brown Sugar Milk Tea', 'Hot', 15000.00, 'Milk tea hangat aromatik dengan rasa manis legit gula aren.', 'https://images.unsplash.com/photo-1576092768241-dec231879fc3?w=500&auto=format&fit=crop&q=80', 1, 0, 1, '2026-10-15 14:06:21', '2026-12-01 04:39:08', NULL),
 (54, NULL, 6, 'Leci Tea (Ice)', 'Leci Tea', 'Ice', 12000.00, 'Teh seduh berpadu sirup rasa buah leci manis segar disajikan dingin.', 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=500&auto=format&fit=crop&q=80', 1, 1, 0, '2026-10-15 14:06:21', '2026-10-15 14:06:21', NULL),
 (55, NULL, 6, 'Strawberry Tea (Ice)', 'Strawberry Tea', 'Ice', 12000.00, 'Teh buah rasa stroberi manis asam segar disajikan dingin.', 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=500&auto=format&fit=crop&q=80', 1, 0, 0, '2026-10-15 14:06:21', '2026-10-15 14:06:21', NULL),
 (56, NULL, 6, 'Lemon Tea (Ice)', 'Lemon Tea', 'Ice', 12000.00, 'Teh melati dipadukan sari buah lemon segar kaya vitamin C dingin.', 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=500&auto=format&fit=crop&q=80', 1, 0, 0, '2026-10-15 14:06:21', '2026-10-15 14:06:21', NULL),
@@ -285,7 +331,7 @@ INSERT INTO `menu` (`id`, `merged_into_menu_id`, `category_id`, `name`, `variant
 (116, NULL, 11, 'Mie Goreng ABS', NULL, NULL, 16000.00, 'Mie goreng bumbu racikan khas ABS Cafe dengan sayuran, telur, dan suwiran ayam.', 'https://images.unsplash.com/photo-1585032226651-759b368d7246?w=500&auto=format&fit=crop&q=80', 1, 1, 0, '2026-10-15 14:06:21', '2026-10-15 14:06:21', NULL),
 (117, NULL, 11, 'Mie Kuah ABS', NULL, NULL, 16000.00, 'Mie kuah kaldu gurih hangat dengan telur kocok, sayuran sawi segar, dan suwiran ayam.', 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=500&auto=format&fit=crop&q=80', 1, 0, 0, '2026-10-15 14:06:21', '2026-10-15 14:06:21', NULL),
 (118, NULL, 11, 'Beef Steak', NULL, NULL, 27000.00, 'Steak daging sapi empuk dipanggang gurih disajikan dengan kentang goreng dan brown sauce.', 'https://images.unsplash.com/photo-1544025162-d76694265947?w=500&auto=format&fit=crop&q=80', 1, 1, 0, '2026-10-15 14:06:21', '2026-11-29 04:56:45', NULL),
-(119, NULL, 11, 'Chicken Steak', NULL, NULL, 23000.00, 'Fillet ayam krispi tebal dengan saus steak gurih dan sayuran kentang goreng.', 'https://images.unsplash.com/photo-1532550907401-a500c9a57435?w=500&auto=format&fit=crop&q=80', 1, 1, 0, '2026-10-15 14:06:21', '2026-10-15 14:06:21', NULL),
+(119, NULL, 11, 'Chicken Steak', NULL, NULL, 23000.00, 'Fillet ayam krispi tebal dengan saus steak gurih dan sayuran kentang goreng.', 'https://images.unsplash.com/photo-1532550907401-a500c9a57435?w=500&auto=format&fit=crop&q=80', 1, 1, 1, '2026-10-15 14:06:21', '2026-12-01 04:38:00', NULL),
 (120, NULL, 12, 'Nasi Ayam Katsu', NULL, NULL, 20000.00, 'Nasi putih pulen dengan ayam katsu renyah tebal dan saus istimewa. (NEW)', 'https://images.unsplash.com/photo-1569058242253-92a9c755a0ec?w=500&auto=format&fit=crop&q=80', 1, 1, 0, '2026-10-15 14:06:21', '2026-10-15 14:06:21', NULL),
 (121, NULL, 12, 'Nasi Goreng ABS Spesial', NULL, NULL, 23000.00, 'Nasi goreng porsi spesial lengkap dengan telur mata sapi, sosis, ayam suwir, dan kerupuk.', 'https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=500&auto=format&fit=crop&q=80', 1, 1, 0, '2026-10-15 14:06:21', '2026-10-15 14:06:21', NULL),
 (122, NULL, 12, 'Mie Goreng ABS Spesial', NULL, NULL, 23000.00, 'Mie goreng bumbu spesial porsi mantap lengkap dengan telur, sosis, dan ayam.', 'https://images.unsplash.com/photo-1585032226651-759b368d7246?w=500&auto=format&fit=crop&q=80', 1, 1, 0, '2026-10-15 14:06:21', '2026-11-24 05:12:36', NULL),
@@ -298,13 +344,7 @@ INSERT INTO `menu` (`id`, `merged_into_menu_id`, `category_id`, `name`, `variant
 (129, NULL, 14, 'Nasi Briyani', NULL, NULL, 30000.00, 'Nasi basmati bumbu briyani kaya rempah khas Timur Tengah dengan daging empuk. (Pre-order H-1, minimal order 3 porsi)', 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=500&auto=format&fit=crop&q=80', 1, 1, 0, '2026-10-15 14:06:21', '2026-10-15 14:06:21', NULL),
 (130, NULL, 14, 'Nasi Kabuli', NULL, NULL, 30000.00, 'Nasi kabuli gurih beraroma kapulaga dan kismis disajikan dengan daging lezat. (Pre-order H-1, minimal order 3 porsi)', 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=500&auto=format&fit=crop&q=80', 1, 1, 0, '2026-10-15 14:06:21', '2026-10-15 14:06:21', NULL),
 (131, NULL, 14, 'Nasi Khabsah', NULL, NULL, 30000.00, 'Nasi khabsah tradisional Arab Saudi berbumbu tomat, rempah khas, dan daging gurih. (Pre-order H-1, minimal order 3 porsi)', 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=500&auto=format&fit=crop&q=80', 1, 0, 0, '2026-10-15 14:06:21', '2026-10-15 14:06:21', NULL),
-(132, NULL, 14, 'Nasi Mandhi', NULL, NULL, 30000.00, 'Nasi mandhi khas Yaman beraroma asap harum dengan daging empuk lembut istimewa. (Pre-order H-1, minimal order 3 porsi)', 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=500&auto=format&fit=crop&q=80', 1, 1, 0, '2026-10-15 14:06:21', '2026-10-15 14:06:21', NULL),
-(133, NULL, 1, 'p', NULL, NULL, 20000.00, 'maka', '/storage/menus/p-1795933291-Bo7ag5.png', 1, 0, 0, '2026-11-29 06:21:31', '2026-11-29 06:21:31', NULL),
-(134, NULL, 1, 'Caramel', NULL, NULL, 20000.00, NULL, '/storage/menus/caramel-1795933347-F9zTjT.jpeg', 1, 0, 0, '2026-11-29 06:22:27', '2026-11-29 06:22:27', NULL),
-(135, NULL, 14, 'Nasi Test', NULL, NULL, 20000.00, NULL, '/storage/menus/nasi-test-1796014737-uQ3pkm.jpeg', 1, 0, 0, '2026-11-30 04:58:57', '2026-11-30 04:58:58', NULL),
-(136, NULL, 1, 'Choco mint', NULL, NULL, 20000.00, 'sekli', '/storage/menus/choco-mint-1796020028-1JLGH6.jpg', 1, 0, 0, '2026-11-30 06:27:08', '2026-11-30 06:27:08', NULL),
-(137, NULL, 1, 'Es kopi arab', NULL, NULL, 20000.00, NULL, '/storage/menus/es-kopi-arab-1796021675-CiEbLB.jpg', 1, 0, 0, '2026-11-30 06:54:35', '2026-11-30 06:54:35', NULL),
-(138, NULL, 5, 'Jas Jus', NULL, NULL, 20000.00, NULL, '/storage/menus/jas-jus-1796088299-kxcbsn.jpg', 1, 0, 0, '2026-12-01 01:24:59', '2026-12-01 01:25:02', NULL);
+(132, NULL, 14, 'Nasi Mandhi', NULL, NULL, 30000.00, 'Nasi mandhi khas Yaman beraroma asap harum dengan daging empuk lembut istimewa. (Pre-order H-1, minimal order 3 porsi)', 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=500&auto=format&fit=crop&q=80', 1, 1, 0, '2026-10-15 14:06:21', '2026-10-15 14:06:21', NULL);
 
 -- --------------------------------------------------------
 
@@ -313,14 +353,14 @@ INSERT INTO `menu` (`id`, `merged_into_menu_id`, `category_id`, `name`, `variant
 --
 
 CREATE TABLE `metode_bayar` (
-  `id` bigint UNSIGNED NOT NULL,
-  `name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `code` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `type` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `description` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
-  `instructions` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
-  `is_active` tinyint(1) NOT NULL DEFAULT '1',
-  `sort_order` int UNSIGNED NOT NULL DEFAULT '0',
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `code` varchar(50) NOT NULL,
+  `type` varchar(30) NOT NULL,
+  `description` text DEFAULT NULL,
+  `instructions` text DEFAULT NULL,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `sort_order` int(10) UNSIGNED NOT NULL DEFAULT 0,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -343,9 +383,9 @@ INSERT INTO `metode_bayar` (`id`, `name`, `code`, `type`, `description`, `instru
 --
 
 CREATE TABLE `migrations` (
-  `id` int UNSIGNED NOT NULL,
-  `migration` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `batch` int NOT NULL
+  `id` int(10) UNSIGNED NOT NULL,
+  `migration` varchar(255) NOT NULL,
+  `batch` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
@@ -398,19 +438,30 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
 --
 
 CREATE TABLE `pembayaran` (
-  `id` bigint UNSIGNED NOT NULL,
-  `order_id` bigint UNSIGNED NOT NULL,
-  `cashier_id` bigint UNSIGNED DEFAULT NULL,
-  `method` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `order_id` bigint(20) UNSIGNED NOT NULL,
+  `cashier_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `method` varchar(30) NOT NULL,
   `amount` decimal(12,2) NOT NULL,
-  `cash_received` decimal(12,2) NOT NULL DEFAULT '0.00',
-  `change_given` decimal(12,2) NOT NULL DEFAULT '0.00',
-  `reference` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `status` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'berhasil',
+  `cash_received` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `change_given` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `reference` varchar(255) DEFAULT NULL,
+  `status` varchar(30) NOT NULL DEFAULT 'berhasil',
   `paid_at` datetime DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `pembayaran`
+--
+
+INSERT INTO `pembayaran` (`id`, `order_id`, `cashier_id`, `method`, `amount`, `cash_received`, `change_given`, `reference`, `status`, `paid_at`, `created_at`, `updated_at`) VALUES
+(1, 2, 7, 'tunai', 10000.00, 10000.00, 0.00, NULL, 'lunas', '2026-12-01 09:12:50', '2026-12-01 02:12:50', '2026-12-01 02:12:50'),
+(2, 3, 7, 'qris', 10000.00, 10000.00, 0.00, NULL, 'lunas', '2026-12-01 09:26:27', '2026-12-01 02:26:27', '2026-12-01 02:26:27'),
+(3, 4, 7, 'tunai', 10000.00, 10000.00, 0.00, NULL, 'lunas', '2026-12-01 09:34:16', '2026-12-01 02:34:16', '2026-12-01 02:34:16'),
+(4, 5, 7, 'tunai', 39000.00, 39000.00, 0.00, NULL, 'lunas', '2026-12-01 11:38:00', '2026-12-01 04:38:00', '2026-12-01 04:38:00'),
+(5, 1, 7, 'debit', 25000.00, 25000.00, 0.00, NULL, 'lunas', '2026-12-01 11:39:08', '2026-12-01 04:39:08', '2026-12-01 04:39:08');
 
 -- --------------------------------------------------------
 
@@ -419,10 +470,10 @@ CREATE TABLE `pembayaran` (
 --
 
 CREATE TABLE `pengaturan` (
-  `id` bigint UNSIGNED NOT NULL,
-  `key` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `value` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
-  `group` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `key` varchar(255) NOT NULL,
+  `value` text DEFAULT NULL,
+  `group` varchar(50) DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -486,7 +537,7 @@ INSERT INTO `pengaturan` (`id`, `key`, `value`, `group`, `created_at`, `updated_
 (54, 'whatsapp_nomor', '6289620102010', NULL, '2026-10-26 11:21:00', '2026-10-26 11:21:00'),
 (55, 'whatsapp_pesan', 'Halo ABS Cafe, saya ingin bertanya.', NULL, '2026-10-26 11:21:00', '2026-10-26 11:21:00'),
 (56, 'order_base_url', 'https://pieces-completed-cosmetics-poster.trycloudflare.com', NULL, '2026-11-09 04:51:20', '2026-11-09 04:51:20'),
-(57, 'active_penjaga_kasir', 'Fitri', NULL, '2026-11-19 02:49:31', '2026-11-24 03:13:01'),
+(57, 'active_penjaga_kasir', 'Nisa', NULL, '2026-11-19 02:49:31', '2026-12-01 04:48:54'),
 (58, 'landing_gallery', '[{\"id\":\"default_1\",\"image\":\"images\\/pelanggan\\/gallery\\/gallery_1795486124_77a4024c.jpg\",\"title\":\"Foto 1\",\"alt\":\"Foto 1\"},{\"id\":\"default_2\",\"image\":\"images\\/pelanggan\\/gallery\\/gallery_1795482213_6fdbd325.jpg\",\"title\":\"Foto 2\",\"alt\":\"Foto 2\"},{\"id\":\"default_3\",\"image\":\"images\\/pelanggan\\/gallery\\/gallery_1795482231_4b9d5b02.jpg\",\"title\":\"Foto 3\",\"alt\":\"Foto 3\"},{\"id\":\"default_4\",\"image\":\"images\\/pelanggan\\/gallery\\/gallery_1795485952_d2a824c0.jpg\",\"title\":\"Foto 4\",\"alt\":\"Foto 4\"},{\"id\":\"default_5\",\"image\":\"images\\/pelanggan\\/gallery\\/gallery_1795482266_c7b103a4.jpg\",\"title\":\"Foto 5\",\"alt\":\"Foto 5\"}]', NULL, '2026-11-24 01:03:33', '2026-11-24 02:25:46');
 
 -- --------------------------------------------------------
@@ -496,20 +547,20 @@ INSERT INTO `pengaturan` (`id`, `key`, `value`, `group`, `created_at`, `updated_
 --
 
 CREATE TABLE `pengguna` (
-  `id` bigint UNSIGNED NOT NULL,
-  `name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `username` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `email` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `role` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'kasir',
-  `phone` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `photo_path` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `status` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'aktif',
-  `avatar` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `username` varchar(255) NOT NULL,
+  `email` varchar(255) DEFAULT NULL,
+  `role` varchar(255) NOT NULL DEFAULT 'kasir',
+  `phone` varchar(255) DEFAULT NULL,
+  `photo_path` varchar(255) DEFAULT NULL,
+  `status` varchar(255) NOT NULL DEFAULT 'aktif',
+  `avatar` varchar(255) DEFAULT NULL,
   `last_login_at` timestamp NULL DEFAULT NULL,
   `email_verified_at` timestamp NULL DEFAULT NULL,
-  `password` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `remember_token` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `is_active` tinyint(1) NOT NULL DEFAULT '1',
+  `password` varchar(255) NOT NULL,
+  `remember_token` varchar(100) DEFAULT NULL,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -519,13 +570,36 @@ CREATE TABLE `pengguna` (
 --
 
 INSERT INTO `pengguna` (`id`, `name`, `username`, `email`, `role`, `phone`, `photo_path`, `status`, `avatar`, `last_login_at`, `email_verified_at`, `password`, `remember_token`, `is_active`, `created_at`, `updated_at`) VALUES
-(1, 'Admin Utama ABS Cafe', 'admin', 'admin@abscafe.com', 'admin', '081234567890', NULL, 'aktif', 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80', '2026-12-01 01:23:52', NULL, '$2y$12$fSn3ijKzpT6XPGQ9YdwR4.9peks6k.j2C2/JRFVk3Oq0Vtxf1/lFO', '8yo4LXU8HL1CXkzCRDqRROqA4mmOKWWh1IoPMBjDFWQefjqvcZKTkxlAQyG4', 1, '2026-10-11 23:40:51', '2026-12-01 01:23:52'),
+(1, 'Admin Utama ABS Cafe', 'admincafe', 'admin@abscafe.com', 'admin', '081234567890', NULL, 'aktif', 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80', '2026-12-01 07:53:50', NULL, '$2y$12$fSn3ijKzpT6XPGQ9YdwR4.9peks6k.j2C2/JRFVk3Oq0Vtxf1/lFO', 'JUIX2DdHJ5XKSksHyUUnkyzhD7HwScFZ31D0lgTgZaooK5hgj2REt7puYTSn', 1, '2026-10-11 23:40:51', '2026-12-01 07:54:22'),
 (2, 'Siti Rahma', 'siti_kasir', 'siti.kasir@abscafe.com', 'staf', '082198765432', NULL, 'nonaktif', 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&auto=format&fit=crop&q=80', '2026-10-12 08:28:55', NULL, '$2y$12$CoJbuFzwccyDME.KloAGmeVHq2KFDw7yVfiWUiq8HjGq9fqjTGu8G', NULL, 1, '2026-10-11 23:40:51', '2026-10-12 10:28:55'),
 (3, 'Budi Santoso', 'budi_kasir', 'budi.kasir@abscafe.com', 'staf', '081377889900', NULL, 'nonaktif', 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&auto=format&fit=crop&q=80', '2026-11-02 07:59:28', NULL, '$2y$12$9Du1IPOvJpdRAzFIbPMNwu6Tlv1PrL0GnPwP7XsONa20U1d6zD4TG', NULL, 1, '2026-10-11 23:40:52', '2026-11-02 07:59:28'),
 (4, 'Wahyu Hidayat', 'wahyu_barista', 'wahyu.barista@abscafe.com', 'staf', '085712345678', NULL, 'aktif', 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&auto=format&fit=crop&q=80', '2026-10-12 04:28:55', NULL, '$2y$12$xH7Mp6MnNXB6n.HeBpvig.mM1EBsPyvl1HfU8b0cX.tC0BruCcwrS', NULL, 1, '2026-10-11 23:40:52', '2026-10-12 10:28:55'),
 (5, 'Dewi Lestari', 'dewi_kitchen', 'dewi.kitchen@abscafe.com', 'staf', '089633445566', NULL, 'nonaktif', 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&auto=format&fit=crop&q=80', '2026-10-09 10:28:56', NULL, '$2y$12$tgSoZeswRc04m215waBxdOzuhemWuwdg2GZsF.0ZIv7rud1HWiVke', NULL, 1, '2026-10-11 23:40:52', '2026-10-12 10:28:56'),
-(6, 'Owner ABS Cafe', 'owner', 'owner@abscafe.com', 'owner', '081100112233', NULL, 'aktif', 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=200&auto=format&fit=crop&q=80', '2026-11-29 09:45:52', NULL, '$2y$12$gH6XHANT6kOr30hXE1jwdu2GDCY81kczVPzHY4wL5El1S58xRrukK', 'e757zUu4hKCskUxMMbzg0n0KCza0NuSwrzEUMtUyWRpqwAi05kCjdg3agQl8', 1, '2026-10-12 09:41:10', '2026-11-29 09:45:52'),
-(7, 'Kasir ABS Cafe', 'kasir', 'kasir@abscafe.com', 'kasir', '081255667788', NULL, 'aktif', 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200&auto=format&fit=crop&q=80', '2026-11-29 09:44:01', NULL, '$2y$12$hIjPy/OKOkgGEipAen4gvOsOYrnSsRtmUdjR2u.4NYGh8Szo0LpCu', '7YFjlwuOPhsyjG5TDAHGuOCvO368gnD9GM6AWcSHkO6NRKNNHU5znCVpJIVB', 1, '2026-10-12 10:28:30', '2026-11-29 09:44:01');
+(6, 'Owner ABS Cafe', 'ownercafe', 'owner@abscafe.com', 'owner', '081100112233', NULL, 'aktif', 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=200&auto=format&fit=crop&q=80', '2026-12-01 04:51:03', NULL, '$2y$12$gH6XHANT6kOr30hXE1jwdu2GDCY81kczVPzHY4wL5El1S58xRrukK', '62GuhE8ici4EUguPiidiK1sGlQqZGQxYk9cGAJzJuKWo8J0UNxN8AdTOoic3', 1, '2026-10-12 09:41:10', '2026-12-01 07:54:41'),
+(7, 'Kasir ABS Cafe', 'kasircafe', 'kasir@abscafe.com', 'kasir', '081255667788', NULL, 'aktif', 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200&auto=format&fit=crop&q=80', '2026-12-01 04:48:54', NULL, '$2y$12$hIjPy/OKOkgGEipAen4gvOsOYrnSsRtmUdjR2u.4NYGh8Szo0LpCu', 'r8uJToNYZ0B6MprR92LWbc9BTiEgweZHR983l0k2oS3VASuUmUEsL4DT5RI3', 1, '2026-10-12 10:28:30', '2026-12-01 07:54:32');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `penjaga_kasir`
+--
+
+CREATE TABLE `penjaga_kasir` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `bagian` varchar(30) NOT NULL DEFAULT 'kasir',
+  `phone` varchar(30) DEFAULT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'aktif',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `penjaga_kasir`
+--
+
+INSERT INTO `penjaga_kasir` (`id`, `name`, `bagian`, `phone`, `status`, `created_at`, `updated_at`) VALUES
+(1, 'Nisa', 'kasir', NULL, 'aktif', '2026-12-01 04:48:22', '2026-12-01 04:48:22');
 
 -- --------------------------------------------------------
 
@@ -534,30 +608,30 @@ INSERT INTO `pengguna` (`id`, `name`, `username`, `email`, `role`, `phone`, `pho
 --
 
 CREATE TABLE `pesanan` (
-  `id` bigint UNSIGNED NOT NULL,
-  `order_code` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `customer_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `customer_phone` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `customer_email` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `table_number` int DEFAULT NULL,
-  `order_type` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'dine_in',
-  `source` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'kasir',
-  `subtotal` decimal(12,2) NOT NULL DEFAULT '0.00',
-  `tax` decimal(12,2) NOT NULL DEFAULT '0.00',
-  `service_charge` decimal(12,2) NOT NULL DEFAULT '0.00',
-  `discount` decimal(12,2) NOT NULL DEFAULT '0.00',
-  `promo_id` bigint UNSIGNED DEFAULT NULL,
-  `applied_promos` json DEFAULT NULL,
-  `cash_shift_id` bigint UNSIGNED DEFAULT NULL,
-  `total` decimal(12,2) NOT NULL DEFAULT '0.00',
-  `payment_method` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `payment_status` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'menunggu_pembayaran',
-  `order_status` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'baru',
-  `cashier_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `cashier_id` bigint UNSIGNED DEFAULT NULL,
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `order_code` varchar(255) NOT NULL,
+  `customer_name` varchar(255) NOT NULL,
+  `customer_phone` varchar(30) DEFAULT NULL,
+  `customer_email` varchar(100) DEFAULT NULL,
+  `table_number` int(11) DEFAULT NULL,
+  `order_type` varchar(255) NOT NULL DEFAULT 'dine_in',
+  `source` varchar(20) NOT NULL DEFAULT 'kasir',
+  `subtotal` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `tax` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `service_charge` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `discount` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `promo_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `applied_promos` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`applied_promos`)),
+  `cash_shift_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `total` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `payment_method` varchar(255) DEFAULT NULL,
+  `payment_status` varchar(255) NOT NULL DEFAULT 'menunggu_pembayaran',
+  `order_status` varchar(255) NOT NULL DEFAULT 'baru',
+  `cashier_name` varchar(255) DEFAULT NULL,
+  `cashier_id` bigint(20) UNSIGNED DEFAULT NULL,
   `paid_at` timestamp NULL DEFAULT NULL,
   `received_at` datetime DEFAULT NULL,
-  `cancel_reason` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  `cancel_reason` text DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -567,7 +641,11 @@ CREATE TABLE `pesanan` (
 --
 
 INSERT INTO `pesanan` (`id`, `order_code`, `customer_name`, `customer_phone`, `customer_email`, `table_number`, `order_type`, `source`, `subtotal`, `tax`, `service_charge`, `discount`, `promo_id`, `applied_promos`, `cash_shift_id`, `total`, `payment_method`, `payment_status`, `order_status`, `cashier_name`, `cashier_id`, `paid_at`, `received_at`, `cancel_reason`, `created_at`, `updated_at`) VALUES
-(1, '#ORD-00001', 'Ariel', '0850707070707', NULL, 2, 'dine_in', 'web', 35000.00, 0.00, 0.00, 10000.00, 5, '[{\"id\": 5, \"code\": null, \"type\": \"buy_x_get_y\", \"title\": \"Diskon 2k dengan minimal pembelian 30k\", \"discount\": 10000}]', NULL, 25000.00, 'kasir', 'menunggu_pembayaran', 'baru', NULL, NULL, NULL, '2026-12-01 08:23:25', NULL, '2026-12-01 01:23:25', '2026-12-01 01:23:25');
+(1, '#ORD-00001', 'Ariel', '0850707070707', NULL, 2, 'dine_in', 'web', 35000.00, 0.00, 0.00, 10000.00, 5, '[{\"id\": 5, \"code\": null, \"type\": \"buy_x_get_y\", \"title\": \"Diskon 2k dengan minimal pembelian 30k\", \"discount\": 10000}]', NULL, 25000.00, 'debit', 'lunas', 'diproses', 'Kasir ABS Cafe', 7, '2026-12-01 04:39:08', '2026-12-01 08:23:25', NULL, '2026-12-01 01:23:25', '2026-12-01 04:39:08'),
+(2, '#ORD-00002', 'P', '08555', NULL, NULL, 'take_away', 'web', 10000.00, 0.00, 0.00, 0.00, NULL, NULL, NULL, 10000.00, 'tunai', 'lunas', 'diproses', 'Kasir ABS Cafe', 7, '2026-12-01 02:12:50', '2026-12-01 08:48:46', NULL, '2026-12-01 01:48:46', '2026-12-01 02:12:50'),
+(3, '#ORD-00003', 'P', '08544458555', NULL, NULL, 'take_away', 'web', 10000.00, 0.00, 0.00, 0.00, NULL, NULL, NULL, 10000.00, 'qris', 'lunas', 'diproses', 'Kasir ABS Cafe', 7, '2026-12-01 02:26:27', '2026-12-01 09:05:42', NULL, '2026-12-01 02:05:42', '2026-12-01 02:26:27'),
+(4, '#ORD-00004', 'P', '085426181', NULL, NULL, 'take_away', 'web', 10000.00, 0.00, 0.00, 0.00, NULL, NULL, NULL, 10000.00, 'tunai', 'dibatalkan', 'dibatalkan', 'Kasir ABS Cafe', 7, '2026-12-01 02:34:16', '2026-12-01 09:33:55', 'tttttt', '2026-12-01 02:33:55', '2026-12-01 04:50:28'),
+(5, '#ORD-00005', 'apipiw', '098765432', NULL, NULL, 'take_away', 'web', 39000.00, 0.00, 0.00, 0.00, NULL, NULL, NULL, 39000.00, 'tunai', 'lunas', 'selesai', 'Kasir ABS Cafe', 7, '2026-12-01 04:38:00', '2026-12-01 10:53:37', NULL, '2026-12-01 03:53:37', '2026-12-01 04:50:08');
 
 -- --------------------------------------------------------
 
@@ -576,14 +654,14 @@ INSERT INTO `pesanan` (`id`, `order_code`, `customer_name`, `customer_phone`, `c
 --
 
 CREATE TABLE `pesanan_item` (
-  `id` bigint UNSIGNED NOT NULL,
-  `order_id` bigint UNSIGNED NOT NULL,
-  `menu_id` bigint UNSIGNED DEFAULT NULL,
-  `name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `order_id` bigint(20) UNSIGNED NOT NULL,
+  `menu_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `name` varchar(255) NOT NULL,
   `price` decimal(12,2) NOT NULL,
-  `quantity` int NOT NULL,
+  `quantity` int(11) NOT NULL,
   `subtotal` decimal(12,2) NOT NULL,
-  `notes` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `notes` varchar(255) DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -595,7 +673,12 @@ CREATE TABLE `pesanan_item` (
 INSERT INTO `pesanan_item` (`id`, `order_id`, `menu_id`, `name`, `price`, `quantity`, `subtotal`, `notes`, `created_at`, `updated_at`) VALUES
 (1, 1, 1, 'Espresso (Hot)', 10000.00, 1, 10000.00, NULL, '2026-12-01 01:23:25', '2026-12-01 01:23:25'),
 (2, 1, 2, 'Americano (Ice)', 10000.00, 1, 10000.00, NULL, '2026-12-01 01:23:25', '2026-12-01 01:23:25'),
-(3, 1, 53, 'Brown Sugar Milk Tea (Hot)', 15000.00, 1, 15000.00, NULL, '2026-12-01 01:23:25', '2026-12-01 01:23:25');
+(3, 1, 53, 'Brown Sugar Milk Tea (Hot)', 15000.00, 1, 15000.00, NULL, '2026-12-01 01:23:25', '2026-12-01 01:23:25'),
+(4, 2, 1, 'Espresso (Hot)', 10000.00, 1, 10000.00, NULL, '2026-12-01 01:48:46', '2026-12-01 01:48:46'),
+(5, 3, 2, 'Americano (Ice)', 10000.00, 1, 10000.00, NULL, '2026-12-01 02:05:42', '2026-12-01 02:05:42'),
+(6, 4, 1, 'Espresso (Hot)', 10000.00, 1, 10000.00, NULL, '2026-12-01 02:33:55', '2026-12-01 02:33:55'),
+(7, 5, 20, 'Choco Matcha (Ice)', 16000.00, 1, 16000.00, 'es nya banyakin dikit', '2026-12-01 03:53:37', '2026-12-01 03:53:37'),
+(8, 5, 119, 'Chicken Steak', 23000.00, 1, 23000.00, 'req daging nya well done', '2026-12-01 03:53:37', '2026-12-01 03:53:37');
 
 -- --------------------------------------------------------
 
@@ -604,12 +687,12 @@ INSERT INTO `pesanan_item` (`id`, `order_id`, `menu_id`, `name`, `price`, `quant
 --
 
 CREATE TABLE `pesanan_riwayat` (
-  `id` bigint UNSIGNED NOT NULL,
-  `order_id` bigint UNSIGNED NOT NULL,
-  `status` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `actor` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `description` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `logged_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `order_id` bigint(20) UNSIGNED NOT NULL,
+  `status` varchar(255) NOT NULL,
+  `actor` varchar(255) DEFAULT NULL,
+  `description` text NOT NULL,
+  `logged_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
@@ -617,7 +700,21 @@ CREATE TABLE `pesanan_riwayat` (
 --
 
 INSERT INTO `pesanan_riwayat` (`id`, `order_id`, `status`, `actor`, `description`, `logged_at`) VALUES
-(1, 1, 'DIBUAT', 'Pelanggan (Web)', 'Pesanan dibuat oleh pelanggan melalui Web (Meja #2)', '2026-12-01 01:23:25');
+(1, 1, 'DIBUAT', 'Pelanggan (Web)', 'Pesanan dibuat oleh pelanggan melalui Web (Meja #2)', '2026-12-01 01:23:25'),
+(2, 2, 'DIBUAT', 'Pelanggan (Web)', 'Pesanan dibuat oleh pelanggan melalui Web (Bawa Pulang)', '2026-12-01 01:48:46'),
+(3, 3, 'DIBUAT', 'Pelanggan (Web)', 'Pesanan dibuat oleh pelanggan melalui Web (Bawa Pulang)', '2026-12-01 02:05:42'),
+(4, 2, 'LUNAS', 'Kasir ABS Cafe', 'Pembayaran TUNAI lunas diverifikasi kasir', '2026-12-01 02:12:50'),
+(5, 3, 'DIPROSES', 'Kasir ABS Cafe', 'Pesanan diverifikasi melalui Scan QR Kasir dan mulai diproses bar/dapur', '2026-12-01 02:26:20'),
+(6, 3, 'LUNAS', 'Kasir ABS Cafe', 'Pembayaran QRIS lunas diverifikasi kasir', '2026-12-01 02:26:27'),
+(7, 4, 'DIBUAT', 'Pelanggan (Web)', 'Pesanan dibuat oleh pelanggan melalui Web (Bawa Pulang)', '2026-12-01 02:33:55'),
+(8, 4, 'DIPROSES', 'Kasir ABS Cafe', 'Pesanan diverifikasi melalui Scan QR Kasir dan mulai diproses bar/dapur', '2026-12-01 02:34:07'),
+(9, 4, 'LUNAS', 'Kasir ABS Cafe', 'Pembayaran TUNAI lunas diverifikasi kasir', '2026-12-01 02:34:16'),
+(10, 5, 'DIBUAT', 'Pelanggan (Web)', 'Pesanan dibuat oleh pelanggan melalui Web (Bawa Pulang)', '2026-12-01 03:53:37'),
+(11, 5, 'LUNAS', 'Kasir ABS Cafe', 'Pembayaran TUNAI lunas diverifikasi kasir', '2026-12-01 04:38:00'),
+(12, 1, 'LUNAS', 'Kasir ABS Cafe', 'Pembayaran DEBIT lunas diverifikasi kasir', '2026-12-01 04:39:08'),
+(13, 5, 'SIAP', 'Kasir ABS Cafe', 'Pesanan siap disajikan', '2026-12-01 04:50:03'),
+(14, 5, 'SELESAI', 'Kasir ABS Cafe', 'Pesanan diambil pelanggan', '2026-12-01 04:50:08'),
+(15, 4, 'DIBATALKAN', 'Kasir ABS Cafe', 'Alasan: tttttt', '2026-12-01 04:50:28');
 
 -- --------------------------------------------------------
 
@@ -626,21 +723,21 @@ INSERT INTO `pesanan_riwayat` (`id`, `order_id`, `status`, `actor`, `description
 --
 
 CREATE TABLE `promo` (
-  `id` bigint UNSIGNED NOT NULL,
-  `title` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `code` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `description` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `type` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'persen',
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `title` varchar(255) NOT NULL,
+  `code` varchar(255) DEFAULT NULL,
+  `description` text NOT NULL,
+  `type` varchar(255) NOT NULL DEFAULT 'persen',
   `value` decimal(10,2) NOT NULL,
-  `applies_to` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'semua',
-  `target_category_id` bigint UNSIGNED DEFAULT NULL,
-  `target_menu_id` bigint UNSIGNED DEFAULT NULL,
+  `applies_to` varchar(255) NOT NULL DEFAULT 'semua',
+  `target_category_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `target_menu_id` bigint(20) UNSIGNED DEFAULT NULL,
   `start_date` date NOT NULL,
   `end_date` date NOT NULL,
-  `banner` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `is_active` tinyint(1) NOT NULL DEFAULT '1',
-  `min_spend` decimal(12,2) NOT NULL DEFAULT '0.00',
-  `quota` int UNSIGNED DEFAULT NULL,
+  `banner` varchar(255) DEFAULT NULL,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `min_spend` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `quota` int(10) UNSIGNED DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -650,7 +747,8 @@ CREATE TABLE `promo` (
 --
 
 INSERT INTO `promo` (`id`, `title`, `code`, `description`, `type`, `value`, `applies_to`, `target_category_id`, `target_menu_id`, `start_date`, `end_date`, `banner`, `is_active`, `min_spend`, `quota`, `created_at`, `updated_at`) VALUES
-(5, 'Diskon 2k dengan minimal pembelian 30k', NULL, 'minimal pembelian 30k untuk semu menu di ABS Cafe', 'buy_x_get_y', 0.00, 'semua', NULL, NULL, '2026-11-27', '2026-12-27', 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=800&auto=format&fit=crop&q=80', 1, 30000.00, NULL, '2026-11-27 01:25:54', '2026-11-27 01:25:54');
+(5, 'Diskon 2k dengan minimal pembelian 30k', NULL, 'minimal pembelian 30k untuk semu menu di ABS Cafe', 'buy_x_get_y', 0.00, 'semua', NULL, NULL, '2026-11-27', '2026-12-27', 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=800&auto=format&fit=crop&q=80', 1, 30000.00, NULL, '2026-11-27 01:25:54', '2026-11-27 01:25:54'),
+(6, 'Buy 2 Get 1', '2IN1', 'Beli 2 gratis 1', 'buy_x_get_y', 100.00, 'semua', NULL, NULL, '2026-12-01', '2026-12-31', '/images/promos/promo_1796088724_vZGZra1c.jpeg', 1, 0.00, NULL, '2026-12-01 01:32:04', '2026-12-01 01:32:04');
 
 -- --------------------------------------------------------
 
@@ -659,22 +757,30 @@ INSERT INTO `promo` (`id`, `title`, `code`, `description`, `type`, `value`, `app
 --
 
 CREATE TABLE `reservasi` (
-  `id` bigint UNSIGNED NOT NULL,
-  `code` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `customer_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `phone` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `party_size` int UNSIGNED NOT NULL DEFAULT '1',
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `code` varchar(255) NOT NULL,
+  `customer_name` varchar(255) NOT NULL,
+  `phone` varchar(255) DEFAULT NULL,
+  `party_size` int(10) UNSIGNED NOT NULL DEFAULT 1,
   `reservation_date` date NOT NULL,
   `reservation_time` time NOT NULL,
   `reservation_end_date` date DEFAULT NULL,
   `reservation_end_time` time DEFAULT NULL,
-  `table_id` bigint UNSIGNED DEFAULT NULL,
-  `status` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'menunggu',
-  `notes` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
-  `created_by` bigint UNSIGNED DEFAULT NULL,
+  `table_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'menunggu',
+  `notes` text DEFAULT NULL,
+  `created_by` bigint(20) UNSIGNED DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `reservasi`
+--
+
+INSERT INTO `reservasi` (`id`, `code`, `customer_name`, `phone`, `party_size`, `reservation_date`, `reservation_time`, `reservation_end_date`, `reservation_end_time`, `table_id`, `status`, `notes`, `created_by`, `created_at`, `updated_at`) VALUES
+(1, 'RSV-261201-001', 'apipi', '098765432', 2, '2026-12-02', '19:00:00', NULL, NULL, 1, 'menunggu', 'dinner, sekalian dekor dengan bunga\"', NULL, '2026-12-01 03:59:15', '2026-12-01 03:59:15'),
+(2, 'RSV-261201-002', 'efendy', '123456789', 2, '2026-12-02', '19:00:00', NULL, NULL, 8, 'menunggu', 'dinner, tolong kasih hiasan/dekor seperti bunga\" dan tata makanannya dengan cantik,elegan', NULL, '2026-12-01 04:03:15', '2026-12-01 04:03:15');
 
 --
 -- Indexes for dumped tables
@@ -750,6 +856,12 @@ ALTER TABLE `pengguna`
   ADD UNIQUE KEY `pengguna_username_unique` (`username`);
 
 --
+-- Indexes for table `penjaga_kasir`
+--
+ALTER TABLE `penjaga_kasir`
+  ADD PRIMARY KEY (`id`);
+
+--
 -- Indexes for table `pesanan`
 --
 ALTER TABLE `pesanan`
@@ -800,91 +912,97 @@ ALTER TABLE `reservasi`
 -- AUTO_INCREMENT for table `favorit`
 --
 ALTER TABLE `favorit`
-  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `kategori`
 --
 ALTER TABLE `kategori`
-  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
 
 --
 -- AUTO_INCREMENT for table `log_aktivitas`
 --
 ALTER TABLE `log_aktivitas`
-  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=48;
 
 --
 -- AUTO_INCREMENT for table `meja`
 --
 ALTER TABLE `meja`
-  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=18;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=21;
 
 --
 -- AUTO_INCREMENT for table `menu`
 --
 ALTER TABLE `menu`
-  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=139;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=133;
 
 --
 -- AUTO_INCREMENT for table `metode_bayar`
 --
 ALTER TABLE `metode_bayar`
-  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `migrations`
 --
 ALTER TABLE `migrations`
-  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=44;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=44;
 
 --
 -- AUTO_INCREMENT for table `pembayaran`
 --
 ALTER TABLE `pembayaran`
-  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `pengaturan`
 --
 ALTER TABLE `pengaturan`
-  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=59;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=59;
 
 --
 -- AUTO_INCREMENT for table `pengguna`
 --
 ALTER TABLE `pengguna`
-  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+
+--
+-- AUTO_INCREMENT for table `penjaga_kasir`
+--
+ALTER TABLE `penjaga_kasir`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `pesanan`
 --
 ALTER TABLE `pesanan`
-  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `pesanan_item`
 --
 ALTER TABLE `pesanan_item`
-  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
 
 --
 -- AUTO_INCREMENT for table `pesanan_riwayat`
 --
 ALTER TABLE `pesanan_riwayat`
-  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
 
 --
 -- AUTO_INCREMENT for table `promo`
 --
 ALTER TABLE `promo`
-  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT for table `reservasi`
 --
 ALTER TABLE `reservasi`
-  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- Constraints for dumped tables

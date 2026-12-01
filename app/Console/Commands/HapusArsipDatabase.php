@@ -18,7 +18,7 @@ class HapusArsipDatabase extends Command
 
         // 1. Verifikasi tabel utama ada dan berisi data
         $requiredTables = [
-            'pengguna', 'kategori', 'menu', 'meja', 'pesanan', 'pembayaran', 'shift', 'pengaturan',
+            'pengguna', 'kategori', 'menu', 'meja', 'pesanan', 'pembayaran', 'pengaturan',
         ];
 
         foreach ($requiredTables as $table) {

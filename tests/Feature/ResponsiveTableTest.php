@@ -3,9 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\ActivityLog;
-use App\Models\CashShift;
 use App\Models\Category;
 use App\Models\Menu;
+use App\Models\PenjagaKasir;
 use App\Models\Promo;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -77,7 +77,12 @@ class ResponsiveTableTest extends TestCase
 
     public function test_admin_staff_renders_responsive_table(): void
     {
-        $user = User::factory()->admin()->create(['name' => 'Staf Utama']);
+        $user = User::factory()->admin()->create();
+        PenjagaKasir::create([
+            'name' => 'Staf Utama',
+            'bagian' => 'kasir',
+            'status' => 'aktif',
+        ]);
         $this->actingAs($user);
 
         $response = $this->get(route('admin.staff.index'));
@@ -126,10 +131,16 @@ class ResponsiveTableTest extends TestCase
     public function test_owner_cashiers_renders_responsive_table(): void
     {
         $owner = User::factory()->owner()->create();
-        User::factory()->kasir()->create(['name' => 'Kasir Handal']);
+        PenjagaKasir::create([
+            'name' => 'Kasir Handal',
+            'bagian' => 'kasir',
+            'status' => 'aktif',
+        ]);
 
         $this->actingAs($owner);
-        $response = $this->get(route('owner.cashiers.index'));
+        $this->get(route('owner.cashiers.index'))->assertRedirect(route('owner.staff.index'));
+
+        $response = $this->get(route('owner.staff.index'));
 
         $response->assertOk();
         $response->assertSee('data-responsive-table', false);
@@ -138,7 +149,7 @@ class ResponsiveTableTest extends TestCase
         $response->assertSee('Kasir Handal');
     }
 
-    public function test_owner_reports_renders_responsive_table(): void
+    public function test_owner_reports_renders_daily_recap_table(): void
     {
         $owner = User::factory()->owner()->create();
 
@@ -146,19 +157,13 @@ class ResponsiveTableTest extends TestCase
         $response = $this->get(route('owner.reports.index'));
 
         $response->assertOk();
-        $response->assertSee('data-responsive-table', false);
-        $response->assertSee('Detail Pesanan');
+        $response->assertSee('Rekap Penjualan Harian');
+        $response->assertSee('Rekap Penjualan per Hari');
     }
 
     public function test_kasir_payments_renders_responsive_table(): void
     {
         $kasir = User::factory()->kasir()->create();
-        CashShift::create([
-            'user_id' => $kasir->id,
-            'opened_at' => now(),
-            'opening_cash' => 100000,
-            'status' => 'buka',
-        ]);
 
         $this->actingAs($kasir);
         $response = $this->get(route('kasir.payments.index'));
@@ -166,29 +171,5 @@ class ResponsiveTableTest extends TestCase
         $response->assertOk();
         $response->assertSee('data-responsive-table', false);
         $response->assertSee('Pembayaran Hari Ini');
-    }
-
-    public function test_kasir_shifts_renders_responsive_table(): void
-    {
-        $kasir = User::factory()->kasir()->create();
-        CashShift::create([
-            'user_id' => $kasir->id,
-            'opened_at' => now()->subHours(8),
-            'closed_at' => now(),
-            'opening_cash' => 100000,
-            'closing_cash' => 250000,
-            'expected_cash' => 250000,
-            'cash_difference' => 0,
-            'total_sales' => 150000,
-            'status' => 'tutup',
-        ]);
-
-        $this->actingAs($kasir);
-        $response = $this->get(route('kasir.shift.index'));
-
-        $response->assertOk();
-        $response->assertSee('data-responsive-table', false);
-        $response->assertSee('data-mobile-card', false);
-        $response->assertSee('hidden md:table-cell', false);
     }
 }

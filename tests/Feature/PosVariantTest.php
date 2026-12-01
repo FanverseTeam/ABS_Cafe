@@ -24,7 +24,6 @@ class PosVariantTest extends TestCase
     public function test_totals_use_the_selected_variant_price(): void
     {
         $this->actingAsKasir();
-        $this->openShift();
         [$hot, $ice] = $this->parentMenu();
 
         $this->postJson('/kasir/pos/totals', [
@@ -39,7 +38,6 @@ class PosVariantTest extends TestCase
     public function test_unavailable_variant_cannot_be_sold(): void
     {
         $this->actingAsKasir();
-        $this->openShift();
         [$hot, $ice] = $this->parentMenu();
         $ice->update(['is_available' => false]);
 
@@ -55,7 +53,6 @@ class PosVariantTest extends TestCase
     public function test_pos_order_stores_variant_snapshot(): void
     {
         $this->actingAsKasir();
-        $this->openShift();
         [$hot, $ice] = $this->parentMenu();
 
         $this->post('/kasir/pos/store', [

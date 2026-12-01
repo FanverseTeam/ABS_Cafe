@@ -156,7 +156,7 @@ class PromoController extends Controller
         }
 
         $bannerRules = $request->hasFile('banner')
-            ? 'nullable|file|max:51200'
+            ? 'nullable|file'
             : 'nullable|string';
 
         $hasDiscount = $request->has('has_discount')

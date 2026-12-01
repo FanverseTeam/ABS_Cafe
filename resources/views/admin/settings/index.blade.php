@@ -60,7 +60,7 @@
                         </div>
                         <div class="flex-1 space-y-1">
                             <input type="file" name="cafe_logo" id="settings_logo_input" accept="*/*" onchange="previewSettingsLogo(this)" class="w-full bg-beige focus:bg-beige text-xs p-2.5 rounded-xl border border-cafe-beige focus:border-cafe-gold focus:outline-none cursor-pointer file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-cafe-dark file:text-cafe-cream">
-                            <p class="text-[10px] text-cafe-muted">Pilih gambar logo dari penyimpanan lokal/galeri (JPEG, JPG, PNG, WebP, HEIC, SVG, dll). Maks 50MB.</p>
+                            <p class="text-[10px] text-cafe-muted">Pilih gambar logo dari penyimpanan lokal/galeri (semua ukuran, rasio &amp; format foto didukung).</p>
                         </div>
                     </div>
                 </div>
@@ -132,9 +132,9 @@
                         <div class="space-y-1">
                             <label class="font-semibold text-cafe-dark">Status Kafe</label>
                             <select name="cafe_manual_status" class="w-full bg-[#E3DEA4]/40 focus:bg-beige text-xs p-3 rounded-xl border border-cafe-beige focus:border-cafe-gold focus:outline-none">
-                                <option value="otomatis" {{ ($settings['cafe_manual_status'] ?? 'otomatis') === 'otomatis' ? 'selected' : '' }}>⏰ Otomatis (Ikuti Jam Operasional)</option>
-                                <option value="buka_paksa" {{ ($settings['cafe_manual_status'] ?? '') === 'buka_paksa' ? 'selected' : '' }}>✅ Buka Paksa (Selalu Buka)</option>
-                                <option value="tutup_sementara" {{ ($settings['cafe_manual_status'] ?? '') === 'tutup_sementara' ? 'selected' : '' }}>🔴 Tutup Sementara (Selalu Tutup)</option>
+                                <option value="otomatis" {{ ($settings['cafe_manual_status'] ?? 'otomatis') === 'otomatis' ? 'selected' : '' }}>Otomatis (Ikuti Jam Operasional)</option>
+                                <option value="buka_paksa" {{ ($settings['cafe_manual_status'] ?? '') === 'buka_paksa' ? 'selected' : '' }}>Buka Paksa (Selalu Buka)</option>
+                                <option value="tutup_sementara" {{ ($settings['cafe_manual_status'] ?? '') === 'tutup_sementara' ? 'selected' : '' }}>Tutup Sementara (Selalu Tutup)</option>
                             </select>
                         </div>
                         <div class="space-y-1">

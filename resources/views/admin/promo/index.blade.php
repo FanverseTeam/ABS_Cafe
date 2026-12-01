@@ -213,7 +213,7 @@
                 <input type="file" name="banner" id="prm-banner" accept="*/*" onchange="previewPromoBannerFile(this)" class="w-full bg-[#E3DEA4]/40 focus:bg-beige text-xs p-2 rounded-xl border border-cafe-beige focus:border-cafe-gold focus:outline-none file:mr-3 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-cafe-dark file:text-cafe-cream">
                 <div id="prm-banner-preview-box" class="flex items-center gap-3 p-2.5 rounded-xl bg-[#E3DEA4]/30 border border-cafe-beige/60 mt-1">
                     <img id="prm-banner-preview" src="https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=800&auto=format&fit=crop&q=80" alt="Preview" class="w-16 h-10 object-cover rounded-lg border border-cafe-beige shrink-0">
-                    <span class="text-[10px] text-cafe-muted leading-tight">Semua format foto didukung (JPEG, JPG, PNG, WebP, GIF, BMP, HEIC, dll). Maks 50MB.</span>
+                    <span class="text-[10px] text-cafe-muted leading-tight">Mendukung semua ukuran, format, dan rasio foto (JPEG, JPG, PNG, WebP, GIF, BMP, HEIC, dll).</span>
                 </div>
             </div>
 

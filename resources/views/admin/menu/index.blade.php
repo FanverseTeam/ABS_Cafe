@@ -326,13 +326,13 @@
                     <img id="menu-current-image" src="" alt="Foto saat ini" class="w-16 h-16 object-cover rounded-xl border border-cafe-beige shadow-sm">
                     <p class="text-[10px] text-cafe-muted">Foto saat ini. Upload foto baru untuk mengganti.</p>
                 </div>
-                <input type="file" name="image_file" id="menu-input-image" accept="*/*"
+                <input type="file" name="image_file" id="menu-input-image" accept="*/*" data-crop="1:1"
                        class="w-full bg-[#E3DEA4]/40 focus:bg-beige text-xs p-2.5 rounded-xl border border-cafe-beige focus:border-cafe-gold focus:outline-none file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-cafe-gold/20 file:text-cafe-dark hover:file:bg-cafe-gold/30 cursor-pointer"
                        onchange="previewModalImage(this)">
                 <div id="menu-image-preview" class="mt-2 hidden">
                     <img id="menu-preview-img" src="" alt="Preview" class="w-16 h-16 object-cover rounded-xl border border-cafe-beige shadow-sm">
                 </div>
-                <p class="text-[10px] text-cafe-muted mt-1">Semua format foto didukung (JPEG, JPG, PNG, WEBP, GIF, BMP, HEIC, dll). Maks 50MB.</p>
+                <p class="text-[10px] text-cafe-muted mt-1">Mendukung semua ukuran, format, dan rasio foto (otomatis crop 1:1 dan dikompresi optimal).</p>
             </div>
 
             @include('admin.catalog.partials.variant-form')

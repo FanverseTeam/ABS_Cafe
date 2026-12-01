@@ -9,6 +9,7 @@ use App\Models\Menu;
 use App\Services\MenuMergeService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 
 class CatalogController extends Controller
@@ -145,20 +146,28 @@ class CatalogController extends Controller
             'sold_count' => 0,
         ]);
 
+        $imageWarning = $this->detectPhpUploadError();
         if ($request->hasFile('image_file')) {
-            $menu->updateImageFile($request->file('image_file'));
-            $menu->save();
+            try {
+                $menu->updateImageFile($request->file('image_file'));
+                $menu->save();
+                if (! $menu->fresh()?->getRawOriginal('image')) {
+                    throw new \RuntimeException('Path foto tidak tersimpan ke database.');
+                }
+            } catch (\Throwable $e) {
+                Log::error('Gagal menyimpan foto menu baru: '.$e->getMessage(), ['exception' => $e]);
+                $imageWarning = 'Menu tersimpan, tetapi foto gagal diunggah. Silakan unggah ulang foto (lebih kecil) lewat tombol Edit.';
+            }
         }
 
-        ActivityLog::create([
-            'user_name' => Auth::user()->name,
-            'role' => Auth::user()->role,
-            'activity' => "Menambahkan menu baru: {$menu->name} (Rp ".number_format($menu->price, 0, ',', '.').')',
-            'activity_type' => 'menu',
-            'ip_address' => $request->ip(),
-        ]);
+        $this->recordActivity(
+            $request,
+            "Menambahkan menu baru: {$menu->name} (Rp ".number_format((float) $menu->price, 0, ',', '.').')'
+        );
 
-        return redirect()->route('admin.catalog.index')->with('success', "Menu {$menu->name} berhasil ditambahkan!");
+        $redirect = redirect()->route('admin.catalog.index')->with('success', "Menu {$menu->name} berhasil ditambahkan!");
+
+        return $imageWarning ? $redirect->with('error', $imageWarning) : $redirect;
     }
 
     public function updateMenu(Request $request, $id)
@@ -186,21 +195,55 @@ class CatalogController extends Controller
             'is_best_seller' => $request->boolean('is_best_seller'),
         ];
 
+        $imageWarning = $this->detectPhpUploadError();
         if ($request->hasFile('image_file')) {
-            $data['image'] = $menu->updateImageFile($request->file('image_file'));
+            try {
+                $data['image'] = $menu->updateImageFile($request->file('image_file'));
+            } catch (\Throwable $e) {
+                Log::error('Gagal memperbarui foto menu: '.$e->getMessage(), ['exception' => $e]);
+                $imageWarning = 'Perubahan tersimpan, tetapi foto baru gagal diunggah. Silakan coba foto yang lebih kecil.';
+            }
         }
 
         $menu->update($data);
 
-        ActivityLog::create([
-            'user_name' => Auth::user()->name,
-            'role' => Auth::user()->role,
-            'activity' => "Memperbarui informasi menu: {$menu->name}",
-            'activity_type' => 'menu',
-            'ip_address' => $request->ip(),
-        ]);
+        $this->recordActivity($request, "Memperbarui informasi menu: {$menu->name}");
 
-        return redirect()->route('admin.catalog.index')->with('success', "Perubahan menu {$menu->name} berhasil disimpan.");
+        $redirect = redirect()->route('admin.catalog.index')->with('success', "Perubahan menu {$menu->name} berhasil disimpan.");
+
+        return $imageWarning ? $redirect->with('error', $imageWarning) : $redirect;
+    }
+
+    /**
+     * Deteksi kegagalan upload dari PHP sebelum mencapai request Laravel.
+     */
+    private function detectPhpUploadError(): ?string
+    {
+        if (isset($_FILES['image_file']['error']) && $_FILES['image_file']['error'] !== UPLOAD_ERR_OK && $_FILES['image_file']['error'] !== UPLOAD_ERR_NO_FILE) {
+            Log::error('Upload foto menu ditolak PHP, kode error: '.$_FILES['image_file']['error']);
+
+            return 'Menu tersimpan, tetapi foto ditolak server (kode '.$_FILES['image_file']['error'].'). Buka /admin/diagnostik-foto untuk detail.';
+        }
+
+        return null;
+    }
+
+    /**
+     * Catat log aktivitas tanpa pernah menggagalkan penyimpanan menu.
+     */
+    private function recordActivity(Request $request, string $activity): void
+    {
+        try {
+            ActivityLog::create([
+                'user_name' => Auth::user()->name,
+                'role' => Auth::user()->role ?: 'admin',
+                'activity' => $activity,
+                'activity_type' => 'menu',
+                'ip_address' => $request->ip(),
+            ]);
+        } catch (\Throwable $e) {
+            Log::error('Gagal mencatat log aktivitas menu: '.$e->getMessage());
+        }
     }
 
     public function duplicateMenu($id)
@@ -330,11 +373,11 @@ class CatalogController extends Controller
             'category_id' => 'required|exists:kategori,id',
             'price' => 'required|numeric|min:0',
             'description' => 'nullable|string',
-            'image_file' => 'nullable|file|max:51200',
+            'image_file' => 'nullable|file',
             'variants' => 'nullable|array',
         ], [
             'image_file.file' => 'Foto menu harus berupa file valid.',
-            'image_file.max' => 'Ukuran foto menu maksimal 50 MB.',
+            'image_file.uploaded' => 'Foto gagal diunggah karena ukurannya melebihi batas server. Gunakan foto yang lebih kecil.',
         ]);
     }
 

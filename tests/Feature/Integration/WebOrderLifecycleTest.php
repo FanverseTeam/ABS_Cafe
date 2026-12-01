@@ -15,7 +15,6 @@ class WebOrderLifecycleTest extends TestCase
     {
         $kasir = User::factory()->kasir()->create();
         $this->actingAs($kasir);
-        $this->openShift();
 
         $order = Order::factory()->web()->create([
             'order_status' => 'baru',
@@ -40,7 +39,6 @@ class WebOrderLifecycleTest extends TestCase
     {
         $kasir = User::factory()->kasir()->create();
         $this->actingAs($kasir);
-        $this->openShift();
 
         $order = Order::factory()->create(['source' => 'offline', 'order_status' => 'diproses']);
 

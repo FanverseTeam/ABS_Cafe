@@ -36,7 +36,7 @@ class PhotoUploadSupportTest extends TestCase
 
         $menu = Menu::where('name', 'Caramel Macchiato')->firstOrFail();
         $this->assertNotNull($menu->image);
-        $this->assertStringEndsWith('.jpeg', $menu->image);
+        $this->assertMatchesRegularExpression('/\.(jpg|jpeg)$/', $menu->image);
 
         // 2. Upload .jpg pada Update Menu
         $jpgFile = UploadedFile::fake()->image('coffee_new.jpg', 400, 400);
@@ -207,5 +207,50 @@ class PhotoUploadSupportTest extends TestCase
         if (File::exists($uploadedGalleryPath)) {
             File::delete($uploadedGalleryPath);
         }
+    }
+
+    public function test_menu_and_hero_cup_upload_accept_non_square_ratios_and_auto_crop_to_square(): void
+    {
+        if (! extension_loaded('gd')) {
+            $this->markTestSkipped('GD extension required for cropped image verification.');
+        }
+
+        Storage::fake('public');
+        $category = Category::factory()->create();
+
+        // 1. Upload foto menu rasio 16:9 -> otomatis ter-crop 1:1
+        $wideMenuPhoto = UploadedFile::fake()->image('wide_menu.jpg', 1200, 675);
+
+        $menuResponse = $this->actingAsAdmin()->post(route('admin.catalog.menu.store'), [
+            'name' => 'Signature Espresso Wide',
+            'category_id' => $category->id,
+            'price' => 24000,
+            'image_file' => $wideMenuPhoto,
+        ]);
+
+        $menuResponse->assertSessionHasNoErrors();
+        $menu = Menu::where('name', 'Signature Espresso Wide')->firstOrFail();
+        $menuRelative = ltrim(str_replace('/storage/', '', (string) $menu->getRawOriginal('image')), '/');
+        $menuSize = getimagesize(Storage::disk('public')->path($menuRelative));
+        $this->assertNotFalse($menuSize);
+        $this->assertSame(675, $menuSize[0]);
+        $this->assertSame(675, $menuSize[1]);
+
+        // 2. Upload foto hero_cup rasio portrait 9:16 -> otomatis ter-crop 1:1
+        $portraitHeroCup = UploadedFile::fake()->image('hero_cup_tall.jpg', 600, 1200);
+
+        $cupResponse = $this->actingAsAdmin()->post(route('admin.website.landing.photo'), [
+            'slot' => 'hero_cup',
+            'photo' => $portraitHeroCup,
+        ]);
+
+        $cupResponse->assertSessionHasNoErrors();
+        $cupPath = public_path('images/pelanggan/hero_cup.jpg');
+        $this->assertTrue(File::exists($cupPath));
+        $cupSize = getimagesize($cupPath);
+        $this->assertNotFalse($cupSize);
+        $this->assertSame(600, $cupSize[0]);
+        $this->assertSame(600, $cupSize[1]);
+        File::delete($cupPath);
     }
 }

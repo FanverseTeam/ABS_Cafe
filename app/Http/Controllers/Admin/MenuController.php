@@ -265,11 +265,10 @@ class MenuController extends Controller
             'category_id' => 'required|exists:kategori,id',
             'price' => 'required|numeric|min:0',
             'description' => 'nullable|string',
-            'image_file' => 'nullable|file|max:51200',
+            'image_file' => 'nullable|file',
             'variants' => 'nullable|array',
         ], [
             'image_file.file' => 'Foto menu harus berupa file valid.',
-            'image_file.max' => 'Ukuran foto menu maksimal 50 MB.',
         ]);
     }
 }
