@@ -1,4 +1,4 @@
-<header x-data="{
+<div x-data="{
             mobileMenuOpen: false,
             isScrolled: false,
             activeSection: 'beranda',
@@ -24,12 +24,12 @@
                 });
             }
         }"
-        @scroll.window="isScrolled = (window.pageYOffset > 20)"
-        @keydown.escape.window="mobileMenuOpen = false"
-        :class="isScrolled
-            ? 'bg-[#000000]/95 backdrop-blur-md border-b border-[#D4954D]/20 shadow-[0_4px_24px_rgba(0,0,0,0.5)] py-3 lg:bg-transparent lg:border-transparent lg:shadow-none lg:py-0'
-            : 'bg-transparent py-4 sm:py-6 lg:py-0'"
-        class="fixed top-0 inset-x-0 z-40 transition-all duration-300 lg:top-4 lg:pointer-events-none lg:px-4 sm:lg:px-6">
+     @scroll.window="isScrolled = (window.pageYOffset > 20)"
+     @keydown.escape.window="mobileMenuOpen = false">
+    <header :class="isScrolled
+                ? 'bg-[#000000]/95 backdrop-blur-md border-b border-[#D4954D]/20 shadow-[0_4px_24px_rgba(0,0,0,0.5)] py-3 lg:bg-transparent lg:border-transparent lg:shadow-none lg:py-0'
+                : 'bg-transparent py-4 sm:py-6 lg:py-0'"
+            class="fixed top-0 inset-x-0 z-40 transition-all duration-300 lg:top-4 lg:pointer-events-none lg:px-4 sm:lg:px-6">
     <div :class="isScrolled
             ? 'lg:bg-gradient-to-b lg:from-[#15100c]/95 lg:via-[#0b0806]/92 lg:to-[#040302]/95 lg:border-[#D4954D]/40 lg:shadow-[0_16px_40px_-4px_rgba(0,0,0,0.85),0_0_25px_rgba(212,149,77,0.15),inset_0_1px_1px_rgba(255,255,255,0.2)] lg:py-2'
             : 'lg:bg-gradient-to-b lg:from-[#1a140f]/85 lg:via-[#0e0a07]/80 lg:to-[#060403]/85 lg:border-[#D4954D]/25 lg:shadow-[0_14px_36px_-6px_rgba(0,0,0,0.75),0_0_20px_rgba(212,149,77,0.08),inset_0_1px_1px_rgba(255,255,255,0.15)] lg:py-2.5'"
@@ -138,6 +138,7 @@
             </svg>
         </button>
     </div>
+    </header>
 
     <!-- Menu Mobile: Side Drawer Rapi di Pinggir Kanan (< 1024px) -->
     <div id="mobile-menu-overlay"
@@ -270,4 +271,4 @@
             </div>
         </div>
     </div>
-</header>
+</div>
