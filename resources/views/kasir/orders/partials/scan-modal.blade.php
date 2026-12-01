@@ -34,7 +34,7 @@
                     @csrf
                     <div>
                         <label for="scan-qr-input" class="block text-xs font-bold text-[#290024] mb-1.5">
-                            Ketik Kode Pesanan (atau Scan Barcode)
+                            Ketik Kode Pesanan (atau Scan QR)
                         </label>
                         <div class="relative">
                             <input type="text"
@@ -99,7 +99,7 @@
                     </div>
 
                     <p class="text-[11px] text-[#775533] text-center">
-                        Posisikan <strong>barcode garis</strong> di dalam kotak target panjang agar terbaca otomatis.
+                        Posisikan <strong>QR code (kotak)</strong> di dalam kotak target persegi agar terbaca otomatis.
                     </p>
 
                     <div class="flex items-center justify-between gap-2">
@@ -171,12 +171,11 @@ function getCameraConfig() {
     return {
         fps: 15,
         qrbox: function(viewfinderWidth, viewfinderHeight) {
-            // Persegi panjang lebar (format barcode garis/1D, bukan kotak QR)
-            const boxWidth = Math.max(220, Math.floor(viewfinderWidth * 0.9));
-            const boxHeight = Math.max(90, Math.floor(viewfinderHeight * 0.35));
+            // Kotak target persegi (format QR Code / kotak, bukan barcode garis 1D)
+            const boxSize = Math.max(200, Math.floor(Math.min(viewfinderWidth, viewfinderHeight) * 0.7));
             return {
-                width: boxWidth,
-                height: boxHeight
+                width: boxSize,
+                height: boxSize
             };
         },
         experimentalFeatures: {

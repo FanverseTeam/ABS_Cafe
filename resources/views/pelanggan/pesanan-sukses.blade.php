@@ -74,14 +74,56 @@
                 </p>
             </div>
 
-            {{-- Barcode Garis (1D) untuk Scanner Kasir --}}
-            <div class="p-4 bg-white rounded-2xl border-2 border-dashed border-[#D4954D]/80 shadow-sm inline-block mx-auto w-full max-w-md">
-                <x-barcode :value="$order->order_code" :height="160" :module-width="3" :quiet-zone="12" class="mx-auto block max-w-full" />
+            {{-- Pilih Jenis Kode: QR (Kotak) atau Barcode (Batang) untuk Scanner Kasir --}}
+            <div class="p-4 bg-white rounded-2xl border-2 border-dashed border-[#D4954D]/80 shadow-sm inline-block mx-auto w-full max-w-md"
+                 x-data="{ codeType: 'qr' }">
+
+                {{-- Tombol Pilih Jenis Kode --}}
+                <div class="flex items-center justify-center gap-2 mb-3">
+                    <button type="button"
+                            @click="codeType = 'qr'"
+                            :class="codeType === 'qr' ? 'bg-[#290024] text-[#F2F5E2] border-[#290024]' : 'bg-white text-[#775533] border-[#E3DEA4] hover:border-[#D4954D]'"
+                            class="px-3.5 py-1.5 rounded-full text-[11px] font-bold border transition-colors inline-flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                            <line x1="14" y1="14" x2="14" y2="20"></line>
+                            <line x1="17" y1="17" x2="21" y2="17"></line>
+                        </svg>
+                        <span>Kotak (QR)</span>
+                    </button>
+                    <button type="button"
+                            @click="codeType = 'barcode'"
+                            :class="codeType === 'barcode' ? 'bg-[#290024] text-[#F2F5E2] border-[#290024]' : 'bg-white text-[#775533] border-[#E3DEA4] hover:border-[#D4954D]'"
+                            class="px-3.5 py-1.5 rounded-full text-[11px] font-bold border transition-colors inline-flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+                        </svg>
+                        <span>Batang</span>
+                    </button>
+                </div>
+
+                {{-- QR (Kotak) --}}
+                <div x-show="codeType === 'qr'" class="flex justify-center">
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=320x320&data={{ urlencode($order->order_code) }}"
+                         alt="QR Pesanan {{ $order->order_code }}"
+                         width="320"
+                         height="320"
+                         style="image-rendering: pixelated;"
+                         class="w-56 h-56 sm:w-64 sm:h-64 object-contain">
+                </div>
+
+                {{-- Barcode (Batang) --}}
+                <div x-show="codeType === 'barcode'" x-cloak class="flex justify-center">
+                    <x-barcode :value="ltrim($order->order_code, '#')" :height="180" :module-width="3" :quiet-zone="12" class="mx-auto block max-w-full" />
+                </div>
+
                 <p class="text-[11px] font-bold text-[#290024] mt-2.5 flex items-center justify-center gap-1.5">
                     <svg class="w-4 h-4 text-[#D4954D]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
                     </svg>
-                    <span>Tunjukkan Barcode ini ke Kasir</span>
+                    <span>Tunjukkan kode ini ke Kasir</span>
                 </p>
             </div>
 
