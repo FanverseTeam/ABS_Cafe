@@ -13,6 +13,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class ReportController extends Controller
 {
@@ -52,14 +53,18 @@ class ReportController extends Controller
             'service' => (float) $sales->sum('service_charge'),
             'net' => (float) $sales->sum('total'),
             'byMethod' => $this->perMethod($sales),
-            'shifts' => CashShift::with('user')
-                ->whereBetween('opened_at', [$period->start, $period->end])
-                ->orderBy('opened_at', 'desc')
-                ->get(),
-            'adjustments' => CashAdjustment::with('user')
-                ->whereBetween('created_at', [$period->start, $period->end])
-                ->orderBy('created_at', 'desc')
-                ->get(),
+            'shifts' => Schema::hasTable('shift')
+                ? CashShift::with('user')
+                    ->whereBetween('opened_at', [$period->start, $period->end])
+                    ->orderBy('opened_at', 'desc')
+                    ->get()
+                : collect(),
+            'adjustments' => Schema::hasTable('kas')
+                ? CashAdjustment::with('user')
+                    ->whereBetween('created_at', [$period->start, $period->end])
+                    ->orderBy('created_at', 'desc')
+                    ->get()
+                : collect(),
             'requirePhysical' => CafeSetting::get('require_physical_cash_count', '0') === '1',
             'cancelled' => Order::where('payment_status', 'dibatalkan')
                 ->whereBetween('created_at', [$period->start, $period->end])

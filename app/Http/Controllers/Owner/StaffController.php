@@ -14,6 +14,8 @@ class StaffController extends Controller
 {
     public function index(Request $request)
     {
+        PenjagaKasir::ensureTableExists();
+
         if (Schema::hasTable('penjaga_kasir')) {
             $penjagaQuery = PenjagaKasir::orderBy('name');
 
@@ -54,6 +56,8 @@ class StaffController extends Controller
             'bagian.in' => 'Pilihan bagian kerja harus Kitchen, Barista, atau Kasir.',
         ]);
 
+        PenjagaKasir::ensureTableExists();
+
         $penjaga = PenjagaKasir::create([
             'name' => trim((string) $request->input('name')),
             'bagian' => $request->input('bagian', 'kasir'),
@@ -74,6 +78,7 @@ class StaffController extends Controller
 
     public function update(Request $request, $id)
     {
+        PenjagaKasir::ensureTableExists();
         $penjaga = PenjagaKasir::findOrFail($id);
 
         $request->validate([
@@ -107,6 +112,7 @@ class StaffController extends Controller
 
     public function toggleStatus($id)
     {
+        PenjagaKasir::ensureTableExists();
         $penjaga = PenjagaKasir::findOrFail($id);
         $penjaga->status = ($penjaga->status === 'aktif') ? 'nonaktif' : 'aktif';
         $penjaga->save();
@@ -124,6 +130,7 @@ class StaffController extends Controller
 
     public function destroy($id)
     {
+        PenjagaKasir::ensureTableExists();
         $penjaga = PenjagaKasir::findOrFail($id);
         $name = $penjaga->name;
         $penjaga->delete();

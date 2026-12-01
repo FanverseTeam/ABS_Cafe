@@ -156,7 +156,7 @@ class PromoController extends Controller
         }
 
         $bannerRules = $request->hasFile('banner')
-            ? 'nullable|file|max:51200|extensions:jpg,jpeg,png,webp,gif,svg,bmp,avif,heic,heif,tiff,tif,ico,jfif,pjpeg,jpe'
+            ? 'nullable|file|max:51200'
             : 'nullable|string';
 
         $hasDiscount = $request->has('has_discount')
@@ -182,8 +182,7 @@ class PromoController extends Controller
                 'end_date.required' => 'Tanggal selesai wajib diisi.',
                 'end_date.date' => 'Format tanggal selesai tidak valid.',
                 'end_date.after_or_equal' => 'Tanggal selesai harus sama atau setelah tanggal mulai.',
-                'banner.file' => 'Banner harus berupa file gambar valid.',
-                'banner.extensions' => 'Format banner harus berupa gambar (JPEG, JPG, PNG, WebP, GIF, BMP, HEIC, dll).',
+                'banner.file' => 'Banner harus berupa file yang valid.',
                 'banner.max' => 'Ukuran banner maksimal 50 MB.',
             ]);
 
@@ -242,8 +241,7 @@ class PromoController extends Controller
             'end_date.required' => 'Tanggal selesai wajib diisi.',
             'end_date.date' => 'Format tanggal selesai tidak valid.',
             'end_date.after_or_equal' => 'Tanggal selesai harus sama atau setelah tanggal mulai.',
-            'banner.file' => 'Banner harus berupa file gambar valid.',
-            'banner.extensions' => 'Format banner harus berupa gambar (JPEG, JPG, PNG, WebP, GIF, BMP, HEIC, dll).',
+            'banner.file' => 'Banner harus berupa file yang valid.',
             'banner.max' => 'Ukuran banner maksimal 50 MB.',
         ]);
 

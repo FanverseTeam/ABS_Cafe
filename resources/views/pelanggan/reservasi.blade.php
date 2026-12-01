@@ -21,7 +21,7 @@
         </a>
 
         <!-- Judul Tengah: Reservasi Meja -->
-        <h1 class="font-serif font-bold text-base sm:text-lg text-[#290024] tracking-tight">
+        <h1 class="font-serif font-bold text-sm sm:text-base text-[#290024] tracking-tight">
             Reservasi Meja
         </h1>
 
@@ -285,10 +285,10 @@
         <!-- ============================================================== -->
         <!-- 4. FORMULIR PEMESANAN (SESUAI TATA LETAK MOBILE FIGMA FRAME 5)  -->
         <!-- ============================================================== -->
-        <div class="bg-[#F2F5E2] border border-[#E3DEA4]/80 rounded-2xl sm:rounded-3xl p-5 sm:p-7 shadow-soft space-y-4" id="form-reservasi-container">
-            <div class="pb-3 border-b border-[#E3DEA4]/60">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-[#775533]">Formulir Pelanggan</span>
-                <h2 class="font-serif font-bold text-lg text-[#290024]">
+        <div class="bg-[#F2F5E2] border border-[#E3DEA4]/80 rounded-2xl sm:rounded-3xl p-4 sm:p-7 shadow-soft space-y-3.5 sm:space-y-4" id="form-reservasi-container">
+            <div class="pb-2.5 sm:pb-3 border-b border-[#E3DEA4]/60">
+                <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[#775533]">Formulir Pelanggan</span>
+                <h2 class="font-serif font-bold text-base sm:text-lg text-[#290024]">
                     Lengkapi Detail Reservasi
                 </h2>
             </div>
@@ -326,7 +326,7 @@
 
                 <!-- Tanggal Reservasi (Sesuai Kolom Tanggal Figma) -->
                 <div>
-                    <label for="reservation_date" class="block text-xs font-semibold text-[#290024] mb-1.5">
+                    <label for="reservation_date" class="block text-[11px] sm:text-xs font-semibold text-[#290024] mb-1">
                         Tanggal
                     </label>
                     <div class="relative">
@@ -334,19 +334,19 @@
                                value="{{ old('reservation_date', $selectedDate) }}"
                                min="{{ today()->toDateString() }}" required
                                onchange="onDateTimeChanged()"
-                               class="w-full px-4 py-3 rounded-xl bg-[#F2F5E2]/80 border border-[#E3DEA4] text-xs text-[#290024] focus:border-[#290024] focus:ring-1 focus:ring-[#290024] focus:outline-none transition-colors">
+                               class="w-full px-3.5 py-2.5 rounded-xl bg-[#F2F5E2]/80 border border-[#E3DEA4] text-xs text-[#290024] focus:border-[#290024] focus:ring-1 focus:ring-[#290024] focus:outline-none transition-colors">
                     </div>
                 </div>
 
                 <!-- Jam Datang -->
                 <div>
-                    <label for="reservation_time" class="block text-xs font-semibold text-[#290024] mb-1.5">
+                    <label for="reservation_time" class="block text-[11px] sm:text-xs font-semibold text-[#290024] mb-1">
                         Jam Kedatangan
                     </label>
                     <div class="relative">
                         <select id="reservation_time" name="reservation_time" required
                                 onchange="onDateTimeChanged()"
-                                class="w-full px-4 py-3 rounded-xl bg-[#F2F5E2]/80 border border-[#E3DEA4] text-xs text-[#290024] focus:border-[#290024] focus:ring-1 focus:ring-[#290024] focus:outline-none transition-colors">
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-[#F2F5E2]/80 border border-[#E3DEA4] text-xs text-[#290024] focus:border-[#290024] focus:ring-1 focus:ring-[#290024] focus:outline-none transition-colors">
                             @foreach($timeSlots as $slot)
                                 <option value="{{ $slot }}" {{ old('reservation_time', substr($selectedTime, 0, 5)) === $slot ? 'selected' : '' }}>
                                     {{ $slot }} WIB
@@ -358,13 +358,13 @@
 
                 <!-- Jumlah Orang (Sesuai Kolom Jumlah Orang Figma) -->
                 <div>
-                    <label for="party_size" class="block text-xs font-semibold text-[#290024] mb-1.5">
+                    <label for="party_size" class="block text-[11px] sm:text-xs font-semibold text-[#290024] mb-1">
                         Jumlah Orang
                     </label>
                     <div class="relative">
                         <select id="party_size" name="party_size" required
                                 onchange="onPartySizeChanged()"
-                                class="w-full px-4 py-3 rounded-xl bg-[#F2F5E2]/80 border border-[#E3DEA4] text-xs text-[#290024] focus:border-[#290024] focus:ring-1 focus:ring-[#290024] focus:outline-none transition-colors">
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-[#F2F5E2]/80 border border-[#E3DEA4] text-xs text-[#290024] focus:border-[#290024] focus:ring-1 focus:ring-[#290024] focus:outline-none transition-colors">
                             @for($i = 1; $i <= 20; $i++)
                                 <option value="{{ $i }}" {{ old('party_size', 2) == $i ? 'selected' : '' }}>
                                     {{ $i }} Orang
@@ -376,13 +376,13 @@
 
                 <!-- Pilih Meja (Sesuai Kolom Pilih Meja Figma) -->
                 <div>
-                    <label for="table_id" class="block text-xs font-semibold text-[#290024] mb-1.5">
+                    <label for="table_id" class="block text-[11px] sm:text-xs font-semibold text-[#290024] mb-1">
                         Pilih Meja
                     </label>
                     <div class="relative">
                         <select id="table_id" name="table_id"
                                 onchange="onTableSelectDropdownChanged()"
-                                class="w-full px-4 py-3 rounded-xl bg-[#F2F5E2]/80 border border-[#E3DEA4] text-xs text-[#290024] focus:border-[#290024] focus:ring-1 focus:ring-[#290024] focus:outline-none transition-colors">
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-[#F2F5E2]/80 border border-[#E3DEA4] text-xs text-[#290024] focus:border-[#290024] focus:ring-1 focus:ring-[#290024] focus:outline-none transition-colors">
                             <option value="">Pilih Otomatis Meja Kosong</option>
                             @foreach($tables as $tbl)
                                 <option value="{{ $tbl->id }}" data-capacity="{{ $tbl->capacity }}" {{ old('table_id') == $tbl->id ? 'selected' : '' }}>
@@ -392,7 +392,7 @@
                         </select>
                     </div>
                     <!-- Banner Info Meja Terpilih -->
-                    <div id="selected-table-banner" class="hidden mt-2 p-2.5 rounded-xl bg-[#D4954D]/10 border border-[#D4954D]/30 text-xs text-[#290024] flex items-center justify-between">
+                    <div id="selected-table-banner" class="hidden mt-2 p-2.5 rounded-xl bg-[#D4954D]/10 border border-[#D4954D]/30 text-[11px] sm:text-xs text-[#290024] flex items-center justify-between">
                         <div class="flex items-center gap-1.5">
                             <span class="w-2 h-2 rounded-full bg-[#D4954D]"></span>
                             <span>Meja Terpilih: <strong id="selected-table-text" class="font-bold">Meja #1</strong></span>
@@ -405,34 +405,34 @@
 
                 <!-- Nama Lengkap -->
                 <div>
-                    <label for="customer_name" class="block text-xs font-semibold text-[#290024] mb-1.5">
+                    <label for="customer_name" class="block text-[11px] sm:text-xs font-semibold text-[#290024] mb-1">
                         Nama Lengkap
                     </label>
                     <input type="text" id="customer_name" name="customer_name"
                            value="{{ old('customer_name') }}" required maxlength="100"
                            placeholder="Nama pemesan..."
-                           class="w-full px-4 py-3 rounded-xl bg-[#F2F5E2]/80 border border-[#E3DEA4] text-xs text-[#290024] placeholder-[#775533]/50 focus:border-[#290024] focus:ring-1 focus:ring-[#290024] focus:outline-none transition-colors">
+                           class="w-full px-3.5 py-2.5 rounded-xl bg-[#F2F5E2]/80 border border-[#E3DEA4] text-xs text-[#290024] placeholder-[#775533]/50 focus:border-[#290024] focus:ring-1 focus:ring-[#290024] focus:outline-none transition-colors">
                 </div>
 
                 <!-- Nomor WhatsApp -->
                 <div>
-                    <label for="phone" class="block text-xs font-semibold text-[#290024] mb-1.5">
+                    <label for="phone" class="block text-[11px] sm:text-xs font-semibold text-[#290024] mb-1">
                         Nomor WhatsApp / Telepon
                     </label>
                     <input type="tel" id="phone" name="phone"
                            value="{{ old('phone') }}" required maxlength="20"
                            placeholder="Contoh: 081234567890"
-                           class="w-full px-4 py-3 rounded-xl bg-[#F2F5E2]/80 border border-[#E3DEA4] text-xs text-[#290024] placeholder-[#775533]/50 focus:border-[#290024] focus:ring-1 focus:ring-[#290024] focus:outline-none transition-colors">
+                           class="w-full px-3.5 py-2.5 rounded-xl bg-[#F2F5E2]/80 border border-[#E3DEA4] text-xs text-[#290024] placeholder-[#775533]/50 focus:border-[#290024] focus:ring-1 focus:ring-[#290024] focus:outline-none transition-colors">
                 </div>
 
                 <!-- Catatan Tambahan -->
                 <div>
-                    <label for="notes" class="block text-xs font-semibold text-[#290024] mb-1.5">
+                    <label for="notes" class="block text-[11px] sm:text-xs font-semibold text-[#290024] mb-1">
                         Catatan Khusus <span class="text-[#775533]/70 font-normal">(Opsional)</span>
                     </label>
                     <textarea id="notes" name="notes" rows="2" maxlength="500"
                               placeholder="Contoh: Acara ulang tahun, dekat colokan listrik..."
-                              class="w-full px-4 py-3 rounded-xl bg-[#F2F5E2]/80 border border-[#E3DEA4] text-xs text-[#290024] placeholder-[#775533]/50 focus:border-[#290024] focus:ring-1 focus:ring-[#290024] focus:outline-none transition-colors resize-none">{{ old('notes') }}</textarea>
+                              class="w-full px-3.5 py-2.5 rounded-xl bg-[#F2F5E2]/80 border border-[#E3DEA4] text-xs text-[#290024] placeholder-[#775533]/50 focus:border-[#290024] focus:ring-1 focus:ring-[#290024] focus:outline-none transition-colors resize-none">{{ old('notes') }}</textarea>
                 </div>
 
                 <!-- Tombol Desktop (Di mobile akan ada sticky bottom bar sesuai Figma) -->
@@ -495,11 +495,11 @@
     <!-- ============================================================== -->
     <!-- 6. STICKY BOTTOM BAR KHUSUS MOBILE (SESUAI FIGMA FRAME 5)      -->
     <!-- ============================================================== -->
-    <div class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-[#F2F5E2]/95 backdrop-blur-md border-t border-[#E3DEA4] p-4 shadow-[0_-4px_15px_rgba(41,0,36,0.08)]" style="background-color: rgba(242, 245, 226, 0.95) !important;">
+    <div class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-[#F2F5E2]/95 backdrop-blur-md border-t border-[#E3DEA4] p-3.5 shadow-[0_-4px_15px_rgba(41,0,36,0.08)]" style="background-color: rgba(242, 245, 226, 0.95) !important;">
         <button type="button"
                 @if(!($cafeSchedule['is_open'] ?? true)) disabled @endif
                 onclick="const f = document.getElementById('form-reservasi'); if (f.checkValidity()) { f.submit(); } else { f.reportValidity(); }"
-                class="w-full py-3.5 px-6 rounded-full {{ ($cafeSchedule['is_open'] ?? true) ? 'bg-[#290024] active:bg-[#290024]/90 text-[#F2F5E2]' : 'bg-[#E3DEA4] text-[#775533] opacity-50 cursor-not-allowed' }} font-bold text-sm tracking-wide shadow-md flex items-center justify-center gap-2">
+                class="w-full py-3 px-5 rounded-full {{ ($cafeSchedule['is_open'] ?? true) ? 'bg-[#290024] active:bg-[#290024]/90 text-[#F2F5E2]' : 'bg-[#E3DEA4] text-[#775533] opacity-50 cursor-not-allowed' }} font-bold text-xs tracking-wide shadow-md flex items-center justify-center gap-2">
             <span>{{ ($cafeSchedule['is_open'] ?? true) ? 'Pesan Sekarang' : 'Kafe Sedang Tutup' }}</span>
             @if($cafeSchedule['is_open'] ?? true)
             <svg class="w-4 h-4 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">

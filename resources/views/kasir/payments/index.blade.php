@@ -135,7 +135,9 @@
                         </x-slot:desktop>
                     </x-responsive-table.row>
                 @empty
-                    <x-responsive-table.empty col-span="6" message="Belum ada pembayaran tercatat hari ini." />
+                    <x-responsive-table.empty colspan="6">
+                        Belum ada pembayaran tercatat hari ini.
+                    </x-responsive-table.empty>
                 @endforelse
             </x-responsive-table>
         </div>

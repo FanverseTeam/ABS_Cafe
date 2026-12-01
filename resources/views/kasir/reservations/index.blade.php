@@ -97,16 +97,16 @@
                             {{-- Indikator Realtime Status Meja untuk Reservasi Ini --}}
                             <div class="mt-2.5">
                                 @if($reservation->isTableOccupiedNow())
-                                    <span class="inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-1 rounded-full bg-red-100 text-red-700 border border-red-300">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-ping"></span>
+                                    <span class="inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-1 rounded-full bg-[#B91C1C]/12 text-[#B91C1C] border border-[#B91C1C]/35">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-[#B91C1C] animate-ping"></span>
                                         Meja Terisi (Jendela Aktif Realtime)
                                     </span>
                                 @elseif($reservation->occupiedWindowStart()->isFuture())
-                                    <span class="inline-flex items-center gap-1 text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-300">
+                                    <span class="inline-flex items-center gap-1 text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-[#775533]/12 text-[#775533] border border-[#775533]/30">
                                         Meja Masih Kosong &bull; Terisi mulai {{ $reservation->occupiedWindowStart()->translatedFormat('d M H:i') }}
                                     </span>
                                 @else
-                                    <span class="inline-flex items-center gap-1 text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-600">
+                                    <span class="inline-flex items-center gap-1 text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-[#E3DEA4]/50 text-[#775533]">
                                         Jendela Berakhir &bull; Meja Kembali Kosong
                                     </span>
                                 @endif
@@ -118,15 +118,16 @@
 
                             <div class="flex flex-wrap gap-1.5 mt-3 pt-3 border-t border-[#E3DEA4]/50">
                                 @php
-                                    $actions = [
-                                        'dikonfirmasi' => ['confirm', 'Konfirmasi', 'btn-outline'],
-                                        'batal' => ['batal', 'Batal', 'btn-danger'],
-                                        'tidak_datang' => ['tidak_datang', 'No-Show', 'btn-danger'],
-                                    ];
-                                    if ($reservation->status === 'dikonfirmasi') {
+                                    $actions = [];
+                                    if ($reservation->status === 'menunggu') {
+                                        $actions['dikonfirmasi'] = ['dikonfirmasi', 'Konfirmasi', 'btn-outline'];
+                                        $actions['batal'] = ['batal', 'Batal', 'btn-danger'];
+                                        $actions['tidak_datang'] = ['tidak_datang', 'No-Show', 'btn-danger'];
+                                    } elseif ($reservation->status === 'dikonfirmasi') {
                                         $actions['datang'] = ['datang', 'Check-in', 'btn-primary'];
-                                    }
-                                    if ($reservation->status === 'datang') {
+                                        $actions['batal'] = ['batal', 'Batal', 'btn-danger'];
+                                        $actions['tidak_datang'] = ['tidak_datang', 'No-Show', 'btn-danger'];
+                                    } elseif ($reservation->status === 'datang') {
                                         $actions['selesai'] = ['selesai', 'Selesai', 'btn-primary'];
                                     }
                                 @endphp

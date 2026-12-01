@@ -8,7 +8,6 @@ use App\Models\Category;
 use App\Models\Menu;
 use App\Services\MenuMergeService;
 use Illuminate\Http\Request;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 
@@ -266,30 +265,10 @@ class MenuController extends Controller
             'category_id' => 'required|exists:kategori,id',
             'price' => 'required|numeric|min:0',
             'description' => 'nullable|string',
-            'image_file' => [
-                'nullable',
-                'file',
-                'max:51200',
-                function ($attribute, $value, $fail) {
-                    if (! $value instanceof UploadedFile) {
-                        return;
-                    }
-                    $allowedExts = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg', 'bmp', 'avif', 'heic', 'heif', 'tiff', 'tif', 'ico', 'jfif', 'pjpeg', 'jpe'];
-                    $ext = strtolower($value->getClientOriginalExtension());
-                    $mime = strtolower((string) $value->getMimeType());
-                    $clientMime = strtolower((string) $value->getClientMimeType());
-
-                    $isAllowedExt = in_array($ext, $allowedExts, true);
-                    $isImageMime = str_starts_with($mime, 'image/') || str_starts_with($clientMime, 'image/');
-
-                    if (! $isAllowedExt && ! $isImageMime) {
-                        $fail('Format foto menu harus berupa gambar (JPEG, JPG, PNG, WebP, GIF, BMP, HEIC, dll).');
-                    }
-                },
-            ],
+            'image_file' => 'nullable|file|max:51200',
             'variants' => 'nullable|array',
         ], [
-            'image_file.file' => 'Foto menu harus berupa file gambar valid.',
+            'image_file.file' => 'Foto menu harus berupa file valid.',
             'image_file.max' => 'Ukuran foto menu maksimal 50 MB.',
         ]);
     }

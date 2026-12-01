@@ -90,7 +90,9 @@ class CashierController extends Controller
         $count = $orders->count();
         $sales = (float) $orders->sum('total');
 
-        $penjaga = PenjagaKasir::where('name', $name)->first();
+        $penjaga = Schema::hasTable('penjaga_kasir')
+            ? PenjagaKasir::where('name', $name)->first()
+            : null;
         $words = preg_split('/\s+/', trim($name)) ?: [];
         $first = isset($words[0]) && $words[0] !== '' ? mb_substr($words[0], 0, 1) : 'K';
         $second = isset($words[1]) && $words[1] !== '' ? mb_substr($words[1], 0, 1) : '';

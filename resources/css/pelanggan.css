@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 
 @source '../views/pelanggan/**/*.blade.php';
+@source '../views/partials/confirm-modal.blade.php';
 
 @theme {
     /* Tipografi */
@@ -211,11 +212,6 @@
     /* Smooth scrolling */
     .smooth-scroll {
         scroll-behavior: smooth;
-    }
-
-    /* Better input styling on mobile */
-    input, textarea, select {
-        font-size: 16px !important; /* Prevents zoom on iOS */
     }
 
     /* Safe area insets for notched devices */

@@ -134,7 +134,9 @@
                         </x-slot:desktop>
                     </x-responsive-table.row>
                 @empty
-                    <x-responsive-table.empty col-span="7" message="Belum ada data shift pada periode ini." />
+                    <x-responsive-table.empty colspan="7">
+                        Belum ada data shift pada periode ini.
+                    </x-responsive-table.empty>
                 @endforelse
             </x-responsive-table>
         </div>
@@ -194,7 +196,9 @@
                         </x-slot:desktop>
                     </x-responsive-table.row>
                 @empty
-                    <x-responsive-table.empty col-span="6" message="Belum ada pesanan pada periode ini." />
+                    <x-responsive-table.empty colspan="6">
+                        Belum ada pesanan pada periode ini.
+                    </x-responsive-table.empty>
                 @endforelse
             </x-responsive-table>
         </div>

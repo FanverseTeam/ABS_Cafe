@@ -139,11 +139,15 @@ class MobileNavigation
                 ->whereDate('end_date', '>=', now())
                 ->count(),
             'kasir_new_orders' => Order::query()
+                ->forKasir()
+                ->today()
                 ->where('source', 'web')
                 ->where('order_status', 'baru')
                 ->count(),
             'kasir_unpaid_orders' => Order::query()
-                ->where('payment_status', 'menunggu_pembayaran')
+                ->forKasir()
+                ->today()
+                ->unpaid()
                 ->where('order_status', '!=', 'selesai')
                 ->count(),
             default => 0,

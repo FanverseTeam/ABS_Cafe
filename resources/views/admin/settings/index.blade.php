@@ -59,7 +59,7 @@
                             <x-logo size="sm" :show-text="false" />
                         </div>
                         <div class="flex-1 space-y-1">
-                            <input type="file" name="cafe_logo" id="settings_logo_input" accept="image/*,.jpeg,.jpg,.png,.webp,.gif,.bmp,.svg,.heic,.heif,.avif,.jfif,.pjpeg,.jpe,.tif,.tiff,.JPEG,.JPG,.PNG,.WEBP,.GIF,.BMP,.SVG,.HEIC,.HEIF,.AVIF,.JFIF,.TIF,.TIFF,image/jpeg,image/pjpeg,image/png,image/webp,image/gif,image/bmp,image/svg+xml,image/heic,image/heif,image/avif,image/tiff" onchange="previewSettingsLogo(this)" class="w-full bg-beige focus:bg-beige text-xs p-2.5 rounded-xl border border-cafe-beige focus:border-cafe-gold focus:outline-none cursor-pointer file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-cafe-dark file:text-cafe-cream">
+                            <input type="file" name="cafe_logo" id="settings_logo_input" accept="*/*" onchange="previewSettingsLogo(this)" class="w-full bg-beige focus:bg-beige text-xs p-2.5 rounded-xl border border-cafe-beige focus:border-cafe-gold focus:outline-none cursor-pointer file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-cafe-dark file:text-cafe-cream">
                             <p class="text-[10px] text-cafe-muted">Pilih gambar logo dari penyimpanan lokal/galeri (JPEG, JPG, PNG, WebP, HEIC, SVG, dll). Maks 50MB.</p>
                         </div>
                     </div>

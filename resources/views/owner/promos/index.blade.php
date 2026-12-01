@@ -74,18 +74,15 @@
                     </x-slot:subtitle>
 
                     <x-slot:badge>
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cafe-gold/15 text-cafe-bronze">{{ $typeLabel($promo->type) }}</span>
-                        <form action="{{ route('owner.promos.toggle', $promo->id) }}" method="POST">
-                            @csrf
-                            <button type="submit" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold transition-colors
-                                {{ $promo->is_active ? 'bg-cafe-success/15 text-cafe-success hover:bg-cafe-success/25' : 'bg-cafe-beige/70 text-cafe-muted hover:bg-cafe-beige' }}">
-                                {{ $promo->is_active ? 'Aktif' : 'Nonaktif' }}
-                            </button>
-                        </form>
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-cafe-gold/20 text-cafe-dark border border-cafe-gold/30">{{ $typeLabel($promo->type) }}</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold {{ $promo->is_active ? 'bg-cafe-success/15 text-cafe-success' : 'bg-cafe-beige/80 text-cafe-muted' }}">
+                            {{ $promo->is_active ? 'Aktif' : 'Nonaktif' }}
+                        </span>
                     </x-slot:badge>
 
                     <x-slot:fields>
-                        <x-responsive-table.field label="Nilai Diskon" :value="$promo->typeLabel() . ' (' . $appliesLabel($promo) . ')'" />
+                        <x-responsive-table.field label="Nilai Diskon" :value="$promo->typeLabel()" />
+                        <x-responsive-table.field label="Berlaku Untuk" :value="$appliesLabel($promo)" />
                         <x-responsive-table.field label="Pemakaian">
                             <span class="font-semibold text-cafe-dark">{{ $promo->used_count }}</span>
                             @if($promo->quota !== null)
@@ -96,28 +93,44 @@
                         </x-responsive-table.field>
                         <x-responsive-table.field label="Total Diskon" :value="$rp($promo->total_discount)" />
                         <x-responsive-table.field label="Penjualan Dihasilkan" :value="$rp($promo->generated_sales)" />
+                        @if($promo->code)
+                            <x-responsive-table.field label="Kode Promo">
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-cafe-dark text-cafe-cream font-mono text-[10px] font-bold tracking-wider">{{ $promo->code }}</span>
+                            </x-responsive-table.field>
+                        @endif
                     </x-slot:fields>
 
                     @if($promo->description || $promo->min_spend > 0)
                         <x-slot:content>
-                            @if($promo->description)
-                                <p class="text-xs text-cafe-muted">{{ $promo->description }}</p>
-                            @endif
-                            @if($promo->min_spend > 0)
-                                <p class="text-[10px] text-cafe-bronze mt-1 font-semibold">Min. belanja: {{ $rp($promo->min_spend) }}</p>
-                            @endif
+                            <div class="rounded-xl bg-[#E3DEA4]/25 border border-cafe-beige/50 px-3 py-2 space-y-1">
+                                @if($promo->description)
+                                    <p class="text-[11px] text-cafe-text leading-relaxed">{{ $promo->description }}</p>
+                                @endif
+                                @if($promo->min_spend > 0)
+                                    <p class="text-[10px] text-cafe-bronze font-semibold">Min. belanja: {{ $rp($promo->min_spend) }}</p>
+                                @endif
+                            </div>
                         </x-slot:content>
                     @endif
 
                     <x-slot:actions>
-                        <div class="flex items-center gap-1.5 w-full justify-end">
-                            <a href="{{ route('owner.promos.edit', $promo->id) }}" class="p-2 rounded-xl text-cafe-muted hover:text-cafe-dark hover:bg-cafe-beige/60 transition-colors" title="Ubah">
-                                <i data-lucide="pencil" class="w-4 h-4"></i>
+                        <form action="{{ route('owner.promos.toggle', $promo->id) }}" method="POST" class="inline">
+                            @csrf
+                            <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-cafe-beige/60 hover:bg-cafe-beige text-[11px] font-semibold text-cafe-dark transition-colors">
+                                <span class="w-2 h-2 rounded-full {{ $promo->is_active ? 'bg-cafe-success' : 'bg-cafe-muted/50' }}"></span>
+                                <span>{{ $promo->is_active ? 'Nonaktifkan' : 'Aktifkan' }}</span>
+                            </button>
+                        </form>
+
+                        <div class="flex items-center gap-1.5">
+                            <a href="{{ route('owner.promos.edit', $promo->id) }}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-cafe-beige/70 hover:bg-cafe-beige text-[11px] font-semibold text-cafe-dark transition-colors" title="Ubah">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                <span>Ubah</span>
                             </a>
-                            <form action="{{ route('owner.promos.destroy', $promo->id) }}" method="POST" data-cafe-confirm data-cafe-confirm-title="Hapus Promo?" data-cafe-confirm-message="Promo {{ $promo->title }} akan dihapus secara permanen." data-cafe-confirm-accept="Ya, Hapus" data-cafe-confirm-variant="danger">
+                            <form action="{{ route('owner.promos.destroy', $promo->id) }}" method="POST" data-cafe-confirm data-cafe-confirm-title="Hapus Promo?" data-cafe-confirm-message="Promo {{ $promo->title }} akan dihapus secara permanen." data-cafe-confirm-accept="Ya, Hapus" data-cafe-confirm-variant="danger" class="inline">
                                 @csrf @method('DELETE')
-                                <button type="submit" class="p-2 rounded-xl text-cafe-muted hover:text-cafe-danger hover:bg-cafe-danger/10 transition-colors" title="Hapus">
-                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                <button type="submit" class="p-2 rounded-full bg-cafe-danger/10 text-cafe-danger hover:bg-cafe-danger/20 transition-colors" title="Hapus">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                                 </button>
                             </form>
                         </div>

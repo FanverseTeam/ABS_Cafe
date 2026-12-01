@@ -1,4 +1,15 @@
 {{-- Dialog Konfirmasi & Notifikasi bergaya ABS Cafe (menggantikan alert() & confirm() bawaan browser) --}}
+<style>
+    #cafe-confirm-modal .cafe-confirm-icon-danger { background-color: rgba(185, 28, 28, 0.12); color: #B91C1C; }
+    #cafe-confirm-modal .cafe-confirm-btn-danger { background-color: #B91C1C; color: #F2F5E2; }
+    #cafe-confirm-modal .cafe-confirm-btn-danger:hover { background-color: #991B1B; }
+    #cafe-confirm-modal .cafe-confirm-icon-primary { background-color: rgba(41, 0, 36, 0.10); color: #290024; }
+    #cafe-confirm-modal .cafe-confirm-btn-primary { background-color: #290024; color: #F2F5E2; }
+    #cafe-confirm-modal .cafe-confirm-btn-primary:hover { background-color: #775533; }
+    #cafe-confirm-modal .cafe-confirm-icon-default { background-color: rgba(119, 85, 51, 0.12); color: #775533; }
+    #cafe-confirm-modal .cafe-confirm-btn-default { background-color: #775533; color: #F2F5E2; }
+    #cafe-confirm-modal .cafe-confirm-btn-default:hover { background-color: #290024; }
+</style>
 <div id="cafe-confirm-modal"
      class="fixed inset-0 z-[90] flex items-center justify-center p-4 sm:p-6 overflow-y-auto hidden"
      role="dialog" aria-modal="true" aria-labelledby="cafe-confirm-title">
@@ -26,7 +37,8 @@
                 Batal
             </button>
             <button type="button" id="cafe-confirm-accept" onclick="acceptCafeConfirm()"
-                    class="px-5 py-2 rounded-full bg-[#775533] hover:bg-[#290024] text-[#F2F5E2] font-semibold text-xs shadow-sm inline-flex items-center gap-1.5 transition-colors cursor-pointer">
+                    class="px-5 py-2 rounded-full cafe-confirm-btn-default font-semibold text-xs shadow-sm inline-flex items-center gap-1.5 transition-colors cursor-pointer">
+                <svg id="cafe-confirm-accept-svg" class="w-3.5 h-3.5 shrink-0 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"></svg>
                 <span id="cafe-confirm-accept-label">Ya, Lanjutkan</span>
             </button>
         </div>
@@ -55,6 +67,7 @@
             const cancelBtn = document.getElementById('cafe-confirm-cancel');
             const acceptBtn = document.getElementById('cafe-confirm-accept');
             const acceptLabelEl = document.getElementById('cafe-confirm-accept-label');
+            const acceptSvgEl = document.getElementById('cafe-confirm-accept-svg');
             const iconWrap = document.getElementById('cafe-confirm-icon-wrap');
             const svgEl = document.getElementById('cafe-confirm-svg');
 
@@ -68,18 +81,28 @@
 
             const variant = opts.variant || 'default';
             if (variant === 'danger') {
-                iconWrap.className = 'w-10 h-10 rounded-2xl bg-red-700/10 text-red-700 flex items-center justify-center shrink-0';
-                acceptBtn.className = 'px-5 py-2 rounded-full bg-red-700 hover:bg-red-800 text-[#F2F5E2] font-semibold text-xs shadow-sm inline-flex items-center gap-1.5 transition-colors cursor-pointer';
+                iconWrap.className = 'w-10 h-10 rounded-2xl cafe-confirm-icon-danger flex items-center justify-center shrink-0';
+                acceptBtn.className = 'px-5 py-2 rounded-full cafe-confirm-btn-danger font-semibold text-xs shadow-sm inline-flex items-center gap-1.5 transition-colors cursor-pointer';
             } else if (variant === 'primary') {
-                iconWrap.className = 'w-10 h-10 rounded-2xl bg-[#290024]/10 text-[#290024] flex items-center justify-center shrink-0';
-                acceptBtn.className = 'px-5 py-2 rounded-full bg-[#290024] hover:bg-[#775533] text-[#F2F5E2] font-semibold text-xs shadow-sm inline-flex items-center gap-1.5 transition-colors cursor-pointer';
+                iconWrap.className = 'w-10 h-10 rounded-2xl cafe-confirm-icon-primary flex items-center justify-center shrink-0';
+                acceptBtn.className = 'px-5 py-2 rounded-full cafe-confirm-btn-primary font-semibold text-xs shadow-sm inline-flex items-center gap-1.5 transition-colors cursor-pointer';
             } else {
-                iconWrap.className = 'w-10 h-10 rounded-2xl bg-[#775533]/12 text-[#775533] flex items-center justify-center shrink-0';
-                acceptBtn.className = 'px-5 py-2 rounded-full bg-[#775533] hover:bg-[#290024] text-[#F2F5E2] font-semibold text-xs shadow-sm inline-flex items-center gap-1.5 transition-colors cursor-pointer';
+                iconWrap.className = 'w-10 h-10 rounded-2xl cafe-confirm-icon-default flex items-center justify-center shrink-0';
+                acceptBtn.className = 'px-5 py-2 rounded-full cafe-confirm-btn-default font-semibold text-xs shadow-sm inline-flex items-center gap-1.5 transition-colors cursor-pointer';
             }
 
             const iconKey = opts.icon || (variant === 'danger' ? 'danger' : (isAlertMode ? 'info' : 'warning'));
             svgEl.innerHTML = ICONS[iconKey] || ICONS.info;
+
+            if (acceptSvgEl) {
+                if (!isAlertMode && (variant === 'danger' || iconKey === 'logout')) {
+                    acceptSvgEl.innerHTML = ICONS[variant === 'danger' ? 'danger' : 'logout'];
+                    acceptSvgEl.classList.remove('hidden');
+                } else {
+                    acceptSvgEl.innerHTML = '';
+                    acceptSvgEl.classList.add('hidden');
+                }
+            }
 
             modal.classList.remove('hidden');
             setTimeout(() => acceptBtn.focus(), 10);

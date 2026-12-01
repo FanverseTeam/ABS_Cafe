@@ -319,6 +319,24 @@ class LandingData
             }
         }
 
+        // Jika ada file dengan format lain (semua format tanpa kecuali)
+        $matches = File::glob(public_path("images/pelanggan/{$slot}.*"));
+        if (! empty($matches)) {
+            $firstMatch = $matches[0];
+            if (File::isFile($firstMatch)) {
+                $relativePath = 'images/pelanggan/'.basename($firstMatch);
+
+                return [
+                    'src' => asset($relativePath),
+                    'is_local' => true,
+                    'alt' => $alt,
+                    'width' => $width,
+                    'height' => $height,
+                    'preload' => $preload,
+                ];
+            }
+        }
+
         // 2. Gunakan URL langsung dari config
         $remoteUrl = $slotConfig['url'] ?? '';
 

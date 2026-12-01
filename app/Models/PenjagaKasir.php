@@ -5,6 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
 class PenjagaKasir extends Model
 {
@@ -18,6 +20,25 @@ class PenjagaKasir extends Model
         'phone',
         'status',
     ];
+
+    /**
+     * Pastikan tabel penjaga_kasir tersedia agar fitur manajemen staf tetap berjalan.
+     */
+    public static function ensureTableExists(): void
+    {
+        if (Schema::hasTable('penjaga_kasir')) {
+            return;
+        }
+
+        Schema::create('penjaga_kasir', function (Blueprint $table): void {
+            $table->id();
+            $table->string('name');
+            $table->string('bagian', 30)->default('kasir');
+            $table->string('phone', 30)->nullable();
+            $table->string('status', 20)->default('aktif');
+            $table->timestamps();
+        });
+    }
 
     public function bagianLabel(): string
     {

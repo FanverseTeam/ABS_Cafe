@@ -54,14 +54,20 @@ class ImageOptimizer
             return '/storage/'.$path;
         }
 
-        // 3. Attempt GD loading
-        $sourceImage = self::createGdImage($realPath, $ext, $mime);
+        // 3. Attempt GD loading (only if GD extension is available)
+        $sourceImage = (extension_loaded('gd') && function_exists('imagecreatetruecolor'))
+            ? self::createGdImage($realPath, $ext, $mime)
+            : false;
+
+        $cleanExt = preg_replace('/[^a-z0-9]/', '', $ext);
+        if (! $cleanExt) {
+            $cleanExt = strtolower((string) ($file->guessExtension() ?: 'jpg'));
+        }
 
         if (! $sourceImage) {
-            // Fallback: If GD cannot read this format, store directly with original or safe extension
-            Log::info("ImageOptimizer: GD could not decode {$file->getClientOriginalName()}, storing as fallback.");
-            $safeExt = in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif'], true) ? $ext : 'jpg';
-            $filename = "{$slug}-{$randomSuffix}.{$safeExt}";
+            // Fallback: If GD is unavailable or cannot decode this format, store directly with original extension
+            Log::info("ImageOptimizer: GD unavailable or could not decode {$file->getClientOriginalName()}, storing as fallback.");
+            $filename = "{$slug}-{$randomSuffix}.{$cleanExt}";
             $path = $file->storeAs($directory, $filename, 'public');
 
             return '/storage/'.$path;
@@ -143,7 +149,7 @@ class ImageOptimizer
             return '/storage/'.$relativeStoragePath;
         } catch (\Throwable $e) {
             Log::warning('ImageOptimizer error: '.$e->getMessage().'. Storing original file.');
-            $filename = "{$slug}-{$randomSuffix}.jpg";
+            $filename = "{$slug}-{$randomSuffix}.{$cleanExt}";
             $path = $file->storeAs($directory, $filename, 'public');
 
             return '/storage/'.$path;
@@ -155,7 +161,7 @@ class ImageOptimizer
      */
     protected static function createGdImage(?string $path, string $ext, string $mime): mixed
     {
-        if (! $path || ! file_exists($path)) {
+        if (! $path || ! file_exists($path) || ! extension_loaded('gd')) {
             return false;
         }
 
@@ -203,11 +209,13 @@ class ImageOptimizer
         }
 
         // Generic fallback using imagecreatefromstring
-        $data = @file_get_contents($path);
-        if ($data) {
-            $img = @imagecreatefromstring($data);
-            if ($img) {
-                return $img;
+        if (function_exists('imagecreatefromstring')) {
+            $data = @file_get_contents($path);
+            if ($data) {
+                $img = @imagecreatefromstring($data);
+                if ($img) {
+                    return $img;
+                }
             }
         }
 
@@ -219,7 +227,7 @@ class ImageOptimizer
      */
     protected static function correctExifOrientation(mixed $image, ?string $path): mixed
     {
-        if (! $path || ! function_exists('exif_read_data')) {
+        if (! $path || ! function_exists('exif_read_data') || ! function_exists('imagerotate')) {
             return $image;
         }
 
