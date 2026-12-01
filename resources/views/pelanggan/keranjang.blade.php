@@ -373,18 +373,6 @@
                             </span>
                         </template>
                     </div>
-                    <!-- Jika belum ada meja yang terpilih (misal masuk dari landing page), sediakan pilihan meja -->
-                    <template x-if="!tableNumber">
-                        <div class="pt-1">
-                            <label class="block text-[11px] text-[#775533] mb-1">Silakan pilih meja yang Anda tempati:</label>
-                            <select x-model="tableNumber" class="w-full bg-[#F2F5E2] text-xs p-2.5 rounded-xl border border-[#E3DEA4] focus:border-[#290024] focus:outline-none text-[#290024] font-semibold">
-                                <option value="">-- Pilih Nomor Meja --</option>
-                                @foreach($allTables as $tbl)
-                                    <option value="{{ $tbl->number }}">Meja #{{ $tbl->number }} (Kapasitas {{ $tbl->capacity }} orang)</option>
-                                @endforeach
-                            </select>
-                        </div>
-                    </template>
                 </div>
             </div>
 

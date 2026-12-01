@@ -470,9 +470,9 @@ class PelangganController extends Controller
                     'logged_at' => now(),
                 ]);
 
-                // Update status meja jika dine-in
+                // Update status meja jika dine-in (pesanan via scan QR / link web menempati meja)
                 if ($tableNumber) {
-                    Table::where('number', $tableNumber)->where('status', 'tersedia')->update(['status' => 'terpakai']);
+                    Table::where('number', $tableNumber)->update(['status' => 'terpakai']);
                 }
 
                 return $order;

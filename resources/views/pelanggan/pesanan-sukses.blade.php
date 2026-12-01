@@ -75,10 +75,8 @@
             </div>
 
             {{-- Barcode Garis (1D) untuk Scanner Kasir --}}
-            <div class="p-4 bg-white rounded-2xl border-2 border-dashed border-[#D4954D]/80 shadow-sm inline-block mx-auto w-full max-w-xs">
-                <img src="https://barcodeapi.org/api/code128/{{ urlencode($order->order_code) }}"
-                     alt="Barcode Pesanan {{ $order->order_code }}"
-                     class="w-full h-24 object-contain">
+            <div class="p-4 bg-white rounded-2xl border-2 border-dashed border-[#D4954D]/80 shadow-sm inline-block mx-auto w-full max-w-md">
+                <x-barcode :value="$order->order_code" :height="160" :module-width="3" :quiet-zone="12" class="mx-auto block max-w-full" />
                 <p class="text-[11px] font-bold text-[#290024] mt-2.5 flex items-center justify-center gap-1.5">
                     <svg class="w-4 h-4 text-[#D4954D]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />

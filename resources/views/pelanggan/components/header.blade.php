@@ -124,19 +124,6 @@
             </a>
         </nav>
 
-        <!-- Tombol Hamburger di Mobile & Tablet (< 1024px) -->
-        <button type="button"
-                @click="mobileMenuOpen = !mobileMenuOpen"
-                :aria-expanded="mobileMenuOpen"
-                aria-controls="mobile-menu-overlay"
-                aria-label="Buka menu navigasi"
-                class="lg:hidden flex items-center justify-center min-h-[44px] min-w-[44px] rounded-xl text-[#F2F5E2] hover:text-[#D4954D] hover:bg-[#775533]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4954D] transition-colors">
-            <svg class="w-6 h-6 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="4" y1="7" x2="20" y2="7"></line>
-                <line x1="4" y1="12" x2="20" y2="12"></line>
-                <line x1="4" y1="17" x2="20" y2="17"></line>
-            </svg>
-        </button>
     </div>
     </header>
 
