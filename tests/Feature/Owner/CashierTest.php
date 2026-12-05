@@ -2,7 +2,9 @@
 
 namespace Tests\Feature\Owner;
 
-use App\Models\PenjagaKasir;
+use App\Models\CashShift;
+use App\Models\Order;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -10,22 +12,29 @@ class CashierTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_legacy_cashier_performance_route_redirects_to_staff_management(): void
+    public function test_cashier_performance_index_loads(): void
     {
+        $kasir = User::factory()->kasir()->create(['name' => 'Kasir Andalan']);
+        Order::factory()->paid()->create(['cashier_id' => $kasir->id, 'cashier_name' => $kasir->name, 'created_at' => now()]);
+
         $this->actingAsOwner()->get('/owner/kinerja-kasir')
-            ->assertRedirect(route('owner.staff.index'));
-    }
-
-    public function test_owner_staff_index_loads_registered_staff(): void
-    {
-        PenjagaKasir::create([
-            'name' => 'Kasir Andalan',
-            'bagian' => 'kasir',
-            'status' => 'aktif',
-        ]);
-
-        $this->actingAsOwner()->get(route('owner.staff.index'))
             ->assertOk()
             ->assertSee('Kasir Andalan');
+    }
+
+    public function test_cashier_detail_loads(): void
+    {
+        $kasir = User::factory()->kasir()->create();
+        CashShift::factory()->for($kasir)->create(['opened_at' => now()]);
+        Order::factory()->paid()->create(['cashier_id' => $kasir->id, 'created_at' => now()]);
+
+        $this->actingAsOwner()->get("/owner/kinerja-kasir/{$kasir->id}")->assertOk();
+    }
+
+    public function test_cashier_detail_rejects_non_kasir_user(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAsOwner()->get("/owner/kinerja-kasir/{$admin->id}")->assertNotFound();
     }
 }

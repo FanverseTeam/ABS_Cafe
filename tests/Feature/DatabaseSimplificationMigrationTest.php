@@ -21,7 +21,7 @@ class DatabaseSimplificationMigrationTest extends TestCase
         $newTables = [
             'pengguna', 'kategori', 'menu', 'favorit', 'meja',
             'metode_bayar', 'promo', 'pengaturan',
-            'penjaga_kasir',
+            'shift', 'kas',
             'pesanan', 'pesanan_item', 'pesanan_riwayat', 'pembayaran',
             'reservasi', 'log_aktivitas',
         ];

@@ -23,6 +23,7 @@ class EmojiFreeContentTest extends TestCase
             database_path('seeders'),
             database_path('factories'),
             base_path('db_abscafe.sql'),
+            base_path('README.md'),
         ];
 
         $files = [];
@@ -69,7 +70,7 @@ class EmojiFreeContentTest extends TestCase
     public function test_main_pages_for_every_role_do_not_contain_emoji(): void
     {
         $this->assertNoEmoji($this->get('/login')->assertOk()->getContent(), '/login');
-        $this->get('/staf')->assertRedirect(route('login'));
+        $this->assertNoEmoji($this->get('/staf')->assertOk()->getContent(), '/staf');
 
         $this->assertNoEmoji(
             $this->actingAsAdmin()->get(route('admin.dashboard'))->assertOk()->getContent(),

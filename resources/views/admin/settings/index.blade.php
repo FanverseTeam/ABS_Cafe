@@ -132,9 +132,9 @@
                         <div class="space-y-1">
                             <label class="font-semibold text-cafe-dark">Status Kafe</label>
                             <select name="cafe_manual_status" class="w-full bg-[#E3DEA4]/40 focus:bg-beige text-xs p-3 rounded-xl border border-cafe-beige focus:border-cafe-gold focus:outline-none">
-                                <option value="otomatis" {{ ($settings['cafe_manual_status'] ?? 'otomatis') === 'otomatis' ? 'selected' : '' }}>Otomatis (Ikuti Jam Operasional)</option>
-                                <option value="buka_paksa" {{ ($settings['cafe_manual_status'] ?? '') === 'buka_paksa' ? 'selected' : '' }}>Buka Paksa (Selalu Buka)</option>
-                                <option value="tutup_sementara" {{ ($settings['cafe_manual_status'] ?? '') === 'tutup_sementara' ? 'selected' : '' }}>Tutup Sementara (Selalu Tutup)</option>
+                                <option value="otomatis" {{ ($settings['cafe_manual_status'] ?? 'otomatis') === 'otomatis' ? 'selected' : '' }}>⏰ Otomatis (Ikuti Jam Operasional)</option>
+                                <option value="buka_paksa" {{ ($settings['cafe_manual_status'] ?? '') === 'buka_paksa' ? 'selected' : '' }}>✅ Buka Paksa (Selalu Buka)</option>
+                                <option value="tutup_sementara" {{ ($settings['cafe_manual_status'] ?? '') === 'tutup_sementara' ? 'selected' : '' }}>🔴 Tutup Sementara (Selalu Tutup)</option>
                             </select>
                         </div>
                         <div class="space-y-1">

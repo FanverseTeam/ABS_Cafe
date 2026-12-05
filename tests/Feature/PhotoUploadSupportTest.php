@@ -9,20 +9,18 @@ use App\Models\Promo;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class PhotoUploadSupportTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_catalog_menu_upload_supports_jpeg_and_other_photo_types(): void
+    public function test_catalog_menu_upload_supports_jpeg_and_any_ratio_with_square_crop(): void
     {
-        Storage::fake('public');
         $category = Category::factory()->create();
 
-        // 1. Upload .jpeg pada Create Menu
-        $jpegFile = UploadedFile::fake()->image('coffee_latte.jpeg', 400, 400);
+        // 1. Upload .jpeg rasio lebar (1200x675) pada Create Menu -> disimpan di public/images/menus & auto crop 1:1
+        $jpegFile = UploadedFile::fake()->image('coffee_latte.jpeg', 1200, 675);
 
         $response = $this->actingAsAdmin()->post(route('admin.catalog.menu.store'), [
             'name' => 'Caramel Macchiato',
@@ -35,11 +33,23 @@ class PhotoUploadSupportTest extends TestCase
         $response->assertRedirect(route('admin.catalog.index'));
 
         $menu = Menu::where('name', 'Caramel Macchiato')->firstOrFail();
-        $this->assertNotNull($menu->image);
-        $this->assertMatchesRegularExpression('/\.(jpg|jpeg)$/', $menu->image);
+        $firstRawPath = $menu->getRawOriginal('image');
+        $this->assertNotNull($firstRawPath);
+        $this->assertStringStartsWith('/images/menus/', $firstRawPath);
+        $this->assertStringEndsWith('.jpeg', $firstRawPath);
 
-        // 2. Upload .jpg pada Update Menu
-        $jpgFile = UploadedFile::fake()->image('coffee_new.jpg', 400, 400);
+        $firstFullPath = public_path(ltrim($firstRawPath, '/'));
+        $this->assertTrue(File::exists($firstFullPath));
+
+        if (extension_loaded('gd')) {
+            $dimensions = getimagesize($firstFullPath);
+            $this->assertIsArray($dimensions);
+            $this->assertSame(675, $dimensions[0]);
+            $this->assertSame(675, $dimensions[1]);
+        }
+
+        // 2. Upload .jpg potret (500x900) pada Update Menu -> foto lama terhapus, foto baru auto crop 1:1
+        $jpgFile = UploadedFile::fake()->image('coffee_new.jpg', 500, 900);
 
         $updateResponse = $this->actingAsAdmin()->post(route('admin.catalog.menu.update', $menu->id), [
             'name' => 'Caramel Macchiato Deluxe',
@@ -52,7 +62,24 @@ class PhotoUploadSupportTest extends TestCase
         $updateResponse->assertRedirect();
 
         $menu->refresh();
-        $this->assertStringEndsWith('.jpg', $menu->image);
+        $secondRawPath = $menu->getRawOriginal('image');
+        $this->assertStringStartsWith('/images/menus/', $secondRawPath);
+        $this->assertStringEndsWith('.jpg', $secondRawPath);
+        $this->assertFalse(File::exists($firstFullPath));
+
+        $secondFullPath = public_path(ltrim($secondRawPath, '/'));
+        $this->assertTrue(File::exists($secondFullPath));
+
+        if (extension_loaded('gd')) {
+            $dimensions = getimagesize($secondFullPath);
+            $this->assertIsArray($dimensions);
+            $this->assertSame(500, $dimensions[0]);
+            $this->assertSame(500, $dimensions[1]);
+        }
+
+        if (File::exists($secondFullPath)) {
+            File::delete($secondFullPath);
+        }
     }
 
     public function test_admin_voucher_banner_upload_supports_jpeg(): void
@@ -169,7 +196,7 @@ class PhotoUploadSupportTest extends TestCase
         }
     }
 
-    public function test_landing_page_photo_slot_and_gallery_supports_jpeg(): void
+    public function test_landing_page_photo_slot_and_gallery_supports_jpeg_and_square_hero_cup(): void
     {
         // 1. Slot Landing Page (Hero)
         $heroFile = UploadedFile::fake()->image('hero_bg.jpeg', 1200, 800);
@@ -185,6 +212,27 @@ class PhotoUploadSupportTest extends TestCase
         $expectedSlotFile = public_path('images/pelanggan/hero.jpeg');
         $this->assertTrue(File::exists($expectedSlotFile));
         File::delete($expectedSlotFile);
+
+        // 1b. Slot Hero Cup auto-crop 1:1
+        $cupFile = UploadedFile::fake()->image('cup_tall.jpeg', 600, 1200);
+
+        $cupResponse = $this->actingAsAdmin()->post(route('admin.website.landing.photo'), [
+            'slot' => 'hero_cup',
+            'photo' => $cupFile,
+        ]);
+
+        $cupResponse->assertSessionHasNoErrors();
+        $cupResponse->assertRedirect();
+
+        $expectedCupFile = public_path('images/pelanggan/hero_cup.jpeg');
+        $this->assertTrue(File::exists($expectedCupFile));
+        if (extension_loaded('gd')) {
+            $cupDimensions = getimagesize($expectedCupFile);
+            $this->assertIsArray($cupDimensions);
+            $this->assertSame(600, $cupDimensions[0]);
+            $this->assertSame(600, $cupDimensions[1]);
+        }
+        File::delete($expectedCupFile);
 
         // 2. Galeri Tambah Foto
         $galleryFile = UploadedFile::fake()->image('galeri_1.jpeg', 800, 1000);
@@ -209,48 +257,37 @@ class PhotoUploadSupportTest extends TestCase
         }
     }
 
-    public function test_menu_and_hero_cup_upload_accept_non_square_ratios_and_auto_crop_to_square(): void
+    public function test_reservasi_page_photo_can_be_uploaded_rendered_and_reset(): void
     {
-        if (! extension_loaded('gd')) {
-            $this->markTestSkipped('GD extension required for cropped image verification.');
-        }
+        $adminPage = $this->actingAsAdmin()->get(route('admin.website.index', ['tab' => 'landing']));
+        $adminPage->assertOk();
+        $adminPage->assertSee('Foto Halaman Reservasi Meja');
 
-        Storage::fake('public');
-        $category = Category::factory()->create();
+        $bannerFile = UploadedFile::fake()->image('reservasi_banner.jpeg', 1600, 700);
 
-        // 1. Upload foto menu rasio 16:9 -> otomatis ter-crop 1:1
-        $wideMenuPhoto = UploadedFile::fake()->image('wide_menu.jpg', 1200, 675);
-
-        $menuResponse = $this->actingAsAdmin()->post(route('admin.catalog.menu.store'), [
-            'name' => 'Signature Espresso Wide',
-            'category_id' => $category->id,
-            'price' => 24000,
-            'image_file' => $wideMenuPhoto,
+        $uploadResponse = $this->actingAsAdmin()->post(route('admin.website.landing.photo'), [
+            'slot' => 'reservasi',
+            'photo' => $bannerFile,
         ]);
 
-        $menuResponse->assertSessionHasNoErrors();
-        $menu = Menu::where('name', 'Signature Espresso Wide')->firstOrFail();
-        $menuRelative = ltrim(str_replace('/storage/', '', (string) $menu->getRawOriginal('image')), '/');
-        $menuSize = getimagesize(Storage::disk('public')->path($menuRelative));
-        $this->assertNotFalse($menuSize);
-        $this->assertSame(675, $menuSize[0]);
-        $this->assertSame(675, $menuSize[1]);
+        $uploadResponse->assertSessionHasNoErrors();
+        $uploadResponse->assertRedirect(route('admin.website.index', ['tab' => 'landing']));
 
-        // 2. Upload foto hero_cup rasio portrait 9:16 -> otomatis ter-crop 1:1
-        $portraitHeroCup = UploadedFile::fake()->image('hero_cup_tall.jpg', 600, 1200);
+        $expectedBannerPath = public_path('images/pelanggan/reservasi.jpeg');
+        $this->assertTrue(File::exists($expectedBannerPath));
 
-        $cupResponse = $this->actingAsAdmin()->post(route('admin.website.landing.photo'), [
-            'slot' => 'hero_cup',
-            'photo' => $portraitHeroCup,
-        ]);
+        $reservasiPage = $this->get(route('pelanggan.reservasi'));
+        $reservasiPage->assertOk();
+        $reservasiPage->assertSee('images/pelanggan/reservasi.jpeg', false);
 
-        $cupResponse->assertSessionHasNoErrors();
-        $cupPath = public_path('images/pelanggan/hero_cup.jpg');
-        $this->assertTrue(File::exists($cupPath));
-        $cupSize = getimagesize($cupPath);
-        $this->assertNotFalse($cupSize);
-        $this->assertSame(600, $cupSize[0]);
-        $this->assertSame(600, $cupSize[1]);
-        File::delete($cupPath);
+        $deleteResponse = $this->actingAsAdmin()->delete(route('admin.website.landing.photo.delete', 'reservasi'));
+        $deleteResponse->assertSessionHasNoErrors();
+        $deleteResponse->assertRedirect(route('admin.website.index', ['tab' => 'landing']));
+
+        $this->assertFalse(File::exists($expectedBannerPath));
+
+        $fallbackPage = $this->get(route('pelanggan.reservasi'));
+        $fallbackPage->assertOk();
+        $fallbackPage->assertSee('images/landing-bg-768.webp', false);
     }
 }

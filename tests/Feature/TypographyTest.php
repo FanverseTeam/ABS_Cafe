@@ -83,6 +83,7 @@ class TypographyTest extends TestCase
     {
         $pages = [
             '/login' => $this->get('/login')->assertOk(),
+            '/staf' => $this->get('/staf')->assertOk(),
             'admin' => $this->actingAsAdmin()->get(route('admin.dashboard'))->assertOk(),
             'owner' => $this->actingAsOwner()->get(route('owner.dashboard'))->assertOk(),
             'kasir' => $this->actingAsKasir()->get(route('kasir.dashboard'))->assertOk(),

@@ -2,6 +2,7 @@
 
 namespace Tests;
 
+use App\Models\CashShift;
 use App\Models\User;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use RuntimeException;
@@ -56,5 +57,14 @@ abstract class TestCase extends BaseTestCase
         $this->actingAs(User::factory()->kasir()->create($attributes));
 
         return $this;
+    }
+
+    protected function openShift(array $attributes = []): CashShift
+    {
+        return CashShift::factory()->create(array_merge([
+            'user_id' => auth()->id(),
+            'status' => 'buka',
+            'opened_at' => now(),
+        ], $attributes));
     }
 }

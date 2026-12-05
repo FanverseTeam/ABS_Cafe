@@ -18,14 +18,25 @@ class PosTest extends TestCase
         return json_encode([['menu_id' => $menu->id, 'quantity' => $qty]]);
     }
 
-    public function test_pos_index_loads(): void
+    public function test_pos_index_loads_with_active_shift(): void
     {
-        $this->actingAsKasir()->get('/kasir/pos')->assertOk();
+        $this->actingAsKasir();
+        $this->openShift();
+
+        $this->get('/kasir/pos')->assertOk();
+    }
+
+    public function test_pos_accessible_without_explicit_shift(): void
+    {
+        // Shift sekarang auto-dibuat oleh ShiftService::activeDrawerShift(), kasir tidak perlu buka manual
+        $this->actingAsKasir()->get('/kasir/pos')
+            ->assertOk();
     }
 
     public function test_totals_endpoint_computes_totals_without_tax(): void
     {
         $this->actingAsKasir();
+        $this->openShift();
         $menu = Menu::factory()->create(['price' => 20000, 'is_available' => true]);
 
         $this->postJson('/kasir/pos/totals', ['cart' => $this->cart($menu)])
@@ -38,6 +49,7 @@ class PosTest extends TestCase
     public function test_totals_applies_percentage_voucher(): void
     {
         $this->actingAsKasir();
+        $this->openShift();
         $menu = Menu::factory()->create(['price' => 20000]);
         Promo::factory()->create(['code' => 'DISKON50', 'type' => 'persen', 'value' => 50]);
 
@@ -49,23 +61,22 @@ class PosTest extends TestCase
             ->assertJsonPath('total', fn ($v) => (float) $v === 10000.0);
     }
 
-    public function test_totals_returns_voucher_error_for_unknown_voucher(): void
+    public function test_totals_rejects_unknown_voucher(): void
     {
         $this->actingAsKasir();
+        $this->openShift();
         $menu = Menu::factory()->create();
 
         $this->postJson('/kasir/pos/totals', [
             'cart' => $this->cart($menu),
             'voucher' => 'TIDAKADA',
-        ])->assertOk()
-            ->assertJsonPath('ok', true)
-            ->assertJsonPath('discount', fn ($v) => (float) $v === 0.0)
-            ->assertJsonPath('voucher_error', fn ($v) => is_string($v) && $v !== '');
+        ])->assertStatus(422)->assertJsonPath('ok', false);
     }
 
     public function test_store_saves_held_order(): void
     {
         $this->actingAsKasir();
+        $shift = $this->openShift();
         $menu = Menu::factory()->create(['price' => 25000]);
 
         $this->post('/kasir/pos/store', [
@@ -76,6 +87,7 @@ class PosTest extends TestCase
         ])->assertRedirect(route('kasir.pos.index'));
 
         $this->assertDatabaseHas('pesanan', [
+            'cash_shift_id' => $shift->id,
             'customer_name' => 'Budi Santoso',
             'payment_status' => 'menunggu_pembayaran',
             'order_status' => 'baru',
@@ -87,6 +99,7 @@ class PosTest extends TestCase
     public function test_store_with_pay_action_creates_paid_order(): void
     {
         $this->actingAsKasir();
+        $this->openShift();
         $menu = Menu::factory()->create(['price' => 20000]);
 
         $response = $this->post('/kasir/pos/store', [
@@ -107,6 +120,7 @@ class PosTest extends TestCase
     public function test_dine_in_requires_table_number(): void
     {
         $this->actingAsKasir();
+        $this->openShift();
         $menu = Menu::factory()->create();
 
         $this->post('/kasir/pos/store', [
@@ -122,6 +136,7 @@ class PosTest extends TestCase
     public function test_store_requires_customer_name(): void
     {
         $this->actingAsKasir();
+        $this->openShift();
         $menu = Menu::factory()->create();
 
         $this->post('/kasir/pos/store', [
@@ -135,6 +150,7 @@ class PosTest extends TestCase
     public function test_store_rejects_empty_cart(): void
     {
         $this->actingAsKasir();
+        $this->openShift();
 
         $this->post('/kasir/pos/store', [
             'order_type' => 'take_away',
@@ -147,6 +163,7 @@ class PosTest extends TestCase
     public function test_dine_in_marks_table_occupied(): void
     {
         $this->actingAsKasir();
+        $this->openShift();
         $table = Table::factory()->create(['number' => 9, 'status' => 'tersedia']);
         $menu = Menu::factory()->create(['price' => 15000]);
 

@@ -98,7 +98,6 @@ function printNota() {
 
 const pendingFileProcessing = new WeakMap();
 const processedInputFiles = new WeakMap();
-const pendingInputResolvers = new WeakMap();
 
 function isHeicImageFile(file) {
   return Boolean(
@@ -366,11 +365,6 @@ async function compressFileInput(input) {
   } finally {
     if (pendingFileProcessing.get(input) === task) {
       pendingFileProcessing.delete(input);
-    }
-    const resolver = pendingInputResolvers.get(input);
-    if (typeof resolver === 'function') {
-      pendingInputResolvers.delete(input);
-      resolver();
     }
   }
 }

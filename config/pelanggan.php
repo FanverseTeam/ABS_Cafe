@@ -57,6 +57,16 @@ return [
             'preload' => false,
             'url' => 'https://images.unsplash.com/photo-1521017432531-fbd92d768814?auto=format&fit=crop&w=1400&q=75',
         ],
+
+        'reservasi' => [
+            'label' => 'Banner Halaman Reservasi Meja',
+            'suggested_size' => '1600x700 (16:9 / 21:9)',
+            'alt' => 'Suasana ABS Cafe',
+            'width' => 1600,
+            'height' => 700,
+            'preload' => false,
+            'url' => '/images/landing-bg-768.webp',
+        ],
     ],
 
 ];

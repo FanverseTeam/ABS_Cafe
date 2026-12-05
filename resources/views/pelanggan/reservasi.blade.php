@@ -43,9 +43,14 @@
         <!-- 1. HERO BANNER FOTO KAFE & SUBTITLE (SESUAI FIGMA SCREEN 5)     -->
         <!-- ============================================================== -->
         <div class="space-y-3">
+            @php
+                $reservasiPhoto = $landing['photos']['reservasi'] ?? [];
+                $reservasiPhotoSrc = !empty($reservasiPhoto['src']) ? $reservasiPhoto['src'] : asset('images/landing-bg-768.webp');
+                $reservasiPhotoAlt = $reservasiPhoto['alt'] ?? 'Suasana ABS Cafe';
+            @endphp
             <div class="relative w-full aspect-[16/9] sm:aspect-[21/9] rounded-2xl sm:rounded-3xl overflow-hidden shadow-soft border border-[#E3DEA4]/80 bg-[#F2F5E2]">
-                <img src="{{ asset('images/landing-bg-768.webp') }}"
-                     alt="Suasana ABS Cafe"
+                <img src="{{ $reservasiPhotoSrc }}"
+                     alt="{{ $reservasiPhotoAlt }}"
                      class="w-full h-full object-cover">
                 <div class="absolute inset-0 bg-gradient-to-t from-[#290024]/60 via-transparent to-transparent sm:hidden"></div>
                 <div class="absolute bottom-3 left-4 right-4 sm:hidden text-[#F2F5E2]">

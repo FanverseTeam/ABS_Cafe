@@ -62,7 +62,7 @@ class WebsiteController extends Controller
             }
 
             // Resolve foto slot saat ini
-            $photoSlots = ['hero', 'hero_cup', 'tentang', 'suasana'];
+            $photoSlots = array_keys($this->photoSlotLabels());
             foreach ($photoSlots as $slot) {
                 $photoData = LandingData::resolvePhoto($slot);
                 $slotConfig = config("pelanggan.photos.{$slot}", []);
@@ -432,11 +432,28 @@ class WebsiteController extends Controller
     }
 
     /**
+     * Daftar label slot foto publik yang dapat diatur admin.
+     *
+     * @return array<string, string>
+     */
+    private function photoSlotLabels(): array
+    {
+        return [
+            'hero' => 'Latar Hero',
+            'hero_cup' => 'Cangkir Kopi Hero',
+            'tentang' => 'Tentang Kami',
+            'suasana' => 'Suasana Kafe',
+            'reservasi' => 'Banner Halaman Reservasi Meja',
+        ];
+    }
+
+    /**
      * Upload foto landing page untuk slot tertentu.
      */
     public function updateLandingPhoto(Request $request)
     {
-        $allowedSlots = ['hero', 'hero_cup', 'tentang', 'suasana'];
+        $slotLabels = $this->photoSlotLabels();
+        $allowedSlots = array_keys($slotLabels);
 
         $request->validate([
             'slot' => 'required|string|in:'.implode(',', $allowedSlots),
@@ -472,13 +489,6 @@ class WebsiteController extends Controller
 
         LandingData::clearCache();
 
-        $slotLabels = [
-            'hero' => 'Latar Hero',
-            'hero_cup' => 'Cangkir Kopi Hero',
-            'tentang' => 'Tentang Kami',
-            'suasana' => 'Suasana Kafe',
-        ];
-
         ActivityLog::create([
             'user_name' => Auth::user()->name,
             'role' => Auth::user()->role,
@@ -495,7 +505,8 @@ class WebsiteController extends Controller
      */
     public function deleteLandingPhoto(Request $request, string $slot)
     {
-        $allowedSlots = ['hero', 'hero_cup', 'tentang', 'suasana'];
+        $slotLabels = $this->photoSlotLabels();
+        $allowedSlots = array_keys($slotLabels);
         if (! in_array($slot, $allowedSlots, true)) {
             abort(404);
         }
@@ -511,13 +522,6 @@ class WebsiteController extends Controller
         }
 
         LandingData::clearCache();
-
-        $slotLabels = [
-            'hero' => 'Latar Hero',
-            'hero_cup' => 'Cangkir Kopi Hero',
-            'tentang' => 'Tentang Kami',
-            'suasana' => 'Suasana Kafe',
-        ];
 
         if ($deleted) {
             ActivityLog::create([

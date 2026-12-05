@@ -782,9 +782,13 @@
 
                             <!-- Judul & Deskripsi -->
                             <div>
-                                <h3 :id="'sheet-title-' + activeMenu.id"
-                                    class="font-serif font-bold text-lg sm:text-xl text-[#290024] leading-tight"
-                                    x-text="activeMenu.name"></h3>
+                                <div class="flex items-start justify-between gap-3">
+                                    <h3 :id="'sheet-title-' + activeMenu.id"
+                                        class="font-serif font-bold text-lg sm:text-xl text-[#290024] leading-tight"
+                                        x-text="activeMenu.name"></h3>
+                                    <span class="font-serif font-bold text-sm sm:text-base text-[#775533] shrink-0 tabular-nums"
+                                          x-text="'Rp ' + getUnitPrice().toLocaleString('id-ID')"></span>
+                                </div>
                                 <p class="text-xs sm:text-sm text-[#775533] mt-1 leading-relaxed"
                                    x-text="activeMenu.description || 'Pilihan lezat racikan ABS Cafe.'"></p>
                             </div>
@@ -799,8 +803,8 @@
                                         <template x-for="variant in activeMenu.variants" :key="variant.id">
                                             <label class="relative flex items-center justify-between p-3 rounded-xl border transition-all cursor-pointer"
                                                    :class="{
-                                                       'border-[#290024] bg-[#E3DEA4]/40 ring-2 ring-[#290024]/10 shadow-xs': selectedVariantId === variant.id && !variant.is_habis,
-                                                       'border-[#E3DEA4] bg-[#F2F5E2] hover:bg-[#E3DEA4]/25': selectedVariantId !== variant.id && !variant.is_habis,
+                                                       'border-[#290024] bg-[#E3DEA4]/40 ring-2 ring-[#290024]/10 shadow-xs': Number(selectedVariantId) === Number(variant.id) && !variant.is_habis,
+                                                       'border-[#E3DEA4] bg-[#F2F5E2] hover:bg-[#E3DEA4]/25': Number(selectedVariantId) !== Number(variant.id) && !variant.is_habis,
                                                        'opacity-50 cursor-not-allowed border-[#E3DEA4]/50 bg-[#E3DEA4]/20': variant.is_habis
                                                    }">
                                                 <div class="flex items-center gap-3">
@@ -808,7 +812,7 @@
                                                            name="modal_variant"
                                                            :value="variant.id"
                                                            :disabled="variant.is_habis"
-                                                           x-model="selectedVariantId"
+                                                           x-model.number="selectedVariantId"
                                                            class="w-4 h-4 text-[#290024] focus:ring-[#290024] border-[#E3DEA4]">
                                                     <div class="text-left">
                                                         <span class="block text-xs sm:text-sm font-semibold text-[#290024]"
@@ -1324,7 +1328,7 @@ function menuPage() {
             if (!this.activeMenu || !this.activeMenu.variants) {
                 return null;
             }
-            return this.activeMenu.variants.find(v => v.id === this.selectedVariantId) || null;
+            return this.activeMenu.variants.find(v => Number(v.id) === Number(this.selectedVariantId)) || null;
         },
 
         getUnitPrice() {

@@ -33,25 +33,44 @@ class ImageOptimizerTest extends TestCase
         }
     }
 
-    public function test_optimize_and_store_auto_crops_any_aspect_ratio_to_square_when_requested(): void
+    public function test_optimize_and_store_crops_rectangular_image_to_square_when_requested(): void
     {
         if (! extension_loaded('gd')) {
-            $this->markTestSkipped('GD extension required for square crop dimension check.');
+            $this->markTestSkipped('Ekstensi GD tidak aktif di CLI ini.');
         }
 
         Storage::fake('public');
 
-        foreach ([[1600, 900], [720, 1440]] as [$w, $h]) {
-            $file = UploadedFile::fake()->image("ratio_{$w}x{$h}.jpg", $w, $h);
-            $url = ImageOptimizer::optimizeAndStore($file, 'Crop Menu', 'menus', true);
-            $relativePath = ltrim(str_replace('/storage/', '', $url), '/');
+        $wideFile = UploadedFile::fake()->image('wide-latte.jpg', 1200, 675);
+        $url = ImageOptimizer::optimizeAndStore($wideFile, 'Wide Latte', 'menus', true);
 
-            Storage::disk('public')->assertExists($relativePath);
+        $this->assertStringStartsWith('/storage/menus/wide-latte-', $url);
+        $relativePath = ltrim(str_replace('/storage/', '', $url), '/');
+        Storage::disk('public')->assertExists($relativePath);
 
-            $info = getimagesize(Storage::disk('public')->path($relativePath));
-            $this->assertNotFalse($info);
-            $this->assertSame($info[0], $info[1]);
-            $this->assertSame(min($w, $h), $info[0]);
+        $dimensions = getimagesize(Storage::disk('public')->path($relativePath));
+        $this->assertIsArray($dimensions);
+        $this->assertSame(675, $dimensions[0]);
+        $this->assertSame(675, $dimensions[1]);
+    }
+
+    public function test_crop_square_file_in_place_crops_rectangular_file_to_1_to_1(): void
+    {
+        if (! extension_loaded('gd')) {
+            $this->markTestSkipped('Ekstensi GD tidak aktif di CLI ini.');
         }
+
+        Storage::fake('public');
+
+        $fake = UploadedFile::fake()->image('rect_menu.jpeg', 1200, 600);
+        $targetPath = Storage::disk('public')->path('rect_menu.jpeg');
+        copy($fake->getRealPath(), $targetPath);
+
+        ImageOptimizer::cropSquareFileInPlace($targetPath);
+
+        $dimensions = getimagesize($targetPath);
+        $this->assertIsArray($dimensions);
+        $this->assertSame(600, $dimensions[0]);
+        $this->assertSame(600, $dimensions[1]);
     }
 }

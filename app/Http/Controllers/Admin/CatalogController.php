@@ -29,6 +29,20 @@ class CatalogController extends Controller
             } elseif ($status === 'unavailable') {
                 $menuQuery->where('is_available', false);
             }
+
+            // Tampilkan hanya 1 baris perwakilan per variant_group agar menu bervarian tidak tampil ganda
+            $menuQuery->where(function ($q) {
+                $q->whereNull('variant_group')
+                    ->orWhere('variant_group', '')
+                    ->orWhereIn('id', function ($sub) {
+                        $sub->selectRaw('MIN(id)')
+                            ->from('menu')
+                            ->whereNull('deleted_at')
+                            ->whereNotNull('variant_group')
+                            ->where('variant_group', '!=', '')
+                            ->groupBy('variant_group');
+                    });
+            });
         }
 
         if ($request->filled('search')) {
@@ -59,10 +73,10 @@ class CatalogController extends Controller
             $results = $menuQuery->take(15)->get()->map(function ($m) {
                 return [
                     'id' => $m->id,
-                    'name' => $m->name,
+                    'name' => $m->catalogDisplayName(),
                     'price_label' => $m->priceRangeLabel(),
                     'category' => $m->category?->name,
-                    'variant_label' => $m->variant_label,
+                    'variant_label' => $m->variantNameList() ?: $m->variant_label,
                     'image' => $m->image,
                     'is_available' => (bool) $m->is_available,
                     'is_best_seller' => (bool) $m->is_best_seller,
@@ -133,12 +147,15 @@ class CatalogController extends Controller
             $variantLabel = trim($m[2]);
         }
 
+        $variantItems = $this->extractVariantItems($request);
+        $initialPrice = $variantItems !== [] ? $variantItems[0]['price'] : (float) $request->input('price');
+
         $menu = Menu::create([
             'name' => $request->input('name'),
             'variant_group' => $variantGroup,
             'variant_label' => $variantLabel,
             'category_id' => $request->input('category_id'),
-            'price' => $request->input('price'),
+            'price' => $initialPrice,
             'description' => $request->input('description'),
             'image' => null,
             'is_available' => $request->boolean('is_available', true),
@@ -159,6 +176,8 @@ class CatalogController extends Controller
                 $imageWarning = 'Menu tersimpan, tetapi foto gagal diunggah. Silakan unggah ulang foto (lebih kecil) lewat tombol Edit.';
             }
         }
+
+        $this->syncVariantItems($request, $menu, $variantGroup);
 
         $this->recordActivity(
             $request,
@@ -184,12 +203,15 @@ class CatalogController extends Controller
             $variantLabel = trim($m[2]);
         }
 
+        $variantItems = $this->extractVariantItems($request);
+        $resolvedPrice = $variantItems !== [] ? $variantItems[0]['price'] : (float) $request->input('price');
+
         $data = [
             'name' => $request->input('name'),
             'variant_group' => $variantGroup,
             'variant_label' => $variantLabel,
             'category_id' => $request->input('category_id'),
-            'price' => $request->input('price'),
+            'price' => $resolvedPrice,
             'description' => $request->input('description'),
             'is_available' => $request->boolean('is_available'),
             'is_best_seller' => $request->boolean('is_best_seller'),
@@ -206,6 +228,8 @@ class CatalogController extends Controller
         }
 
         $menu->update($data);
+
+        $this->syncVariantItems($request, $menu, $variantGroup);
 
         $this->recordActivity($request, "Memperbarui informasi menu: {$menu->name}");
 
@@ -268,10 +292,16 @@ class CatalogController extends Controller
     public function toggleMenuAvailable($id)
     {
         $menu = Menu::findOrFail($id);
-        $menu->is_available = ! $menu->is_available;
-        $menu->save();
+        $nextAvailable = ! $menu->is_available;
 
-        $status = $menu->is_available ? 'tersedia' : 'habis';
+        if ($menu->hasVariantGroup()) {
+            Menu::where('variant_group', $menu->variant_group)->update(['is_available' => $nextAvailable]);
+        } else {
+            $menu->is_available = $nextAvailable;
+            $menu->save();
+        }
+
+        $status = $nextAvailable ? 'tersedia' : 'habis';
 
         ActivityLog::create([
             'user_name' => Auth::user()->name,
@@ -306,9 +336,13 @@ class CatalogController extends Controller
     public function destroyMenu($id)
     {
         $menu = Menu::findOrFail($id);
-        $name = $menu->name;
+        $name = $menu->catalogDisplayName();
         // Soft delete: tandai deleted_at tanpa menghapus file gambar fisik agar data rekap historis tetap utuh
-        $menu->delete();
+        if ($menu->hasVariantGroup()) {
+            Menu::where('variant_group', $menu->variant_group)->delete();
+        } else {
+            $menu->delete();
+        }
 
         ActivityLog::create([
             'user_name' => Auth::user()->name,
@@ -364,17 +398,110 @@ class CatalogController extends Controller
         return back()->with('success', "Menu berhasil digabungkan menjadi {$parent->name}.");
     }
 
+    /**
+     * Ekstrak daftar varian valid (label tidak kosong) dari request.
+     *
+     * @return array<int, array{id: ?int, label: string, price: float}>
+     */
+    private function extractVariantItems(Request $request): array
+    {
+        $rawItems = $request->input('variant_items');
+        if (! is_array($rawItems)) {
+            return [];
+        }
+
+        $items = [];
+        foreach ($rawItems as $rawItem) {
+            if (! is_array($rawItem)) {
+                continue;
+            }
+            $label = trim((string) ($rawItem['label'] ?? ''));
+            if ($label === '') {
+                continue;
+            }
+
+            $price = is_numeric($rawItem['price'] ?? null)
+                ? (float) $rawItem['price']
+                : 0.0;
+
+            $items[] = [
+                'id' => ! empty($rawItem['id']) ? (int) $rawItem['id'] : null,
+                'label' => $label,
+                'price' => $price,
+            ];
+        }
+
+        return $items;
+    }
+
+    /**
+     * Sinkronkan daftar varian beserta harga khususnya ke baris menu terkait.
+     */
+    private function syncVariantItems(Request $request, Menu $primaryMenu, ?string $variantGroup): void
+    {
+        $items = $this->extractVariantItems($request);
+        if ($items === []) {
+            return;
+        }
+
+        $baseName = trim((string) preg_replace('/\s*\([^)]*\)\s*$/', '', $primaryMenu->name)) ?: $primaryMenu->name;
+        $groupName = filled($variantGroup) ? trim($variantGroup) : $baseName;
+        $sharedImage = $primaryMenu->getRawOriginal('image');
+        $hasMultiple = count($items) > 1;
+
+        $first = array_shift($items);
+        $primaryMenu->update([
+            'name' => $hasMultiple ? "{$baseName} ({$first['label']})" : $primaryMenu->name,
+            'variant_group' => $groupName,
+            'variant_label' => $first['label'],
+            'price' => $first['price'],
+        ]);
+
+        foreach ($items as $item) {
+            $sibling = $item['id'] ? Menu::find($item['id']) : null;
+            $payload = [
+                'name' => "{$baseName} ({$item['label']})",
+                'variant_group' => $groupName,
+                'variant_label' => $item['label'],
+                'category_id' => $primaryMenu->category_id,
+                'unit' => $primaryMenu->unit,
+                'price' => $item['price'],
+                'description' => $primaryMenu->description,
+                'is_available' => $primaryMenu->is_available,
+                'is_best_seller' => $primaryMenu->is_best_seller,
+            ];
+
+            if ($sharedImage) {
+                $payload['image'] = $sharedImage;
+            }
+
+            if ($sibling && $sibling->id !== $primaryMenu->id) {
+                $sibling->update($payload);
+            } else {
+                Menu::create(array_merge($payload, [
+                    'sold_count' => 0,
+                ]));
+            }
+        }
+    }
+
     private function validateMenu(Request $request): void
     {
+        $hasVariants = $this->extractVariantItems($request) !== [];
+
         $request->validate([
             'name' => 'required|string|max:255',
             'variant_group' => 'nullable|string|max:100',
             'variant_label' => 'nullable|string|max:50',
             'category_id' => 'required|exists:kategori,id',
-            'price' => 'required|numeric|min:0',
+            'price' => ($hasVariants ? 'nullable' : 'required').'|numeric|min:0',
             'description' => 'nullable|string',
             'image_file' => 'nullable|file',
             'variants' => 'nullable|array',
+            'variant_items' => 'nullable|array',
+            'variant_items.*.id' => 'nullable|integer|exists:menu,id',
+            'variant_items.*.label' => 'nullable|string|max:50',
+            'variant_items.*.price' => 'required_with:variant_items.*.label|nullable|numeric|min:0',
         ], [
             'image_file.file' => 'Foto menu harus berupa file valid.',
             'image_file.uploaded' => 'Foto gagal diunggah karena ukurannya melebihi batas server. Gunakan foto yang lebih kecil.',

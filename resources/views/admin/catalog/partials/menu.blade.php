@@ -221,7 +221,7 @@
                 >
                     {{-- Name: 2-line clamp, fixed height for alignment --}}
                     <h3 class="font-bold text-[11px] sm:text-xs text-[#290024] line-clamp-2 leading-tight" style="min-height:2.4em">
-                        {{ $menu->name }}
+                        {{ $menu->trashed() ? $menu->name : $menu->catalogDisplayName() }}
                     </h3>
                     {{-- Category: olive wood --}}
                     <p class="text-[10px] text-[#775533] mt-0.5 truncate font-medium">
@@ -273,7 +273,7 @@
             </div>
 
             {{-- Action bottom sheet --}}
-            <x-mobile.bottom-sheet :id="$sheetId" :title="$menu->name" :subtitle="$menu->category?->name">
+            <x-mobile.bottom-sheet :id="$sheetId" :title="$menu->trashed() ? $menu->name : $menu->catalogDisplayName()" :subtitle="$menu->category?->name">
                 <div class="space-y-1">
                     @if($isTrashed)
                         <div class="p-3 bg-red-500/10 border border-red-500/20 rounded-xl text-xs text-red-900 leading-relaxed mb-2">
@@ -325,7 +325,7 @@
 
                         <button
                             type="button"
-                            onclick="closeBottomSheet('{{ $sheetId }}'); openDeleteMenuModal({{ $menu->id }}, '{{ addslashes($menu->name) }}');"
+                            onclick="closeBottomSheet('{{ $sheetId }}'); openDeleteMenuModal({{ $menu->id }}, '{{ addslashes($menu->trashed() ? $menu->name : $menu->catalogDisplayName()) }}');"
                             class="flex items-center gap-3 w-full px-4 py-3.5 rounded-2xl text-sm font-semibold text-cafe-danger hover:bg-cafe-danger/10 transition-colors text-left min-h-[48px]"
                         >
                             <i data-lucide="trash-2" class="w-5 h-5 text-cafe-danger shrink-0"></i>
@@ -538,16 +538,22 @@
                             @endif
                         </div>
 
+                        @php
+                            $cardName = $isTrashed ? $menu->name : $menu->catalogDisplayName();
+                            $cardVariants = $isTrashed ? (filled($menu->variant_label) ? [$menu->variant_label] : []) : $menu->variantLabels();
+                        @endphp
                         <div class="p-4 space-y-2">
                             <div class="flex items-start justify-between gap-2">
-                                <h3 class="font-serif font-bold text-base text-cafe-dark leading-snug">{{ $menu->name }}</h3>
+                                <h3 class="font-serif font-bold text-base text-cafe-dark leading-snug">{{ $cardName }}</h3>
                                 <span class="font-bold text-sm text-cafe-brown shrink-0">{{ $menu->priceRangeLabel() }}</span>
                             </div>
-                            @if($menu->variant_label)
+                            @if(count($cardVariants) > 0)
                                 <div class="flex flex-wrap gap-1">
-                                    <span class="px-2 py-0.5 rounded-full text-[9px] font-semibold border bg-cafe-success/10 text-cafe-success border-cafe-success/30">
-                                        Varian: {{ $menu->variant_label }}
-                                    </span>
+                                    @foreach($cardVariants as $vLabel)
+                                        <span class="px-2 py-0.5 rounded-full text-[9px] font-semibold border bg-cafe-success/10 text-cafe-success border-cafe-success/30">
+                                            Varian: {{ $vLabel }}
+                                        </span>
+                                    @endforeach
                                 </div>
                             @endif
                             <p class="text-xs text-cafe-muted line-clamp-2 leading-relaxed">{{ $menu->description }}</p>
@@ -585,7 +591,7 @@
                                 <a href="{{ route('admin.catalog.menu.edit', $menu->id) }}" class="p-1.5 rounded-full text-cafe-brown hover:text-cafe-dark hover:bg-cafe-beige/60 transition-colors" title="Edit Menu">
                                     <i data-lucide="edit" class="w-3.5 h-3.5"></i>
                                 </a>
-                                <button onclick="openDeleteMenuModal({{ $menu->id }}, '{{ addslashes($menu->name) }}')" class="p-1.5 rounded-full text-cafe-danger hover:bg-cafe-danger/10 transition-colors" title="Hapus Menu">
+                                <button onclick="openDeleteMenuModal({{ $menu->id }}, '{{ addslashes($cardName) }}')" class="p-1.5 rounded-full text-cafe-danger hover:bg-cafe-danger/10 transition-colors" title="Hapus Menu">
                                     <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                                 </button>
                             </div>
@@ -622,7 +628,7 @@
                             <img src="{{ $menu->image }}" alt="{{ $menu->name }}" class="w-12 h-12 rounded-xl object-cover bg-cafe-beige shrink-0 shadow-xs"
                                  onerror="this.onerror=null; this.src='{{ asset('images/logo.png') }}'; this.classList.add('p-1', 'object-contain', 'opacity-50');">
                             <div class="min-w-0 flex-1">
-                                <p class="font-bold text-xs sm:text-sm text-cafe-dark truncate">{{ $menu->name }}</p>
+                                <p class="font-bold text-xs sm:text-sm text-cafe-dark truncate">{{ $menu->trashed() ? $menu->name : $menu->catalogDisplayName() }}</p>
                                 <p class="text-[11px] text-cafe-muted mt-0.5">{{ $menu->category->name }}</p>
                             </div>
                         </div>
@@ -649,11 +655,18 @@
                     </x-slot:badge>
 
                     <x-slot:fields>
+                        @php
+                            $rowVariants = $menu->trashed() ? (filled($menu->variant_label) ? [$menu->variant_label] : []) : $menu->variantLabels();
+                        @endphp
                         <x-responsive-table.field label="Harga" :value="$menu->priceRangeLabel()" />
                         <x-responsive-table.field label="Terjual" :value="$menu->sold_count . ' porsi'" />
-                        @if($menu->variant_label)
+                        @if(count($rowVariants) > 0)
                             <x-responsive-table.field label="Varian">
-                                <span class="px-1.5 py-0.5 rounded-full text-[9px] font-semibold border bg-cafe-success/10 text-cafe-success border-cafe-success/30">{{ $menu->variant_label }}</span>
+                                <div class="flex flex-wrap gap-1">
+                                    @foreach($rowVariants as $vLabel)
+                                        <span class="px-1.5 py-0.5 rounded-full text-[9px] font-semibold border bg-cafe-success/10 text-cafe-success border-cafe-success/30">{{ $vLabel }}</span>
+                                    @endforeach
+                                </div>
                             </x-responsive-table.field>
                         @endif
                     </x-slot:fields>
@@ -683,7 +696,7 @@
                                 <a href="{{ route('admin.catalog.menu.edit', $menu->id) }}" class="p-2 rounded-full hover:bg-cafe-beige/60 text-cafe-brown hover:text-cafe-dark inline-flex items-center justify-center" title="Edit">
                                     <i data-lucide="edit" class="w-4 h-4"></i>
                                 </a>
-                                <button onclick="openDeleteMenuModal({{ $menu->id }}, '{{ addslashes($menu->name) }}')" class="p-2 rounded-full hover:bg-cafe-danger/10 text-cafe-danger" title="Hapus">
+                                <button onclick="openDeleteMenuModal({{ $menu->id }}, '{{ addslashes($menu->trashed() ? $menu->name : $menu->catalogDisplayName()) }}')" class="p-2 rounded-full hover:bg-cafe-danger/10 text-cafe-danger" title="Hapus">
                                     <i data-lucide="trash-2" class="w-4 h-4"></i>
                                 </button>
                             @endif
@@ -697,11 +710,17 @@
                                 <img src="{{ $menu->image }}" alt="{{ $menu->name }}" class="w-11 h-11 rounded-xl object-cover bg-cafe-beige shrink-0 shadow-xs"
                                      onerror="this.onerror=null; this.src='{{ asset('images/logo.png') }}'; this.classList.add('p-1', 'object-contain', 'opacity-50');">
                                 <div>
-                                    <p class="font-semibold text-cafe-dark text-xs">{{ $menu->name }}</p>
+                                    @php
+                                        $tableName = $menu->trashed() ? $menu->name : $menu->catalogDisplayName();
+                                        $tableVariants = $menu->trashed() ? (filled($menu->variant_label) ? [$menu->variant_label] : []) : $menu->variantLabels();
+                                    @endphp
+                                    <p class="font-semibold text-cafe-dark text-xs">{{ $tableName }}</p>
                                     <p class="text-[11px] text-cafe-muted line-clamp-1 max-w-xs">{{ $menu->description }}</p>
-                                    @if($menu->variant_label)
+                                    @if(count($tableVariants) > 0)
                                         <div class="flex flex-wrap gap-1 mt-1">
-                                            <span class="px-1.5 py-0.5 rounded-full text-[9px] font-semibold border bg-cafe-success/10 text-cafe-success border-cafe-success/30">{{ $menu->variant_label }}</span>
+                                            @foreach($tableVariants as $vLabel)
+                                                <span class="px-1.5 py-0.5 rounded-full text-[9px] font-semibold border bg-cafe-success/10 text-cafe-success border-cafe-success/30">{{ $vLabel }}</span>
+                                            @endforeach
                                         </div>
                                     @endif
                                 </div>
@@ -752,7 +771,7 @@
                                     <a href="{{ route('admin.catalog.menu.edit', $menu->id) }}" class="p-1.5 rounded-full hover:bg-cafe-beige/60 text-cafe-brown hover:text-cafe-dark inline-flex items-center justify-center" title="Edit">
                                         <i data-lucide="edit" class="w-3.5 h-3.5"></i>
                                     </a>
-                                    <button onclick="openDeleteMenuModal({{ $menu->id }}, '{{ addslashes($menu->name) }}')" class="p-1.5 rounded-full hover:bg-cafe-danger/10 text-cafe-danger" title="Hapus">
+                                    <button onclick="openDeleteMenuModal({{ $menu->id }}, '{{ addslashes($tableName) }}')" class="p-1.5 rounded-full hover:bg-cafe-danger/10 text-cafe-danger" title="Hapus">
                                         <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                                     </button>
                                 @endif

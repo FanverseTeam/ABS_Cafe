@@ -76,7 +76,7 @@ class DailyFavoriteMenuTest extends TestCase
         $this->assertFalse($favorites->contains('id', $menuHabis->id));
     }
 
-    public function test_favorites_bypass_cache_during_testing_environment(): void
+    public function test_favorites_are_cached_with_daily_key(): void
     {
         $category = Category::factory()->create();
         Menu::factory()->count(3)->for($category)->create(['is_available' => true]);
@@ -86,7 +86,7 @@ class DailyFavoriteMenuTest extends TestCase
 
         $favorites = FavoriteMenuService::getDailyTopFavorites(3);
         $this->assertCount(3, $favorites);
-        $this->assertFalse(Cache::has($cacheKey));
+        $this->assertTrue(Cache::has($cacheKey));
     }
 
     public function test_get_daily_top_favorites_recovers_gracefully_from_incomplete_class_in_cache(): void

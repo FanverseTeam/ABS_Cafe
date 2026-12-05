@@ -98,22 +98,23 @@
                     </div>
 
                     <!-- Harga Jual -->
-                    <div class="space-y-1">
+                    <div class="space-y-1" id="base-price-wrapper">
                         <label class="font-semibold text-cafe-dark block text-xs">
-                            Harga Jual Dasar (Rp) <span class="text-cafe-danger">*</span>
+                            Harga Jual Dasar (Rp) <span class="text-cafe-danger" id="base-price-required">*</span>
                         </label>
                         <div class="relative">
                             <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-cafe-muted">Rp</span>
                             <input type="number"
                                    name="price"
+                                   id="base-price-input"
                                    value="{{ old('price', 20000) }}"
                                    required
                                    min="0"
                                    step="500"
                                    placeholder="20000"
-                                   class="w-full bg-[#F2F5E2] focus:bg-beige text-xs sm:text-sm text-cafe-dark pl-10 pr-3.5 py-2.5 sm:py-3 rounded-xl border border-cafe-beige focus:border-cafe-gold focus:ring-1 focus:ring-cafe-gold/40 focus:outline-none transition-all shadow-sm">
+                                   class="w-full bg-[#F2F5E2] focus:bg-beige text-xs sm:text-sm text-cafe-dark pl-10 pr-3.5 py-2.5 sm:py-3 rounded-xl border border-cafe-beige focus:border-cafe-gold focus:ring-1 focus:ring-cafe-gold/40 focus:outline-none transition-all shadow-sm disabled:opacity-60 disabled:cursor-not-allowed disabled:bg-[#E3DEA4]/40">
                         </div>
-                        <p class="text-[10px] text-cafe-muted">Jika memiliki varian, harga menu akan otomatis mengikuti harga varian terendah.</p>
+                        <p id="base-price-helper" class="text-[10px] text-cafe-muted">Dipakai jika menu tidak memiliki varian. Jika menambah varian di bawah, harga dasar otomatis dinonaktifkan.</p>
                     </div>
 
                     <!-- Deskripsi -->

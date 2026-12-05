@@ -145,6 +145,7 @@ class CustomerOrderFlowTest extends TestCase
     {
         $kasir = User::factory()->kasir()->create();
         $this->actingAs($kasir);
+        $this->openShift();
 
         $menu = Menu::factory()->create(['name' => 'Latte', 'price' => 25000, 'is_available' => true]);
 

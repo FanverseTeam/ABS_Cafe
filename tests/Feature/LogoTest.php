@@ -61,17 +61,25 @@ class LogoTest extends TestCase
     {
         $this->get('/login')
             ->assertOk()
+            ->assertSee('Masuk');
+    }
+
+    public function test_logo_component_renders_on_staf_landing_page(): void
+    {
+        $this->get('/staf')
+            ->assertOk()
             ->assertSee('abs-cafe-logo', false)
             ->assertSee('alt="ABS Cafe"', false)
             ->assertSee('images/logo.png', false)
-            ->assertSee('Masuk');
+            ->assertSee('images/logo-badge.png', false)
+            ->assertSee('background-color:#290024', false);
     }
 
     public function test_missing_configured_logo_falls_back_to_canonical_logo(): void
     {
         CafeSetting::set('cafe_logo', 'images/logo-yang-tidak-ada.png');
 
-        $this->get('/login')
+        $this->get('/staf')
             ->assertOk()
             ->assertSee('images/logo.png', false)
             ->assertDontSee('images/logo-yang-tidak-ada.png', false);
@@ -81,7 +89,7 @@ class LogoTest extends TestCase
     {
         CafeSetting::set('cafe_logo', 'images/logo-badge.png');
 
-        $this->get('/login')
+        $this->get('/staf')
             ->assertOk()
             ->assertSee('src="'.asset('images/logo-badge.png').'"', false);
     }
@@ -110,10 +118,23 @@ class LogoTest extends TestCase
     public function test_logo_component_renders_on_payment_receipt(): void
     {
         $this->actingAsKasir();
+        $this->openShift();
 
         $order = Order::factory()->paid()->create();
 
         $this->get(route('kasir.payments.receipt', $order))
+            ->assertOk()
+            ->assertSee('abs-cafe-logo', false)
+            ->assertSee('alt="ABS Cafe"', false)
+            ->assertSee('background-color:#000000', false);
+    }
+
+    public function test_logo_component_renders_on_shift_receipt(): void
+    {
+        $this->actingAsKasir();
+        $shift = $this->openShift();
+
+        $this->get(route('kasir.shift.receipt', $shift))
             ->assertOk()
             ->assertSee('abs-cafe-logo', false)
             ->assertSee('alt="ABS Cafe"', false)
@@ -151,7 +172,7 @@ class LogoTest extends TestCase
             ->get(route('admin.website.index'))
             ->assertOk()
             ->assertSee('name="cafe_logo"', false)
-            ->assertSee('images/logo.png', false)
+            ->assertSee('value="images/logo.png"', false)
             ->assertSee('abs-cafe-logo', false);
     }
 }

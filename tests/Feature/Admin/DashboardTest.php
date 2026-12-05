@@ -67,8 +67,6 @@ class DashboardTest extends TestCase
         User::factory()->inactive()->create();
         Table::factory()->count(3)->create();
 
-        $expectedActiveStaffCount = User::where('status', 'aktif')->count() + 1;
-
         $this->actingAsAdmin();
 
         $this->get('/admin')
@@ -76,11 +74,11 @@ class DashboardTest extends TestCase
             ->assertViewHas('totalMenus', 2)
             ->assertViewHas('menuHabisCount', 1)
             ->assertViewHas('activePromoCount', 1)
-            ->assertViewHas('activeStaffCount', $expectedActiveStaffCount)
+            ->assertViewHas('activeStaffCount', 3)
             ->assertViewHas('totalTables', 3);
     }
 
-    public function test_dashboard_shows_top_three_bestseller_menus(): void
+    public function test_dashboard_shows_top_five_bestseller_menus(): void
     {
         $this->requireLegacyAdminDisabled();
 
@@ -96,11 +94,11 @@ class DashboardTest extends TestCase
         $response = $this->actingAsAdmin()->get('/admin');
 
         $response->assertOk()
-            ->assertSee('3 Menu Terlaris (Bestseller)')
+            ->assertSee('5 Menu Bestseller')
             ->assertSee('Kopi Mantap 6')
-            ->assertSee('Kopi Mantap 4');
+            ->assertSee('Kopi Mantap 2');
 
-        $this->assertCount(3, $response->viewData('bestSellerMenus'));
+        $this->assertCount(5, $response->viewData('bestSellerMenus'));
     }
 
     public function test_dashboard_links_to_active_admin_pages_only_when_switch_is_off(): void

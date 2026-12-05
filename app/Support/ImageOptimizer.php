@@ -227,42 +227,6 @@ class ImageOptimizer
     }
 
     /**
-     * Pastikan memori PHP cukup untuk mendekode foto lewat GD.
-     * Foto kamera beresolusi sangat besar bisa menghabiskan memori (fatal error 500
-     * yang tidak bisa ditangkap try/catch). Jika memori tidak cukup, foto disimpan apa adanya.
-     */
-    protected static function hasEnoughMemory(?string $path): bool
-    {
-        if (! $path || ! is_file($path)) {
-            return false;
-        }
-
-        $info = @getimagesize($path);
-        if (! $info || empty($info[0]) || empty($info[1])) {
-            // Format tidak dikenali getimagesize (mis. AVIF/HEIC) - biarkan loader GD yang memutuskan.
-            return true;
-        }
-
-        // Perkiraan kebutuhan: sumber (RGBA) + kanvas tujuan + ruang kerja.
-        $needed = (int) ($info[0] * $info[1] * 4 * 2.2) + 16 * 1024 * 1024;
-
-        $limit = self::memoryLimitBytes();
-        if ($limit === -1) {
-            return true;
-        }
-
-        if ($needed > $limit - memory_get_usage(true)) {
-            @ini_set('memory_limit', '1024M');
-            $limit = self::memoryLimitBytes();
-            if ($limit === -1) {
-                return true;
-            }
-        }
-
-        return $needed <= $limit - memory_get_usage(true);
-    }
-
-    /**
      * Crop an already-saved raster image file centered to 1:1 in place when GD is available.
      */
     public static function cropSquareFileInPlace(string $filePath): void
@@ -328,6 +292,42 @@ class ImageOptimizer
         } catch (\Throwable $e) {
             Log::warning('ImageOptimizer cropSquareFileInPlace gagal: '.$e->getMessage());
         }
+    }
+
+    /**
+     * Pastikan memori PHP cukup untuk mendekode foto lewat GD.
+     * Foto kamera beresolusi sangat besar bisa menghabiskan memori (fatal error 500
+     * yang tidak bisa ditangkap try/catch). Jika memori tidak cukup, foto disimpan apa adanya.
+     */
+    protected static function hasEnoughMemory(?string $path): bool
+    {
+        if (! $path || ! is_file($path)) {
+            return false;
+        }
+
+        $info = @getimagesize($path);
+        if (! $info || empty($info[0]) || empty($info[1])) {
+            // Format tidak dikenali getimagesize (mis. AVIF/HEIC) - biarkan loader GD yang memutuskan.
+            return true;
+        }
+
+        // Perkiraan kebutuhan: sumber (RGBA) + kanvas tujuan + ruang kerja.
+        $needed = (int) ($info[0] * $info[1] * 4 * 2.2) + 16 * 1024 * 1024;
+
+        $limit = self::memoryLimitBytes();
+        if ($limit === -1) {
+            return true;
+        }
+
+        if ($needed > $limit - memory_get_usage(true)) {
+            @ini_set('memory_limit', '1024M');
+            $limit = self::memoryLimitBytes();
+            if ($limit === -1) {
+                return true;
+            }
+        }
+
+        return $needed <= $limit - memory_get_usage(true);
     }
 
     protected static function memoryLimitBytes(): int

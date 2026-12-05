@@ -84,10 +84,17 @@ class AccessControlTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_kasir_can_access_pos_page(): void
+    public function test_kasir_transaction_routes_require_active_shift(): void
     {
         $kasir = User::factory()->kasir()->create();
 
-        $this->actingAs($kasir)->get('/kasir/pos')->assertOk();
+        $this->actingAs($kasir)->get('/kasir/pos')->assertRedirect(route('kasir.shift.open'));
+    }
+
+    public function test_kasir_can_open_shift_page_without_active_shift(): void
+    {
+        $kasir = User::factory()->kasir()->create();
+
+        $this->actingAs($kasir)->get('/kasir/shift/buka')->assertOk();
     }
 }

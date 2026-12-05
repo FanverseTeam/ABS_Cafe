@@ -260,6 +260,7 @@ class LandingData
                 'hero_cup' => self::resolvePhoto('hero_cup'),
                 'tentang' => self::resolvePhoto('tentang'),
                 'suasana' => self::resolvePhoto('suasana'),
+                'reservasi' => self::resolvePhoto('reservasi'),
             ],
         ];
     }
@@ -338,7 +339,10 @@ class LandingData
         }
 
         // 2. Gunakan URL langsung dari config
-        $remoteUrl = $slotConfig['url'] ?? '';
+        $remoteUrl = (string) ($slotConfig['url'] ?? '');
+        if ($remoteUrl !== '' && str_starts_with($remoteUrl, '/')) {
+            $remoteUrl = asset(ltrim($remoteUrl, '/'));
+        }
 
         return [
             'src' => $remoteUrl,

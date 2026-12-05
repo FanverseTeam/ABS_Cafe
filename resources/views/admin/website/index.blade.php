@@ -562,6 +562,87 @@
                 </div>
             </div>
 
+            <!-- BAGIAN 1c: FOTO BANNER HALAMAN RESERVASI MEJA -->
+            @php
+                $reservasiSlot = $landingPhotos['reservasi'] ?? [
+                    'src' => asset('images/landing-bg-768.webp'),
+                    'is_local' => false,
+                    'suggested_size' => '1600x700 (16:9 / 21:9)',
+                ];
+            @endphp
+            <div class="bg-cafe-card rounded-2xl p-6 sm:p-8 shadow-soft border border-cafe-beige/40">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-cafe-beige/40 pb-4 mb-6">
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h4 class="font-serif font-bold text-base text-cafe-dark">Foto Halaman Reservasi Meja</h4>
+                            @if(!empty($reservasiSlot['is_local']))
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                    Foto Custom
+                                </span>
+                            @else
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 border border-amber-200">
+                                    Foto Default
+                                </span>
+                            @endif
+                        </div>
+                        <p class="text-xs text-cafe-muted mt-0.5">Gambar banner yang tampil di bagian atas halaman Reservasi Meja (<code class="text-[11px]">/reservasi</code>). Mendukung semua ukuran file &amp; rasio.</p>
+                    </div>
+
+                    @if(!empty($reservasiSlot['is_local']))
+                        <form action="{{ route('admin.website.landing.photo.delete', 'reservasi') }}" method="POST" data-cafe-confirm data-cafe-confirm-title="Reset Foto Halaman Reservasi?" data-cafe-confirm-message="Foto banner halaman reservasi akan dikembalikan ke gambar bawaan sistem." data-cafe-confirm-accept="Ya, Reset" data-cafe-confirm-variant="danger" class="shrink-0">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-50 border border-rose-200 text-rose-700 hover:bg-rose-100 text-[11px] font-semibold transition-colors">
+                                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                                <span>Reset ke Foto Default</span>
+                            </button>
+                        </form>
+                    @endif
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <div class="lg:col-span-7">
+                        <div class="relative w-full aspect-[16/9] sm:aspect-[21/9] rounded-xl overflow-hidden border border-cafe-beige bg-[#290024] shadow-inner flex items-center justify-center">
+                            @if(!empty($reservasiSlot['src']))
+                                <img id="landing-slot-img-reservasi"
+                                     src="{{ $reservasiSlot['src'] }}"
+                                     alt="Banner Halaman Reservasi Meja"
+                                     class="w-full h-full object-cover"
+                                     onerror="this.style.display='none'">
+                            @else
+                                <span id="landing-slot-empty-reservasi" class="text-[11px] text-cafe-cream/60">Belum ada foto</span>
+                                <img id="landing-slot-img-reservasi" src="" class="w-full h-full object-cover hidden" alt="Banner Halaman Reservasi Meja">
+                            @endif
+                        </div>
+                        <div class="mt-2 text-[10px] text-cafe-muted">
+                            Rekomendasi ukuran: <span class="font-medium text-cafe-dark">{{ $reservasiSlot['suggested_size'] ?? '1600x700 (16:9 / 21:9)' }}</span>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5">
+                        <form action="{{ route('admin.website.landing.photo') }}" method="POST" enctype="multipart/form-data" class="rounded-xl border border-cafe-beige/60 bg-[#F2F5E2]/40 p-4 space-y-3">
+                            @csrf
+                            <input type="hidden" name="slot" value="reservasi">
+                            <div>
+                                <label for="landing-slot-input-reservasi" class="block text-xs font-semibold text-cafe-dark mb-1">Upload Gambar Halaman Reservasi</label>
+                                <p class="text-[11px] text-cafe-muted">Semua format gambar didukung (JPG, PNG, WebP, HEIC, dll) tanpa batas ukuran.</p>
+                            </div>
+                            <input type="file"
+                                   name="photo"
+                                   id="landing-slot-input-reservasi"
+                                   accept="*/*"
+                                   onchange="previewLandingSlot(this, 'reservasi')"
+                                   required
+                                   class="block w-full text-[11px] text-cafe-muted file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-[11px] file:font-semibold file:bg-cafe-dark file:text-cafe-cream hover:file:bg-cafe-brown cursor-pointer bg-white/70 rounded-xl border border-cafe-beige p-1">
+                            <button type="submit" class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#D4954D] hover:bg-[#c2843e] text-[#290024] font-bold text-xs transition-all active:scale-95 shadow-xs cursor-pointer">
+                                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                                <span>Upload Foto Reservasi</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
             <!-- BAGIAN 2: KELOLA TEKS KONTEN LANDING PAGE -->
             <div class="bg-cafe-card rounded-2xl p-6 sm:p-8 shadow-soft border border-cafe-beige/40">
                 <div class="border-b border-cafe-beige/40 pb-4 mb-6">

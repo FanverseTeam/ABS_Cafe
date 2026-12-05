@@ -344,7 +344,13 @@ INSERT INTO `menu` (`id`, `merged_into_menu_id`, `category_id`, `name`, `variant
 (129, NULL, 14, 'Nasi Briyani', NULL, NULL, 30000.00, 'Nasi basmati bumbu briyani kaya rempah khas Timur Tengah dengan daging empuk. (Pre-order H-1, minimal order 3 porsi)', 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=500&auto=format&fit=crop&q=80', 1, 1, 0, '2026-10-15 14:06:21', '2026-10-15 14:06:21', NULL),
 (130, NULL, 14, 'Nasi Kabuli', NULL, NULL, 30000.00, 'Nasi kabuli gurih beraroma kapulaga dan kismis disajikan dengan daging lezat. (Pre-order H-1, minimal order 3 porsi)', 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=500&auto=format&fit=crop&q=80', 1, 1, 0, '2026-10-15 14:06:21', '2026-10-15 14:06:21', NULL),
 (131, NULL, 14, 'Nasi Khabsah', NULL, NULL, 30000.00, 'Nasi khabsah tradisional Arab Saudi berbumbu tomat, rempah khas, dan daging gurih. (Pre-order H-1, minimal order 3 porsi)', 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=500&auto=format&fit=crop&q=80', 1, 0, 0, '2026-10-15 14:06:21', '2026-10-15 14:06:21', NULL),
-(132, NULL, 14, 'Nasi Mandhi', NULL, NULL, 30000.00, 'Nasi mandhi khas Yaman beraroma asap harum dengan daging empuk lembut istimewa. (Pre-order H-1, minimal order 3 porsi)', 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=500&auto=format&fit=crop&q=80', 1, 1, 0, '2026-10-15 14:06:21', '2026-10-15 14:06:21', NULL);
+(132, NULL, 14, 'Nasi Mandhi', NULL, NULL, 30000.00, 'Nasi mandhi khas Yaman beraroma asap harum dengan daging empuk lembut istimewa. (Pre-order H-1, minimal order 3 porsi)', 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=500&auto=format&fit=crop&q=80', 1, 1, 0, '2026-10-15 14:06:21', '2026-10-15 14:06:21', NULL),
+(133, NULL, 1, 'p', NULL, NULL, 20000.00, 'maka', '/storage/menus/p-1795933291-Bo7ag5.png', 1, 0, 0, '2026-11-29 06:21:31', '2026-11-29 06:21:31', NULL),
+(134, NULL, 1, 'Caramel', NULL, NULL, 20000.00, NULL, '/storage/menus/caramel-1795933347-F9zTjT.jpeg', 1, 0, 0, '2026-11-29 06:22:27', '2026-11-29 06:22:27', NULL),
+(135, NULL, 14, 'Nasi Test', NULL, NULL, 20000.00, NULL, '/storage/menus/nasi-test-1796014737-uQ3pkm.jpeg', 1, 0, 0, '2026-11-30 04:58:57', '2026-11-30 04:58:58', NULL),
+(136, NULL, 1, 'Choco mint', NULL, NULL, 20000.00, 'sekli', '/storage/menus/choco-mint-1796020028-1JLGH6.jpg', 1, 0, 0, '2026-11-30 06:27:08', '2026-11-30 06:27:08', NULL),
+(137, NULL, 1, 'Es kopi arab', NULL, NULL, 20000.00, NULL, '/storage/menus/es-kopi-arab-1796021675-CiEbLB.jpg', 1, 0, 0, '2026-11-30 06:54:35', '2026-11-30 06:54:35', NULL),
+(138, NULL, 5, 'Jas Jus', NULL, NULL, 20000.00, NULL, '/storage/menus/jas-jus-1796088299-kxcbsn.jpg', 1, 0, 0, '2026-12-01 01:24:59', '2026-12-01 01:25:55', '2026-12-01 01:25:55');
 
 -- --------------------------------------------------------
 
@@ -936,7 +942,7 @@ ALTER TABLE `meja`
 -- AUTO_INCREMENT for table `menu`
 --
 ALTER TABLE `menu`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=133;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=139;
 
 --
 -- AUTO_INCREMENT for table `metode_bayar`

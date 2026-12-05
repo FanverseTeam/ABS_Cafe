@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\HeicConverter;
 use App\Support\ImageOptimizer;
 use App\Support\LogsActivity;
 use App\Support\PublicStorage;
@@ -13,6 +14,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 
 class Menu extends Model
 {
@@ -115,7 +118,7 @@ class Menu extends Model
             return $value;
         }
 
-        if (str_starts_with($value, '/storage/') || str_starts_with($value, 'storage/')) {
+        if (str_starts_with($value, '/images/') || str_starts_with($value, 'images/') || str_starts_with($value, '/storage/') || str_starts_with($value, 'storage/')) {
             return asset(ltrim($value, '/'));
         }
 
@@ -143,23 +146,38 @@ class Menu extends Model
     }
 
     /**
-     * Upload and attach a new photo file, deleting any previously uploaded local file.
-     * Automatically converts to JPG/PNG, scales to max 1600px, and optimizes without quality loss.
-     * Returns the stored relative URL (e.g. '/storage/menus/...').
+     * Upload foto menu dengan logika yang sama seperti upload foto landing page:
+     * konversi HEIC (bila ada), pindahkan langsung ke public/images/menus, lalu
+     * auto-crop 1:1 di tempat bila ekstensi GD tersedia.
      */
     public function updateImageFile(UploadedFile $file): string
     {
         $this->deleteImageFile();
 
-        $url = ImageOptimizer::optimizeAndStore($file, $this->name, 'menus', true);
+        $converted = HeicConverter::convertUploadedFile($file);
+        $rawExt = preg_replace('/[^a-z0-9]/i', '', (string) $converted->getClientOriginalExtension());
+        $extension = strtolower($rawExt ?: 'jpg');
+        $slug = Str::slug($this->name) ?: 'menu';
+        $filename = $slug.'_'.time().'_'.substr(md5(uniqid('', true)), 0, 8).'.'.$extension;
 
+        $targetDir = public_path('images/menus');
+        if (! File::isDirectory($targetDir)) {
+            File::makeDirectory($targetDir, 0755, true);
+        }
+
+        $destinationPath = $targetDir.DIRECTORY_SEPARATOR.$filename;
+        $converted->move($targetDir, $filename);
+
+        ImageOptimizer::cropSquareFileInPlace($destinationPath);
+
+        $url = '/images/menus/'.$filename;
         $this->attributes['image'] = $url;
 
         return $url;
     }
 
     /**
-     * Delete the uploaded image file from public storage if it is a local file.
+     * Delete the uploaded image file from public/images/menus or legacy public storage.
      */
     public function deleteImageFile(): void
     {
@@ -168,10 +186,36 @@ class Menu extends Model
             return;
         }
 
+        $publicPath = self::extractPublicImagePath($currentImage);
+        if ($publicPath) {
+            $fullPublicPath = public_path($publicPath);
+            if (File::isFile($fullPublicPath)) {
+                File::delete($fullPublicPath);
+            }
+
+            return;
+        }
+
         $relativePath = self::extractStoragePath($currentImage);
         if ($relativePath && PublicStorage::exists($relativePath)) {
             PublicStorage::delete($relativePath);
         }
+    }
+
+    /**
+     * Extract public-relative path (e.g. 'images/menus/file.jpg') from a stored image URL/path.
+     */
+    public static function extractPublicImagePath(?string $imageUrl): ?string
+    {
+        if (! $imageUrl) {
+            return null;
+        }
+
+        if (preg_match('#(?:/|^)(images/menus/[^?\#]+)#', $imageUrl, $m)) {
+            return $m[1];
+        }
+
+        return null;
     }
 
     /**
@@ -250,6 +294,38 @@ class Menu extends Model
         }
 
         return trim((string) preg_replace('/\s*\([^)]*\)\s*$/', '', $this->name));
+    }
+
+    /**
+     * Display name for catalog cards/tables: uses the group base name when
+     * multiple variants exist in the same variant_group.
+     */
+    public function catalogDisplayName(): string
+    {
+        if ($this->hasVariantGroup() && $this->groupSiblings()->count() > 1) {
+            return $this->variantBaseName();
+        }
+
+        return $this->name;
+    }
+
+    /**
+     * All variant labels belonging to this menu or its variant group.
+     *
+     * @return array<int, string>
+     */
+    public function variantLabels(): array
+    {
+        if ($this->hasVariantGroup()) {
+            return $this->groupSiblings()
+                ->pluck('variant_label')
+                ->filter(fn ($label) => filled($label))
+                ->unique()
+                ->values()
+                ->all();
+        }
+
+        return filled($this->variant_label) ? [$this->variant_label] : [];
     }
 
     // ─── Scopes ────────────────────────────────────────────────────────────

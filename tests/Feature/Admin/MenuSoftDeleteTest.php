@@ -86,6 +86,7 @@ class MenuSoftDeleteTest extends TestCase
         $trashedMenu->delete();
 
         $this->actingAsKasir();
+        $this->openShift();
 
         $response = $this->get('/kasir/pos');
         $response->assertOk();

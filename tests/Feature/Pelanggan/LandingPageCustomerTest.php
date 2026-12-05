@@ -69,11 +69,12 @@ class LandingPageCustomerTest extends TestCase
         $reservasiResponse->assertSee(route('pelanggan.beranda'));
     }
 
-    public function test_staf_route_redirects_guests_to_login(): void
+    public function test_staf_route_remains_active_and_renders_splash(): void
     {
-        $this->get(route('staf.landing'))
-            ->assertRedirect(route('login'))
-            ->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+        $response = $this->get(route('staf.landing'));
+        $response->assertOk();
+        $response->assertSee('Selamat datang di');
+        $response->assertSee('ABS Cafe');
     }
 
     public function test_landing_page_reflects_settings_changes_and_falls_back_when_empty(): void
@@ -183,13 +184,11 @@ class LandingPageCustomerTest extends TestCase
 
     public function test_staf_pages_have_noindex_header(): void
     {
-        $this->get(route('staf.landing'))
-            ->assertRedirect(route('login'))
-            ->assertHeader('X-Robots-Tag', 'noindex, nofollow');
-
-        $this->get(route('login'))
-            ->assertOk()
-            ->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+        foreach ([route('staf.landing'), route('login')] as $url) {
+            $this->get($url)
+                ->assertOk()
+                ->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+        }
     }
 
     public function test_robots_txt_disallows_staf_paths(): void
