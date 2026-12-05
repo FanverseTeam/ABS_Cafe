@@ -8,12 +8,25 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * Model untuk merepresentasikan sesi shift kasir beserta ringkasan kas dan transaksi.
+ */
 class CashShift extends Model
 {
     use HasFactory;
 
+    /**
+     * Nama tabel database yang digunakan oleh model ini.
+     *
+     * @var string
+     */
     protected $table = 'shift';
 
+    /**
+     * Daftar atribut yang dapat diisi secara massal (mass assignment).
+     *
+     * @var list<string>
+     */
     protected $fillable = [
         'user_id',
         'opened_at',
@@ -30,6 +43,11 @@ class CashShift extends Model
         'notes',
     ];
 
+    /**
+     * Konversi tipe data atribut model secara otomatis.
+     *
+     * @var array<string, string>
+     */
     protected $casts = [
         'opened_at' => 'datetime',
         'closed_at' => 'datetime',
@@ -42,31 +60,49 @@ class CashShift extends Model
         'is_auto_closed' => 'boolean',
     ];
 
+    /**
+     * Relasi ke pengguna (kasir) yang membuka dan menjalankan shift ini.
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * Relasi ke seluruh pesanan yang diproses selama shift berlangsung.
+     */
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class, 'cash_shift_id');
     }
 
+    /**
+     * Relasi ke catatan pergerakan kas masuk dan keluar pada shift ini.
+     */
     public function cashMovements(): HasMany
     {
         return $this->hasMany(CashMovement::class, 'shift_id');
     }
 
+    /**
+     * Relasi ke catatan penyesuaian saldo kas pada shift ini.
+     */
     public function adjustments(): HasMany
     {
         return $this->hasMany(CashAdjustment::class, 'shift_id');
     }
 
+    /**
+     * Relasi ke seluruh catatan kas (masuk, keluar, maupun penyesuaian) pada shift ini.
+     */
     public function kas(): HasMany
     {
         return $this->hasMany(Kas::class, 'shift_id');
     }
 
+    /**
+     * Menghasilkan label durasi shift dalam format jam dan menit yang mudah dibaca.
+     */
     public function durationLabel(): string
     {
         if (! $this->opened_at || ! $this->closed_at) {
@@ -81,6 +117,8 @@ class CashShift extends Model
     }
 
     /**
+     * Mengembalikan label dan warna badge untuk status shift saat ini.
+     *
      * @return array{label: string, color: string}
      */
     public function statusBadge(): array
@@ -91,12 +129,15 @@ class CashShift extends Model
     }
 
     /**
+     * Mengembalikan label dan warna badge berdasarkan selisih kas akhir shift.
+     *
      * @return array{label: string, color: string}
      */
     public function differenceBadge(): array
     {
         $diff = (float) $this->cash_difference;
 
+        // Toleransi selisih kurang dari 1 dianggap sesuai
         if (abs($diff) < 1) {
             return ['label' => 'Sesuai', 'color' => 'success'];
         }
@@ -106,6 +147,12 @@ class CashShift extends Model
             : ['label' => 'Kurang', 'color' => 'danger'];
     }
 
+    /**
+     * Query scope untuk memfilter shift yang dibuka dalam rentang waktu tertentu.
+     *
+     * @param  \Illuminate\Database\Eloquent\Builder<\App\Models\CashShift>  $query
+     * @return \Illuminate\Database\Eloquent\Builder<\App\Models\CashShift>
+     */
     public function scopeInPeriod($query, Carbon $start, Carbon $end)
     {
         return $query->whereBetween('opened_at', [$start, $end]);

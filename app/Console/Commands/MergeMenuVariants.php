@@ -8,12 +8,22 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
+/**
+ * Perintah Artisan untuk mendeteksi, menggabungkan, atau membatalkan penggabungan menu varian Hot/Ice.
+ *
+ * Mendukung mode simulasi (`--dry-run` bawaan), eksekusi langsung (`--apply`),
+ * serta rollback sebagian (`--rollback`) maupun seluruhnya (`--rollback-all`).
+ */
 #[Signature('menu:merge-variants {--dry-run : Tampilkan rencana tanpa mengubah data} {--apply : Jalankan penggabungan sungguhan} {--rollback= : ID menu induk yang akan dibatalkan} {--rollback-all : Batalkan semua penggabungan}')]
 #[Description('Deteksi dan gabungkan menu Hot/Ice menjadi satu menu dengan varian')]
 class MergeMenuVariants extends Command
 {
+    /**
+     * Menjalankan analisis, penggabungan varian menu, atau rollback sesuai opsi CLI.
+     */
     public function handle(MenuMergeService $merge): int
     {
+        // Jalankan mode rollback jika opsi --rollback atau --rollback-all diberikan
         if ($this->option('rollback') || $this->option('rollback-all')) {
             return $this->rollback($merge);
         }
@@ -28,6 +38,7 @@ class MergeMenuVariants extends Command
         $this->line('Grup siap digabung: <info>'.count($analysis['groups']).'</info>');
         $this->line('Kasus dilewati/meragukan: <comment>'.count($analysis['ambiguous']).'</comment>');
 
+        // Berhenti di mode dry-run bila --apply tidak disertakan
         if (! $this->option('apply')) {
             $this->newLine();
             $this->comment('Mode dry-run. Tidak ada data yang diubah. Jalankan dengan --apply setelah menyetujui laporan ini.');
@@ -53,6 +64,8 @@ class MergeMenuVariants extends Command
     }
 
     /**
+     * Menampilkan tabel rencana penggabungan grup menu yang lolos aturan.
+     *
      * @param  array<int, array<string, mixed>>  $groups
      */
     private function renderGroups(array $groups): void
@@ -80,6 +93,8 @@ class MergeMenuVariants extends Command
     }
 
     /**
+     * Menampilkan daftar pasangan menu yang ambigu sehingga dilewati dari penggabungan otomatis.
+     *
      * @param  array<int, array<string, mixed>>  $ambiguous
      */
     private function renderAmbiguous(array $ambiguous): void
@@ -103,6 +118,8 @@ class MergeMenuVariants extends Command
     }
 
     /**
+     * Menampilkan saran penyatuan nama kategori yang mirip untuk ditinjau manual.
+     *
      * @param  array<int, array<string, mixed>>  $suggestions
      */
     private function renderCategorySuggestions(array $suggestions): void
@@ -123,8 +140,12 @@ class MergeMenuVariants extends Command
         );
     }
 
+    /**
+     * Memulihkan menu-menu lama dari satu menu induk atau seluruh hasil penggabungan.
+     */
     private function rollback(MenuMergeService $merge): int
     {
+        // Ambil seluruh menu induk yang memiliki anak gabungan, atau hanya satu ID tertentu
         $parents = $this->option('rollback-all')
             ? Menu::withTrashed()
                 ->whereIn('id', Menu::withTrashed()->whereNotNull('merged_into_menu_id')->pluck('merged_into_menu_id'))

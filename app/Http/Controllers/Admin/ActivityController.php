@@ -7,12 +7,19 @@ use App\Models\ActivityLog;
 use App\Models\User;
 use Illuminate\Http\Request;
 
+/**
+ * Controller untuk mengelola tampilan dan ekspor log aktivitas pada panel admin.
+ */
 class ActivityController extends Controller
 {
+    /**
+     * Menampilkan daftar log aktivitas dengan filter pencarian, kategori, dan pengguna.
+     */
     public function index(Request $request)
     {
         $query = ActivityLog::orderBy('created_at', 'desc');
 
+        // Filter berdasarkan kata kunci pada deskripsi aktivitas atau nama pengguna
         if ($request->filled('search')) {
             $search = $request->input('search');
             $query->where(function ($q) use ($search) {
@@ -21,10 +28,12 @@ class ActivityController extends Controller
             });
         }
 
+        // Filter berdasarkan kategori aktivitas jika bukan 'all'
         if ($request->filled('type') && $request->input('type') !== 'all') {
             $query->where('activity_type', $request->input('type'));
         }
 
+        // Filter berdasarkan nama pengguna jika bukan 'all'
         if ($request->filled('user') && $request->input('user') !== 'all') {
             $query->where('user_name', $request->input('user'));
         }
@@ -35,6 +44,9 @@ class ActivityController extends Controller
         return view('admin.activity.index', compact('logs', 'users'));
     }
 
+    /**
+     * Mengekspor seluruh log aktivitas ke dalam format file CSV (UTF-8 BOM).
+     */
     public function exportCsv(Request $request)
     {
         $fileName = 'Log_Aktivitas_ABS_Cafe_'.date('Ymd_His').'.csv';

@@ -7,9 +7,15 @@ use App\Models\Promo;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
+/**
+ * Pembangun struktur navigasi bawah (bottom navigation) mobile berdasarkan peran pengguna,
+ * lengkap dengan status aktif, badge jumlah data, dan URL tombol kembali.
+ */
 class MobileNavigation
 {
     /**
+     * Bangun daftar item navigasi mobile untuk peran pengguna yang sedang login.
+     *
      * @return array{
      *     items: array<int, array<string, mixed>>,
      *     hidden: bool
@@ -26,6 +32,7 @@ class MobileNavigation
         $configuration = config("mobile_navigation.roles.{$role}", []);
         $configuredItems = $configuration['items'] ?? [];
 
+        // Sisipkan item admin legacy ke menu 'more' jika feature flag legacy_admin aktif
         if ($role === 'admin' && config('features.legacy_admin')) {
             $legacyItems = $configuration['legacy_more_items'] ?? [];
 
@@ -58,6 +65,8 @@ class MobileNavigation
     }
 
     /**
+     * Ubah konfigurasi item navigasi (link atau dropdown 'more') menjadi struktur siap render.
+     *
      * @param  array<string, mixed>  $item
      * @return array<string, mixed>|null
      */
@@ -113,6 +122,8 @@ class MobileNavigation
     }
 
     /**
+     * Mengecek apakah rute saat ini cocok dengan salah satu pola rute aktif.
+     *
      * @param  array<int, string>  $patterns
      */
     private static function isActive(array $patterns): bool
@@ -126,6 +137,9 @@ class MobileNavigation
         return false;
     }
 
+    /**
+     * Menghitung angka badge notifikasi berdasarkan kunci metrik yang dikonfigurasi.
+     */
     private static function resolveBadge(?string $key): ?int
     {
         if ($key === null) {
@@ -156,6 +170,9 @@ class MobileNavigation
         return $count > 0 ? $count : null;
     }
 
+    /**
+     * Mengecek apakah navigasi bawah harus disembunyikan pada rute layar saat ini.
+     */
     private static function isHiddenOnCurrentScreen(): bool
     {
         foreach (config('mobile_navigation.hidden_on', []) as $pattern) {
@@ -167,6 +184,9 @@ class MobileNavigation
         return false;
     }
 
+    /**
+     * Mengembalikan URL tujuan tombol kembali untuk rute saat ini jika terdaftar di konfigurasi.
+     */
     public static function backUrlForCurrentRoute(): ?string
     {
         foreach (config('mobile_navigation.back_routes', []) as $pattern => $routeName) {

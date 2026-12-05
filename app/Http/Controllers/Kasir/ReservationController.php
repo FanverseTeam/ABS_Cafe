@@ -12,8 +12,14 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 
+/**
+ * Mengelola daftar, pembuatan, pembaruan, status, dan penghapusan reservasi meja di panel Kasir.
+ */
 class ReservationController extends Controller
 {
+    /**
+     * Menampilkan daftar reservasi berdasarkan tanggal dan status, beserta rekap jumlah per status.
+     */
     public function index(Request $request)
     {
         $date = $request->filled('date') ? $request->date('date') : today();
@@ -39,6 +45,7 @@ class ReservationController extends Controller
 
         $reservations = $query->orderBy('reservation_date')->orderBy('reservation_time')->get();
 
+        // Hitung jumlah reservasi per status pada tanggal terpilih
         $counts = [];
         foreach (array_keys(Reservation::STATUSES) as $s) {
             $counts[$s] = Reservation::where(function ($q) use ($dateStr) {
@@ -61,8 +68,12 @@ class ReservationController extends Controller
         return view('kasir.reservations.index', compact('reservations', 'tables', 'date', 'status', 'counts'));
     }
 
+    /**
+     * Menyimpan reservasi meja baru dari kasir setelah memeriksa kapasitas dan bentrok jadwal.
+     */
     public function store(Request $request)
     {
+        // Validasi data tamu, jumlah orang, tanggal/jam mulai-selesai, dan meja opsional
         $data = $request->validate([
             'customer_name' => 'required|string|max:100',
             'phone' => 'nullable|string|max:25',
@@ -75,6 +86,7 @@ class ReservationController extends Controller
             'notes' => 'nullable|string|max:500',
         ]);
 
+        // Gunakan tanggal mulai dan durasi default 2 jam jika waktu selesai tidak diisi
         if (empty($data['reservation_end_date'])) {
             $data['reservation_end_date'] = $data['reservation_date'];
         }
@@ -101,6 +113,9 @@ class ReservationController extends Controller
         return back()->with('success', "Reservasi {$reservation->code} berhasil dibuat.");
     }
 
+    /**
+     * Memperbarui detail reservasi meja yang sudah ada dengan validasi ulang bentrok jadwal.
+     */
     public function update(Request $request, Reservation $reservation)
     {
         $data = $request->validate([
@@ -129,12 +144,16 @@ class ReservationController extends Controller
         return back()->with('success', "Reservasi {$reservation->code} diperbarui.");
     }
 
+    /**
+     * Mengubah status reservasi dan menyinkronkan status meja terkait (terpakai/tersedia).
+     */
     public function status(Request $request, Reservation $reservation, ?Table $table = null)
     {
         $data = $request->validate([
             'status' => 'required|in:menunggu,dikonfirmasi,datang,selesai,batal,tidak_datang',
         ]);
 
+        // Bebaskan meja jika reservasi yang sudah datang dibatalkan atau tidak hadir
         if (in_array($data['status'], ['batal', 'tidak_datang'], true)) {
             if ($reservation->table_id && $reservation->status === 'datang') {
                 $this->freeTableIfIdle($reservation->table_id, $reservation->id);
@@ -162,6 +181,9 @@ class ReservationController extends Controller
         return back()->with('success', "Status reservasi {$reservation->code} diperbarui.");
     }
 
+    /**
+     * Menghapus data reservasi dari sistem.
+     */
     public function destroy(Reservation $reservation)
     {
         $code = $reservation->code;
@@ -233,6 +255,9 @@ class ReservationController extends Controller
         }
     }
 
+    /**
+     * Mengembalikan status meja menjadi tersedia apabila tidak ada pesanan aktif pada meja tersebut.
+     */
     private function freeTableIfIdle(?int $tableId, ?int $exceptReservationId = null): void
     {
         if (! $tableId) {

@@ -11,12 +11,23 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
+/**
+ * Layanan untuk memproses pencatatan pembayaran pesanan, memperbarui stok terjual menu,
+ * serta mencatat timeline dan log aktivitas transaksi.
+ */
 class PaymentService
 {
+    /**
+     * Inisialisasi PaymentService dengan dependensi OrderService.
+     */
     public function __construct(private readonly OrderService $orders) {}
 
     /**
+     * Catat pembayaran lunas untuk pesanan, hitung kembalian tunai, dan perbarui status pesanan.
+     *
      * @param  array{method: string, cash_received?: float, reference?: string|null}  $data
+     *
+     * @throws ValidationException
      */
     public function record(Order $order, User $cashier, array $data): Payment
     {
@@ -36,6 +47,7 @@ class PaymentService
         }
 
         return DB::transaction(function () use ($order, $cashier, $method, $total, $cashReceived, $data) {
+            // Kunci baris pesanan untuk mencegah pembayaran ganda secara bersamaan (race condition)
             $lockedOrder = Order::where('id', $order->id)->lockForUpdate()->firstOrFail();
             if ($lockedOrder->isCancelled()) {
                 throw ValidationException::withMessages(['payment' => 'Pesanan sudah dibatalkan.']);
@@ -81,6 +93,7 @@ class PaymentService
                 'cashier_name' => $penjagaName ?: ($lockedOrder->cashier_name ?: $cashier->name),
             ]);
 
+            // Tambahkan jumlah terjual (sold_count) pada setiap menu yang dipesan
             foreach ($lockedOrder->items as $item) {
                 if ($item->menu_id) {
                     Menu::where('id', $item->menu_id)->increment('sold_count', (int) $item->quantity);

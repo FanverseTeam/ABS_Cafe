@@ -9,8 +9,14 @@ use App\Models\Table;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
+/**
+ * Controller untuk mengelola data meja cafe beserta base URL QR pemesanan.
+ */
 class TableController extends Controller
 {
+    /**
+     * Menampilkan daftar meja yang diurutkan berdasarkan nomor dan membentuk base URL QR menu.
+     */
     public function index()
     {
         $tables = Table::orderBy('number', 'asc')->get();
@@ -18,12 +24,16 @@ class TableController extends Controller
         if (empty($rawHost)) {
             $rawHost = url('/');
         }
+        // Bersihkan trailing slash dan suffix /menu sebelum menambahkan /menu secara konsisten
         $rawHost = rtrim(preg_replace('~/menu$~i', '', rtrim($rawHost, '/')), '/');
         $orderBaseUrl = $rawHost.'/menu';
 
         return view('admin.tables.index', compact('tables', 'orderBaseUrl'));
     }
 
+    /**
+     * Menyimpan data meja baru setelah memvalidasi keunikan nomor meja.
+     */
     public function store(Request $request)
     {
         $request->validate([
@@ -53,6 +63,9 @@ class TableController extends Controller
         return back()->with('success', "Meja #{$table->number} berhasil ditambahkan!");
     }
 
+    /**
+     * Memperbarui informasi meja yang sudah ada.
+     */
     public function update(Request $request, $id)
     {
         $table = Table::findOrFail($id);
@@ -82,6 +95,9 @@ class TableController extends Controller
         return back()->with('success', "Meja #{$table->number} berhasil diperbarui.");
     }
 
+    /**
+     * Mengubah status meja (tersedia, terpakai, atau nonaktif).
+     */
     public function updateStatus(Request $request, $id)
     {
         $request->validate([
@@ -104,6 +120,9 @@ class TableController extends Controller
         return back()->with('success', "Status meja #{$table->number} diubah menjadi {$status}.");
     }
 
+    /**
+     * Menghapus data meja dari database dan mencatat log aktivitas.
+     */
     public function destroy($id)
     {
         $table = Table::findOrFail($id);

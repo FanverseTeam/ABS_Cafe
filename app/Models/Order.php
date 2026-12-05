@@ -7,17 +7,35 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * Model untuk merepresentasikan pesanan pelanggan baik dari kasir offline maupun web.
+ */
 class Order extends Model
 {
     use HasFactory;
 
+    /**
+     * Nama tabel database yang digunakan oleh model ini.
+     *
+     * @var string
+     */
     protected $table = 'pesanan';
 
+    /**
+     * Pemetaan label sumber pesanan yang dapat dibaca pengguna.
+     *
+     * @var array<string, string>
+     */
     public const SOURCE_LABELS = [
         'offline' => 'Offline',
         'web' => 'Web',
     ];
 
+    /**
+     * Daftar atribut yang dapat diisi secara massal (mass assignment).
+     *
+     * @var list<string>
+     */
     protected $fillable = [
         'order_code',
         'customer_name',
@@ -44,6 +62,11 @@ class Order extends Model
         'cancel_reason',
     ];
 
+    /**
+     * Konversi tipe data atribut model secara otomatis.
+     *
+     * @var array<string, string>
+     */
     protected $casts = [
         'subtotal' => 'decimal:2',
         'tax' => 'decimal:2',
@@ -56,11 +79,17 @@ class Order extends Model
         'received_at' => 'datetime',
     ];
 
+    /**
+     * Relasi ke daftar item menu di dalam pesanan ini.
+     */
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
     }
 
+    /**
+     * Menghasilkan ringkasan label promo yang diterapkan pada pesanan (mendukung multi-promo maupun promo tunggal).
+     */
     public function promoSummaryLabel(): string
     {
         $list = $this->applied_promos;
@@ -77,26 +106,41 @@ class Order extends Model
         return '';
     }
 
+    /**
+     * Relasi ke riwayat perubahan status pesanan yang diurutkan secara kronologis.
+     */
     public function timelines(): HasMany
     {
         return $this->hasMany(OrderTimeline::class)->orderBy('logged_at', 'asc');
     }
 
+    /**
+     * Relasi ke daftar catatan pembayaran yang terkait dengan pesanan ini.
+     */
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
     }
 
+    /**
+     * Relasi ke promo utama yang digunakan pada pesanan ini.
+     */
     public function promo(): BelongsTo
     {
         return $this->belongsTo(Promo::class);
     }
 
+    /**
+     * Relasi ke pengguna (kasir) yang menangani pesanan ini.
+     */
     public function cashier(): BelongsTo
     {
         return $this->belongsTo(User::class, 'cashier_id');
     }
 
+    /**
+     * Relasi ke sesi shift kasir tempat pesanan ini diproses.
+     */
     public function cashShift(): BelongsTo
     {
         return $this->belongsTo(CashShift::class, 'cash_shift_id');
@@ -110,26 +154,41 @@ class Order extends Model
         return $this->cashier_name ?: ($this->cashier?->name ?: 'Kasir');
     }
 
+    /**
+     * Memeriksa apakah pembayaran pesanan sudah lunas.
+     */
     public function isPaid(): bool
     {
         return $this->payment_status === 'lunas';
     }
 
+    /**
+     * Memeriksa apakah pesanan atau pembayarannya berstatus dibatalkan.
+     */
     public function isCancelled(): bool
     {
         return in_array($this->payment_status, ['dibatalkan'], true) || $this->order_status === 'dibatalkan';
     }
 
+    /**
+     * Mengembalikan label sumber pesanan yang mudah dibaca.
+     */
     public function sourceLabel(): string
     {
         return self::SOURCE_LABELS[$this->source] ?? ucfirst((string) $this->source);
     }
 
+    /**
+     * Mengembalikan label tipe pesanan (Dine-in atau Take-away).
+     */
     public function orderTypeLabel(): string
     {
         return $this->order_type === 'take_away' ? 'Take-away' : 'Dine-in';
     }
 
+    /**
+     * Mengembalikan label metode pembayaran yang mudah dibaca.
+     */
     public function paymentMethodLabel(): string
     {
         return match ($this->payment_method) {
@@ -143,6 +202,8 @@ class Order extends Model
     }
 
     /**
+     * Mengembalikan label dan warna badge untuk status pesanan saat ini.
+     *
      * @return array{label: string, color: string}
      */
     public function orderStatusBadge(): array
@@ -163,6 +224,8 @@ class Order extends Model
     }
 
     /**
+     * Mengembalikan label dan warna badge untuk status pembayaran pesanan.
+     *
      * @return array{label: string, color: string}
      */
     public function paymentStatusBadge(): array
@@ -175,12 +238,24 @@ class Order extends Model
         };
     }
 
+    /**
+     * Query scope untuk pesanan yang belum dibayar dan tidak dibatalkan.
+     *
+     * @param  \Illuminate\Database\Eloquent\Builder<\App\Models\Order>  $query
+     * @return \Illuminate\Database\Eloquent\Builder<\App\Models\Order>
+     */
     public function scopeUnpaid($query)
     {
         return $query->where('payment_status', 'menunggu_pembayaran')
             ->where('order_status', '!=', 'dibatalkan');
     }
 
+    /**
+     * Query scope untuk pesanan yang masih berjalan (belum selesai dan belum dibatalkan).
+     *
+     * @param  \Illuminate\Database\Eloquent\Builder<\App\Models\Order>  $query
+     * @return \Illuminate\Database\Eloquent\Builder<\App\Models\Order>
+     */
     public function scopeActive($query)
     {
         return $query->where('order_status', '!=', 'dibatalkan')
@@ -189,6 +264,9 @@ class Order extends Model
 
     /**
      * Scope untuk membatasi pesanan khusus pada hari ini saja (tanggal saat ini).
+     *
+     * @param  \Illuminate\Database\Eloquent\Builder<\App\Models\Order>  $query
+     * @return \Illuminate\Database\Eloquent\Builder<\App\Models\Order>
      */
     public function scopeToday($query)
     {
@@ -196,7 +274,10 @@ class Order extends Model
     }
 
     /**
-     * Scope untuk pesanan yang masuk ke daftar kasir (semua pesanan offline/pos, dan pesanan web termasuk status 'baru').
+     * Scope untuk pesanan yang masuk ke daftar kasir (semua pesanan offline/POS, dan pesanan web termasuk status 'baru').
+     *
+     * @param  \Illuminate\Database\Eloquent\Builder<\App\Models\Order>  $query
+     * @return \Illuminate\Database\Eloquent\Builder<\App\Models\Order>
      */
     public function scopeForKasir($query)
     {
@@ -206,6 +287,9 @@ class Order extends Model
         });
     }
 
+    /**
+     * Mengambil data pembayaran terbaru untuk pesanan ini.
+     */
     public function latestPayment(): ?Payment
     {
         return $this->payments()->latest('id')->first();
@@ -223,11 +307,17 @@ class Order extends Model
             : $this->paymentMethodLabel().' &bull; '.$this->paymentStatusBadge()['label'];
     }
 
+    /**
+     * Mengembalikan nominal uang tunai yang diterima pada pembayaran terbaru.
+     */
     public function paymentCashReceived(): float
     {
         return (float) ($this->latestPayment()?->cash_received ?? $this->total);
     }
 
+    /**
+     * Mengembalikan nominal kembalian pada pembayaran terbaru.
+     */
     public function paymentChange(): float
     {
         return (float) ($this->latestPayment()?->change_given ?? 0);

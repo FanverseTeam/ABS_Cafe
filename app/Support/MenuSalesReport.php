@@ -5,6 +5,10 @@ namespace App\Support;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
+/**
+ * Pembentuk laporan ringkasan penjualan menu berdasarkan periode waktu,
+ * dengan pengelompokan otomatis untuk menu yang memiliki varian (variant_group).
+ */
 class MenuSalesReport
 {
     /**
@@ -36,6 +40,7 @@ class MenuSalesReport
                 'menu.variant_label'
             )
             ->get()
+            // Kelompokkan baris berdasarkan variant_group jika ada, atau fallback ke menu_id / nama item
             ->groupBy(fn ($row) => $row->variant_group ? 'group-'.$row->variant_group : ($row->menu_id ? 'menu-'.$row->menu_id : 'name-'.($row->menu_name ?: $row->item_name)))
             ->map(function (Collection $rows) {
                 $first = $rows->first();

@@ -8,12 +8,25 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Model untuk mengelola data staf operasional (kasir, barista, dan kitchen) pada tabel penjaga_kasir.
+ */
 class PenjagaKasir extends Model
 {
     use HasFactory;
 
+    /**
+     * Nama tabel database yang digunakan oleh model ini.
+     *
+     * @var string
+     */
     protected $table = 'penjaga_kasir';
 
+    /**
+     * Daftar atribut yang dapat diisi secara massal (mass assignment).
+     *
+     * @var list<string>
+     */
     protected $fillable = [
         'name',
         'bagian',
@@ -40,6 +53,9 @@ class PenjagaKasir extends Model
         });
     }
 
+    /**
+     * Mengembalikan label bagian atau divisi kerja staf yang diformat.
+     */
     public function bagianLabel(): string
     {
         return match (strtolower((string) $this->bagian)) {
@@ -75,16 +91,25 @@ class PenjagaKasir extends Model
             ->orderBy('name');
     }
 
+    /**
+     * Memeriksa apakah status staf saat ini aktif.
+     */
     public function isActive(): bool
     {
         return $this->status === 'aktif';
     }
 
+    /**
+     * Accessor untuk menghasilkan username sederhana dari nama staf.
+     */
     public function getUsernameAttribute(): string
     {
         return strtolower(preg_replace('/[^a-zA-Z0-9_]/', '_', (string) $this->name));
     }
 
+    /**
+     * Menghasilkan inisial maksimal dua huruf dari nama staf untuk avatar.
+     */
     public function initials(): string
     {
         $words = preg_split('/\s+/', trim((string) $this->name)) ?: [];

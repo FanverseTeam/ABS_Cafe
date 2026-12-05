@@ -11,10 +11,19 @@ use App\Services\OrderService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
+/**
+ * Controller untuk mengelola daftar pesanan, pembaruan status, pembatalan, dan ekspor CSV pada panel admin.
+ */
 class OrderController extends Controller
 {
+    /**
+     * Menginisialisasi controller dengan layanan pemrosesan pesanan.
+     */
     public function __construct(private readonly OrderService $orders) {}
 
+    /**
+     * Menampilkan daftar pesanan beserta filter pencarian, tanggal, status bayar, status pesanan, dan tipe order.
+     */
     public function index(Request $request)
     {
         $query = Order::with(['items', 'timelines'])->orderBy('created_at', 'desc');
@@ -64,6 +73,9 @@ class OrderController extends Controller
         return view('admin.orders.index', compact('orders', 'cafeSettings'));
     }
 
+    /**
+     * Mengembalikan detail pesanan beserta item dan timeline dalam format JSON.
+     */
     public function show($id)
     {
         $order = Order::with(['items', 'timelines'])->findOrFail($id);
@@ -71,6 +83,9 @@ class OrderController extends Controller
         return response()->json($order);
     }
 
+    /**
+     * Memperbarui status pengerjaan pesanan (diproses, siap, atau selesai) dan mencatat timeline.
+     */
     public function updateStatus(Request $request, $id)
     {
         $request->validate([
@@ -109,6 +124,9 @@ class OrderController extends Controller
         return back()->with('success', "Status pesanan {$order->order_code} berhasil diperbarui menjadi {$newStatus}.");
     }
 
+    /**
+     * Membatalkan pesanan dengan alasan wajib melalui OrderService dan mencatat log aktivitas.
+     */
     public function cancel(Request $request, $id)
     {
         $request->validate([
@@ -134,6 +152,9 @@ class OrderController extends Controller
         return back()->with('success', "Pesanan {$order->order_code} telah dibatalkan.");
     }
 
+    /**
+     * Mengekspor seluruh data pesanan ke dalam file CSV (UTF-8 BOM).
+     */
     public function exportCsv(Request $request)
     {
         $fileName = 'Pesanan_ABS_Cafe_'.date('Ymd_His').'.csv';

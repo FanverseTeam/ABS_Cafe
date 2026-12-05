@@ -6,6 +6,12 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
+/**
+ * Middleware penjaga shift aktif untuk operasional kasir.
+ *
+ * Dipertahankan sebagai pass-through agar kompatibel dengan definisi alias/route lama,
+ * sementara pembuatan shift otomatis ditangani di layer service.
+ */
 class EnsureActiveShift
 {
     /**

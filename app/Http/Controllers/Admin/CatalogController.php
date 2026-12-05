@@ -12,8 +12,14 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 
+/**
+ * Controller untuk mengelola katalog menu, varian, dan kategori pada panel admin.
+ */
 class CatalogController extends Controller
 {
+    /**
+     * Menampilkan daftar menu dan kategori dengan dukungan filter, pencarian, pengurutan, serta respons AJAX.
+     */
     public function index(Request $request)
     {
         $activeCategories = Category::where('is_active', true)->orderBy('order', 'asc')->get();
@@ -69,6 +75,7 @@ class CatalogController extends Controller
             default => $menuQuery->orderBy('sold_count', 'desc'),
         };
 
+        // Mode pencarian real-time via AJAX untuk dropdown/autocomplete
         if ($request->ajax() || $request->input('ajax') === '1' || $request->wantsJson()) {
             $results = $menuQuery->take(15)->get()->map(function ($m) {
                 return [
@@ -113,6 +120,9 @@ class CatalogController extends Controller
         ));
     }
 
+    /**
+     * Menampilkan formulir pembuatan menu baru.
+     */
     public function createMenu()
     {
         $categories = Category::where('is_active', true)->orderBy('order', 'asc')->get();
@@ -123,6 +133,9 @@ class CatalogController extends Controller
         return view('admin.catalog.create', compact('categories'));
     }
 
+    /**
+     * Menampilkan formulir edit menu berdasarkan ID.
+     */
     public function editMenu($id)
     {
         $menu = Menu::findOrFail($id);
@@ -134,6 +147,9 @@ class CatalogController extends Controller
         return view('admin.catalog.edit', compact('menu', 'categories'));
     }
 
+    /**
+     * Menyimpan menu baru beserta foto dan daftar variannya (jika ada).
+     */
     public function storeMenu(Request $request)
     {
         $this->validateMenu($request);
@@ -141,7 +157,7 @@ class CatalogController extends Controller
         $variantGroup = $request->filled('variant_group') ? trim($request->input('variant_group')) : null;
         $variantLabel = $request->filled('variant_label') ? trim($request->input('variant_label')) : null;
 
-        // Auto-detect group and label from name if not provided
+        // Deteksi otomatis grup dan label varian dari format nama seperti "Nama (Varian)" jika tidak diisi manual
         if (! $variantGroup && preg_match('/^(.+?)\s*\(([^)]+)\)\s*$/', $request->input('name'), $m)) {
             $variantGroup = trim($m[1]);
             $variantLabel = trim($m[2]);
@@ -189,6 +205,9 @@ class CatalogController extends Controller
         return $imageWarning ? $redirect->with('error', $imageWarning) : $redirect;
     }
 
+    /**
+     * Memperbarui data menu yang sudah ada beserta foto dan sinkronisasi variannya.
+     */
     public function updateMenu(Request $request, $id)
     {
         $this->validateMenu($request);
@@ -270,6 +289,9 @@ class CatalogController extends Controller
         }
     }
 
+    /**
+     * Menduplikasi menu yang dipilih dengan nama berakhiran "(Salinan)".
+     */
     public function duplicateMenu($id)
     {
         $original = Menu::findOrFail($id);
@@ -289,11 +311,15 @@ class CatalogController extends Controller
         return back()->with('success', "Menu {$original->name} berhasil diduplikasi.");
     }
 
+    /**
+     * Mengubah status ketersediaan menu (tersedia/habis), termasuk seluruh varian dalam grupnya.
+     */
     public function toggleMenuAvailable($id)
     {
         $menu = Menu::findOrFail($id);
         $nextAvailable = ! $menu->is_available;
 
+        // Jika menu memiliki grup varian, perbarui status ketersediaan untuk seluruh varian dalam grup
         if ($menu->hasVariantGroup()) {
             Menu::where('variant_group', $menu->variant_group)->update(['is_available' => $nextAvailable]);
         } else {
@@ -314,6 +340,9 @@ class CatalogController extends Controller
         return back()->with('success', "Status menu {$menu->name} diubah menjadi {$status}.");
     }
 
+    /**
+     * Mengubah status bestseller menu antara bestseller dan reguler.
+     */
     public function toggleMenuBestSeller($id)
     {
         $menu = Menu::findOrFail($id);
@@ -333,6 +362,9 @@ class CatalogController extends Controller
         return back()->with('success', "Status bestseller menu {$menu->name} berhasil diperbarui.");
     }
 
+    /**
+     * Melakukan soft delete pada menu (dan seluruh variannya jika tergabung dalam variant_group).
+     */
     public function destroyMenu($id)
     {
         $menu = Menu::findOrFail($id);
@@ -359,6 +391,9 @@ class CatalogController extends Controller
         return redirect()->to($target)->with('success', "Menu \"{$name}\" berhasil dihapus. Menu tidak akan tampil di katalog dan tidak bisa dipesan, namun data historisnya tetap tersimpan untuk rekap transaksi cafe.");
     }
 
+    /**
+     * Memulihkan menu yang sebelumnya dihapus (soft delete) agar kembali aktif di katalog.
+     */
     public function restoreMenu($id)
     {
         $menu = Menu::onlyTrashed()->findOrFail($id);
@@ -380,6 +415,9 @@ class CatalogController extends Controller
         return redirect()->to($target)->with('success', "Menu \"{$name}\" berhasil dipulihkan dan aktif kembali di katalog.");
     }
 
+    /**
+     * Menggabungkan beberapa menu terpilih menjadi satu grup varian melalui MenuMergeService.
+     */
     public function mergeMenus(Request $request, MenuMergeService $merge)
     {
         $data = $request->validate([
@@ -485,6 +523,9 @@ class CatalogController extends Controller
         }
     }
 
+    /**
+     * Memvalidasi input data menu beserta daftar varian jika tersedia.
+     */
     private function validateMenu(Request $request): void
     {
         $hasVariants = $this->extractVariantItems($request) !== [];
@@ -508,6 +549,9 @@ class CatalogController extends Controller
         ]);
     }
 
+    /**
+     * Menyimpan kategori baru dari halaman manajemen katalog dan mencatat log aktivitas.
+     */
     public function storeCategory(Request $request)
     {
         $validated = $request->validate([
@@ -537,6 +581,9 @@ class CatalogController extends Controller
         return back()->with('success', "Kategori {$category->name} berhasil ditambahkan!");
     }
 
+    /**
+     * Memperbarui data kategori yang ada dan mencatat log aktivitas.
+     */
     public function updateCategory(Request $request, $id)
     {
         $validated = $request->validate([
@@ -567,6 +614,9 @@ class CatalogController extends Controller
         return back()->with('success', "Kategori {$category->name} berhasil diperbarui.");
     }
 
+    /**
+     * Menghapus kategori apabila tidak lagi memiliki menu terkait.
+     */
     public function destroyCategory($id)
     {
         $category = Category::withCount('menus')->findOrFail($id);

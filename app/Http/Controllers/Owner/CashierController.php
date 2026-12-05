@@ -9,10 +9,13 @@ use App\Support\PeriodFilter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Menyajikan laporan dan detail kinerja per penjaga kasir berdasarkan transaksi pada periode tertentu.
+ */
 class CashierController extends Controller
 {
     /**
-     * Kinerja per nama penjaga kasir (berdasarkan cashier_name di pesanan).
+     * Menampilkan daftar kinerja seluruh penjaga kasir beserta data grafik perbandingan penjualan.
      */
     public function index(Request $request)
     {
@@ -43,6 +46,9 @@ class CashierController extends Controller
         return view('owner.cashiers.index', compact('period', 'cashiers', 'chart'));
     }
 
+    /**
+     * Menampilkan detail kinerja penjaga kasir tertentu, daftar pesanan, dan rekap harian.
+     */
     public function show(Request $request, int $id)
     {
         if (! Schema::hasTable('penjaga_kasir')) {
@@ -116,6 +122,9 @@ class CashierController extends Controller
         ];
     }
 
+    /**
+     * Menghitung rata-rata durasi penyajian (menit) dari waktu pesanan dibuat hingga berstatus SIAP.
+     */
     private function averagePrepMinutes(string $name, PeriodFilter $period): ?float
     {
         $orders = Order::with('timelines')
@@ -133,6 +142,8 @@ class CashierController extends Controller
     }
 
     /**
+     * Mengambil koleksi pesanan lunas milik penjaga kasir tertentu dalam rentang periode.
+     *
      * @return Collection<int, Order>
      */
     private function paidOrdersByName(string $name, PeriodFilter $period)

@@ -14,8 +14,14 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
+/**
+ * Mengelola dashboard utama Owner yang menampilkan ringkasan penjualan, grafik tren, dan ekspor rekap harian.
+ */
 class DashboardController extends Controller
 {
+    /**
+     * Menampilkan ringkasan metrik penjualan, grafik tren, komposisi pembayaran, top menu, dan promo aktif.
+     */
     public function index(Request $request)
     {
         $period = PeriodFilter::fromRequest($request);
@@ -124,6 +130,8 @@ class DashboardController extends Controller
     }
 
     /**
+     * Menghitung ringkasan KPI periode berjalan dan persentase perubahannya terhadap periode sebelumnya.
+     *
      * @return array<string, array{value: float, change: ?float}|float>
      */
     private function summary(PeriodFilter $period, float $margin): array
@@ -307,6 +315,8 @@ class DashboardController extends Controller
     }
 
     /**
+     * Mengambil daftar menu terlaris berdasarkan jumlah terjual pada periode terpilih.
+     *
      * @return Collection<int, array{name: string, quantity: int, revenue: float, variants: array<int, array<string, mixed>>}>
      */
     private function topMenus(PeriodFilter $period, int $limit)
@@ -318,6 +328,8 @@ class DashboardController extends Controller
     }
 
     /**
+     * Mengambil daftar kategori dengan pendapatan tertinggi pada periode terpilih.
+     *
      * @return Collection<int, array{name: string, quantity: int, revenue: float}>
      */
     private function topCategories(PeriodFilter $period, int $limit)
@@ -341,6 +353,8 @@ class DashboardController extends Controller
     }
 
     /**
+     * Mengambil koleksi pesanan berstatus lunas dalam rentang tanggal tertentu.
+     *
      * @return \Illuminate\Database\Eloquent\Collection<int, Order>
      */
     private function paidOrders(Carbon $start, Carbon $end)

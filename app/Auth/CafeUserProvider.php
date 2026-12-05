@@ -6,10 +6,16 @@ use Illuminate\Auth\EloquentUserProvider;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * Penyedia autentikasi pengguna khusus untuk aplikasi ABS Cafe.
+ *
+ * Memastikan akun berstatus nonaktif tidak dapat melakukan autentikasi ulang
+ * melalui cookie "remember me".
+ */
 class CafeUserProvider extends EloquentUserProvider
 {
     /**
-     * Retrieve a user by their unique identifier and "remember me" token.
+     * Mengambil data pengguna berdasarkan pengenal unik dan token "remember me".
      *
      * @param  mixed  $identifier
      * @param  string  $token
@@ -34,6 +40,7 @@ class CafeUserProvider extends EloquentUserProvider
 
         $rememberToken = $retrievedModel->getRememberToken();
 
+        // Bandingkan token secara aman terhadap timing attack
         return $rememberToken && hash_equals($rememberToken, $token) ? $retrievedModel : null;
     }
 }

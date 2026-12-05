@@ -8,6 +8,9 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
+/**
+ * Layanan untuk mengambil daftar menu favorit teratas berdasarkan data penjualan aktual.
+ */
 class FavoriteMenuService
 {
     /**
@@ -34,6 +37,7 @@ class FavoriteMenuService
         }
 
         if ($cached instanceof Collection) {
+            // Pastikan objek hasil deserialisasi cache valid dan bukan __PHP_Incomplete_Class
             $hasIncomplete = false;
             foreach ($cached as $item) {
                 if (! ($item instanceof Menu) || ($item instanceof \__PHP_Incomplete_Class)) {
@@ -91,6 +95,7 @@ class FavoriteMenuService
         $menus = collect();
 
         if (! empty($topSoldMenuIds)) {
+            // Pertahankan urutan ranking sesuai hasil agregasi penjualan
             $fetched = Menu::with('category')
                 ->whereIn('id', $topSoldMenuIds)
                 ->whereNull('deleted_at')

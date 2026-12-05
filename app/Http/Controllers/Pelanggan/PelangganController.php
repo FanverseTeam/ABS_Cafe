@@ -26,6 +26,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 
+/**
+ * Mengelola seluruh alur halaman publik Pelanggan: beranda, menu, keranjang, pemesanan web, dan reservasi meja.
+ */
 class PelangganController extends Controller
 {
     /**

@@ -11,8 +11,14 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 
+/**
+ * Controller untuk mengelola operasional cafe: meja, QR pemesanan, dan metode pembayaran.
+ */
 class OperationsController extends Controller
 {
+    /**
+     * Menampilkan halaman operasional beserta daftar meja, metode pembayaran, dan URL dasar QR.
+     */
     public function index(Request $request)
     {
         $tables = Table::orderBy('number', 'asc')->get();
@@ -120,8 +126,12 @@ class OperationsController extends Controller
         return view('admin.operations.print-qr', compact('tables', 'orderBaseUrl'));
     }
 
+    /**
+     * Menyimpan data meja baru setelah memvalidasi keunikan nomor meja.
+     */
     public function storeTable(Request $request)
     {
+        // Validasi nomor meja unik, kapasitas minimal 1, dan status meja
         $request->validate([
             'number' => 'required|integer|unique:meja,number',
             'capacity' => 'required|integer|min:1',
@@ -149,6 +159,9 @@ class OperationsController extends Controller
         return back()->with('success', "Meja #{$table->number} berhasil ditambahkan!");
     }
 
+    /**
+     * Memperbarui informasi meja yang sudah ada.
+     */
     public function updateTable(Request $request, $id)
     {
         $table = Table::findOrFail($id);
@@ -178,6 +191,9 @@ class OperationsController extends Controller
         return back()->with('success', "Meja #{$table->number} berhasil diperbarui.");
     }
 
+    /**
+     * Mengubah status ketersediaan meja secara langsung.
+     */
     public function updateTableStatus(Request $request, $id)
     {
         $request->validate([
@@ -200,6 +216,9 @@ class OperationsController extends Controller
         return back()->with('success', "Status meja #{$table->number} diubah menjadi {$status}.");
     }
 
+    /**
+     * Menghapus data meja dari database.
+     */
     public function destroyTable($id)
     {
         $table = Table::findOrFail($id);
@@ -217,8 +236,12 @@ class OperationsController extends Controller
         return back()->with('success', "Meja #{$number} berhasil dihapus.");
     }
 
+    /**
+     * Menyimpan metode pembayaran baru dengan normalisasi kode slug underscore.
+     */
     public function storePaymentMethod(Request $request)
     {
+        // Normalisasi kode metode pembayaran agar konsisten memakai format slug underscore
         $request->merge(['code' => Str::slug((string) $request->input('code'), '_')]);
 
         $request->validate([
@@ -254,6 +277,9 @@ class OperationsController extends Controller
         return back()->with('success', "Metode pembayaran {$method->name} berhasil ditambahkan!");
     }
 
+    /**
+     * Memperbarui konfigurasi metode pembayaran yang sudah ada.
+     */
     public function updatePaymentMethod(Request $request, $id)
     {
         $method = PaymentMethod::findOrFail($id);
@@ -293,6 +319,9 @@ class OperationsController extends Controller
         return back()->with('success', "Metode pembayaran {$method->name} berhasil diperbarui.");
     }
 
+    /**
+     * Mengaktifkan atau menonaktifkan metode pembayaran.
+     */
     public function togglePaymentMethod($id)
     {
         $method = PaymentMethod::findOrFail($id);
@@ -312,6 +341,9 @@ class OperationsController extends Controller
         return back()->with('success', "Metode pembayaran {$method->name} diubah menjadi {$status}.");
     }
 
+    /**
+     * Menghapus metode pembayaran dari database.
+     */
     public function destroyPaymentMethod($id)
     {
         $method = PaymentMethod::findOrFail($id);

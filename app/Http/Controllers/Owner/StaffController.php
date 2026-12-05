@@ -10,8 +10,14 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Mengelola data staf operasional (Kitchen, Barista, dan Kasir) dari panel Owner.
+ */
 class StaffController extends Controller
 {
+    /**
+     * Menampilkan daftar staf dengan filter pencarian nama/telepon, bagian kerja, dan status.
+     */
     public function index(Request $request)
     {
         PenjagaKasir::ensureTableExists();
@@ -43,6 +49,9 @@ class StaffController extends Controller
         return view('owner.staff.index', compact('penjagaList'));
     }
 
+    /**
+     * Mendaftarkan data staf baru ke dalam sistem.
+     */
     public function store(Request $request)
     {
         $request->validate([
@@ -76,6 +85,9 @@ class StaffController extends Controller
         return redirect()->route('owner.staff.index')->with('success', "Staf {$penjaga->name} ({$penjaga->bagianLabel()}) berhasil didaftarkan!");
     }
 
+    /**
+     * Memperbarui data staf berdasarkan ID.
+     */
     public function update(Request $request, $id)
     {
         PenjagaKasir::ensureTableExists();
@@ -110,6 +122,9 @@ class StaffController extends Controller
         return redirect()->route('owner.staff.index')->with('success', "Data staf {$penjaga->name} berhasil diperbarui.");
     }
 
+    /**
+     * Mengubah status aktif atau nonaktif seorang staf.
+     */
     public function toggleStatus($id)
     {
         PenjagaKasir::ensureTableExists();
@@ -128,6 +143,9 @@ class StaffController extends Controller
         return back()->with('success', "Status staf {$penjaga->name} diubah menjadi {$penjaga->status}.");
     }
 
+    /**
+     * Menghapus data staf dari sistem dan mencatatnya ke log aktivitas.
+     */
     public function destroy($id)
     {
         PenjagaKasir::ensureTableExists();

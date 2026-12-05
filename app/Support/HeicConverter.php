@@ -6,6 +6,10 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 
+/**
+ * Utilitas untuk mendeteksi dan mengonversi gambar berformat HEIC/HEIF ke JPEG
+ * menggunakan PowerShell pada lingkungan Windows.
+ */
 class HeicConverter
 {
     /**
@@ -111,6 +115,9 @@ class HeicConverter
         return false;
     }
 
+    /**
+     * Mengecek apakah fungsi exec() tersedia dan tidak dinonaktifkan di konfigurasi PHP.
+     */
     private static function execAvailable(): bool
     {
         if (! function_exists('exec')) {

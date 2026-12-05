@@ -14,8 +14,14 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 
+/**
+ * Controller untuk mengelola pengaturan website, profil cafe, konten landing page, galeri, dan QR meja.
+ */
 class WebsiteController extends Controller
 {
+    /**
+     * Menampilkan halaman manajemen website sesuai tab aktif beserta konfigurasi dan data landing page.
+     */
     public function index(Request $request)
     {
         $tab = $request->input('tab', 'profil');
@@ -143,8 +149,12 @@ class WebsiteController extends Controller
         return redirect()->route('admin.website.index', ['tab' => 'qr_meja'])->with('success', 'Link hostingan QR meja berhasil disimpan! Rute /menu otomatis diterapkan.');
     }
 
+    /**
+     * Memperbarui profil cafe, logo, lokasi Google Maps, kontak WhatsApp, dan jam operasional.
+     */
     public function updateProfile(Request $request)
     {
+        // Validasi logo, koordinat, domain Google Maps HTTPS, dan format nomor WhatsApp Indonesia
         $request->validate([
             'cafe_logo' => 'nullable|file',
             'peta_lat' => ['nullable', 'numeric', 'between:-90,90'],
@@ -264,6 +274,9 @@ class WebsiteController extends Controller
         return redirect()->route('admin.website.index', ['tab' => 'profil'])->with('success', 'Profil Cafe berhasil disimpan.');
     }
 
+    /**
+     * Memperbarui pengaturan biaya layanan (service charge).
+     */
     public function updateTax(Request $request)
     {
         CafeSetting::set('service_charge_active', $request->has('service_charge_active') ? '1' : '0');
@@ -280,6 +293,9 @@ class WebsiteController extends Controller
         return redirect()->route('admin.website.index', ['tab' => 'pajak'])->with('success', 'Pengaturan Biaya Layanan berhasil disimpan.');
     }
 
+    /**
+     * Memperbarui opsi metode pembayaran kasir dan gambar QRIS.
+     */
     public function updatePayment(Request $request)
     {
         CafeSetting::set('payment_cash', $request->has('payment_cash') ? '1' : '0');
@@ -300,6 +316,9 @@ class WebsiteController extends Controller
         return redirect()->route('admin.website.index', ['tab' => 'pembayaran'])->with('success', 'Pengaturan Pembayaran berhasil disimpan.');
     }
 
+    /**
+     * Memperbarui format teks header, footer, dan tampilan logo pada nota kasir.
+     */
     public function updateReceipt(Request $request)
     {
         CafeSetting::set('receipt_header', $request->input('receipt_header'));
@@ -319,6 +338,9 @@ class WebsiteController extends Controller
         return redirect()->route('admin.website.index', ['tab' => 'nota'])->with('success', 'Pengaturan Nota berhasil disimpan.');
     }
 
+    /**
+     * Memperbarui teks judul dan subjudul banner tampilan halaman pelanggan.
+     */
     public function updateDisplay(Request $request)
     {
         CafeSetting::set('banner_title', $request->input('banner_title'));
@@ -337,6 +359,9 @@ class WebsiteController extends Controller
         return redirect()->route('admin.website.index', ['tab' => 'tampilan'])->with('success', 'Pengaturan Tampilan berhasil disimpan.');
     }
 
+    /**
+     * Memperbarui nama, username, dan password opsional untuk akun admin yang sedang login.
+     */
     public function updateAccount(Request $request)
     {
         $user = Auth::user();

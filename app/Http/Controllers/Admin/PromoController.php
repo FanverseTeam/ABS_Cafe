@@ -13,8 +13,14 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 
+/**
+ * Controller untuk mengelola promo diskon dan banner promosi pada panel admin.
+ */
 class PromoController extends Controller
 {
+    /**
+     * Menampilkan daftar seluruh promo beserta kategori dan menu target yang tersedia.
+     */
     public function index()
     {
         $promos = Promo::with(['targetCategory', 'targetMenu'])->orderBy('created_at', 'desc')->get();
@@ -24,6 +30,9 @@ class PromoController extends Controller
         return view('admin.promo.index', compact('promos', 'categories', 'menus'));
     }
 
+    /**
+     * Menyimpan promo baru dengan validasi jenis diskon, target, rentang tanggal, dan unggahan banner.
+     */
     public function store(Request $request)
     {
         $bannerRules = $request->hasFile('banner')
@@ -31,6 +40,7 @@ class PromoController extends Controller
             : 'nullable|string';
 
         $type = $request->input('type');
+        // Aturan nilai diskon menyesuaikan tipe promo (persen dibatasi 0-100)
         $valueRules = match ($type) {
             'persen' => 'required|numeric|min:0|max:100',
             'buy_x_get_y' => 'nullable|numeric|min:0|max:100',
@@ -91,6 +101,9 @@ class PromoController extends Controller
         return back()->with('success', "Promo {$promo->title} berhasil dibuat!");
     }
 
+    /**
+     * Memperbarui data promo yang sudah ada beserta banner baru jika diunggah.
+     */
     public function update(Request $request, $id)
     {
         $bannerRules = $request->hasFile('banner')
@@ -160,6 +173,9 @@ class PromoController extends Controller
         return back()->with('success', "Promo {$promo->title} berhasil diperbarui.");
     }
 
+    /**
+     * Memproses unggahan file banner promo (termasuk konversi HEIC jika perlu) ke direktori publik.
+     */
     private function handleBannerUpload($file): string
     {
         $file = HeicConverter::convertUploadedFile($file);
@@ -174,6 +190,9 @@ class PromoController extends Controller
         return '/images/promos/'.$filename;
     }
 
+    /**
+     * Mengaktifkan atau menonaktifkan status promo secara langsung.
+     */
     public function toggleActive($id)
     {
         $promo = Promo::findOrFail($id);
@@ -193,6 +212,9 @@ class PromoController extends Controller
         return back()->with('success', "Status promo {$promo->title} berhasil diubah.");
     }
 
+    /**
+     * Menghapus promo dari database dan mencatat log aktivitas.
+     */
     public function destroy($id)
     {
         $promo = Promo::findOrFail($id);

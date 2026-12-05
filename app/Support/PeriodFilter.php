@@ -14,6 +14,9 @@ use Illuminate\Http\Request;
  */
 class PeriodFilter
 {
+    /**
+     * Inisialisasi instance filter periode beserta rentang waktu pembandingnya.
+     */
     public function __construct(
         public string $key,
         public Carbon $start,
@@ -23,6 +26,9 @@ class PeriodFilter
         public string $label,
     ) {}
 
+    /**
+     * Membentuk PeriodFilter dari parameter query HTTP request ('periode', 'mulai', 'selesai').
+     */
     public static function fromRequest(Request $request): self
     {
         $key = (string) $request->query('periode', 'hari_ini');
@@ -75,6 +81,8 @@ class PeriodFilter
     }
 
     /**
+     * Mengembalikan parameter query string untuk mempertahankan filter periode pada URL/link.
+     *
      * @return array<string, string>
      */
     public function queryParams(): array
@@ -89,6 +97,9 @@ class PeriodFilter
         return $params;
     }
 
+    /**
+     * Menghitung jumlah hari inklusif dalam rentang periode terpilih.
+     */
     public function days(): int
     {
         return $this->start->diffInDays($this->end) + 1;
@@ -114,6 +125,9 @@ class PeriodFilter
         return ['group' => 'bulan', 'labels' => []];
     }
 
+    /**
+     * Menghitung persentase perubahan antara nilai periode saat ini dan periode sebelumnya.
+     */
     public static function percentChange(float $current, float $previous): ?float
     {
         if ($previous == 0.0) {

@@ -6,10 +6,14 @@ use App\Models\CafeSetting;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 
+/**
+ * Penyedia data terpusat untuk halaman landing pelanggan, menggabungkan pengaturan database,
+ * nilai bawaan, resolusi foto lokal/HEIC, dan item galeri dengan caching singkat.
+ */
 class LandingData
 {
     /**
-     * Cache duration in seconds (singkat agar perubahan pengaturan langsung tercermin).
+     * Durasi cache dalam detik (singkat agar perubahan pengaturan langsung tercermin).
      */
     protected const CACHE_TTL = 10;
 

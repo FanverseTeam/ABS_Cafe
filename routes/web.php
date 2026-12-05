@@ -32,9 +32,17 @@ use App\Http\Controllers\Pelanggan\PelangganController;
 use App\Http\Controllers\PublicStorageController;
 use Illuminate\Support\Facades\Route;
 
+/*
+|--------------------------------------------------------------------------
+| Autentikasi & Portal Staf (Dilindungi Header NoIndex)
+|--------------------------------------------------------------------------
+| Rute login, logout, dan pengalihan dashboard per peran (admin, owner, kasir).
+| Middleware `noindex.staf` mencegah mesin pencari mengindeks halaman staf.
+*/
 // Splash / Layar Animasi Selamat Datang Staf (Portal Staf ABS Cafe)
 // Catatan: Untuk mengaktifkan kembali landing lama, ubah return view('staf.splash') menjadi return view('landing')
 Route::middleware('noindex.staf')->group(function () {
+    // Arahkan staf yang sudah login langsung ke dashboard perannya masing-masing
     Route::get('/staf', function () {
         if (auth()->check()) {
             return redirect(LoginController::dashboardFor(auth()->user()));
@@ -43,21 +51,32 @@ Route::middleware('noindex.staf')->group(function () {
         return redirect()->route('login');
     })->name('staf.landing');
 
+    // Login utama terpadu (dibatasi 10 percobaan per menit untuk mencegah brute-force)
     Route::get('/login', [LoginController::class, 'show'])->name('login');
     Route::post('/login', [LoginController::class, 'login'])->name('login.post')->middleware('throttle:10,1');
 
+    // Alias rute login/logout khusus Admin
     Route::get('/admin/login', fn () => redirect()->route('login'))->name('admin.login');
     Route::post('/admin/login', [LoginController::class, 'login'])->name('admin.login.post')->middleware('throttle:10,1');
     Route::post('/admin/logout', [LoginController::class, 'logout'])->name('admin.logout');
 
+    // Alias rute login/logout khusus Owner
     Route::get('/owner/login', fn () => redirect()->route('login'))->name('owner.login');
     Route::post('/owner/login', [LoginController::class, 'login'])->name('owner.login.post')->middleware('throttle:10,1');
     Route::post('/owner/logout', [LoginController::class, 'logout'])->name('owner.logout');
 
+    // Alias rute login/logout khusus Kasir
     Route::get('/kasir/login', fn () => redirect()->route('login'))->name('kasir.login');
     Route::post('/kasir/logout', [LoginController::class, 'logout'])->name('kasir.logout');
 });
 
+/*
+|--------------------------------------------------------------------------
+| Utilitas Sesi & Penyajian Berkas Publik
+|--------------------------------------------------------------------------
+| Endpoint keep-alive sesi pengguna terautentikasi dan fallback pembacaan
+| berkas storage publik saat symlink `public/storage` tidak tersedia.
+*/
 // Ping route untuk memperbarui sesi (keep-alive) — digunakan oleh skrip deteksi idle timeout
 Route::post('/session/ping', function () {
     if (auth()->check()) {
@@ -72,7 +91,13 @@ Route::get('/storage/{path}', [PublicStorageController::class, 'show'])
     ->where('path', '.*')
     ->name('storage.public');
 
-// Halaman Publik Customer
+/*
+|--------------------------------------------------------------------------
+| Halaman Publik Pelanggan
+|--------------------------------------------------------------------------
+| Alur pemesanan mandiri pelanggan: beranda, katalog menu, keranjang,
+| pengiriman pesanan, pelacakan status pesanan, serta reservasi meja.
+*/
 Route::get('/', [PelangganController::class, 'index'])->name('pelanggan.beranda');
 Route::get('/menu', [PelangganController::class, 'menu'])->name('pelanggan.menu');
 Route::get('/keranjang', [PelangganController::class, 'keranjang'])->name('pelanggan.keranjang');
@@ -92,7 +117,7 @@ Route::get('/robots.txt', function () {
 
 /*
 |--------------------------------------------------------------------------
-| Back-Office Admin (7 active features)
+| Back-Office Admin (7 Fitur Aktif)
 |--------------------------------------------------------------------------
 | Admin memiliki Dashboard + enam modul aktif. Halaman lama tetap tersedia
 | di bawah sebagai grup LEGACY ADMIN yang dikendalikan FEATURE_LEGACY_ADMIN.
@@ -204,11 +229,11 @@ Route::prefix('admin')->name('admin.')->middleware(['admin.auth', 'reject.emoji'
 
 /*
 |--------------------------------------------------------------------------
-| LEGACY ADMIN
+| Admin Lama / Legacy (Opsional via Feature Flag)
 |--------------------------------------------------------------------------
-| Old back-office pages. Disabled by default so their URLs return 404 and
-| their controllers/views/queries are never reached. Set
-| FEATURE_LEGACY_ADMIN=true to restore the previous admin experience.
+| Halaman back-office versi lama. Dinonaktifkan secara default sehingga URL
+| mengembalikan 404 dan controller/view/query terkait tidak pernah diakses.
+| Setel FEATURE_LEGACY_ADMIN=true untuk mengaktifkan kembali tampilan lama.
 */
 if (config('features.legacy_admin')) {
     Route::prefix('admin')->name('admin.')->middleware(['admin.auth', 'reject.emoji', 'noindex.staf'])->group(function () {

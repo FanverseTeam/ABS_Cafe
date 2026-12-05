@@ -13,12 +13,16 @@ use Illuminate\Support\Facades\File;
  */
 class FotoDiagnosticController extends Controller
 {
+    /**
+     * Menampilkan informasi konfigurasi PHP, izin direktori penyimpanan, log error terbaru, dan sampel status foto menu.
+     */
     public function index()
     {
         $publicDir = public_path('images/menus');
         $legacyDir = PublicStorage::path('menus');
         $log = storage_path('logs/laravel.log');
         $logTail = '';
+        // Ambil maksimal 15 baris log terbaru yang berkaitan dengan error upload atau foto
         if (is_file($log) && is_readable($log)) {
             $lines = @file($log, FILE_IGNORE_NEW_LINES) ?: [];
             $errors = array_values(array_filter($lines, fn ($l) => str_contains($l, 'ERROR') || str_contains($l, 'foto') || str_contains($l, 'ImageOptimizer')));

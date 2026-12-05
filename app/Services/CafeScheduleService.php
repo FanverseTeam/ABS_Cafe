@@ -5,8 +5,15 @@ namespace App\Services;
 use App\Models\CafeSetting;
 use Carbon\Carbon;
 
+/**
+ * Layanan untuk menentukan status buka/tutup kafe, jam operasional harian,
+ * serta validasi waktu reservasi berdasarkan pengaturan kafe.
+ */
 class CafeScheduleService
 {
+    /**
+     * Zona waktu operasional default kafe (WIB).
+     */
     public const TIMEZONE = 'Asia/Jakarta';
 
     /**
@@ -42,6 +49,7 @@ class CafeScheduleService
         [$openTime, $closeTime] = self::parseHoursRange($rawHours);
 
         $isOpen = false;
+        // Prioritaskan status manual (buka paksa / tutup sementara) sebelum cek jam operasional
         if ($manualStatus === 'buka_paksa') {
             $isOpen = true;
         } elseif ($manualStatus === 'tutup_sementara') {
@@ -136,6 +144,9 @@ class CafeScheduleService
         ];
     }
 
+    /**
+     * Normalisasi string jam ke format standar HH:MM (24 jam).
+     */
     private static function normalizeTime(string $time): string
     {
         // Bersihkan karakter non-digit selain ':' dan '.'
@@ -152,6 +163,9 @@ class CafeScheduleService
         return '';
     }
 
+    /**
+     * Mengecek apakah waktu target berada di dalam rentang jam buka dan tutup.
+     */
     private static function isTimeWithinRange(Carbon $time, string $openStr, string $closeStr): bool
     {
         $timeStr = $time->format('H:i');
@@ -165,6 +179,11 @@ class CafeScheduleService
         return $timeStr >= $openStr || $timeStr <= $closeStr;
     }
 
+    /**
+     * Mengonversi input waktu menjadi instance Carbon pada zona waktu kafe.
+     *
+     * @param  Carbon|string|null  $time
+     */
     private static function resolveTime($time): Carbon
     {
         if ($time instanceof Carbon) {

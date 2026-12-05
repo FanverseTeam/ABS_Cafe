@@ -16,13 +16,22 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 
+/**
+ * Mengelola antarmuka Point of Sale (POS) untuk pembuatan dan pembayaran pesanan di tempat oleh Kasir.
+ */
 class PosController extends Controller
 {
+    /**
+     * Menyuntikkan layanan pesanan dan pembayaran untuk transaksi POS.
+     */
     public function __construct(
         private readonly OrderService $orders,
         private readonly PaymentService $payments,
     ) {}
 
+    /**
+     * Menampilkan halaman utama POS beserta daftar menu aktif, meja, promo, dan pesanan yang ditahan.
+     */
     public function index(Request $request)
     {
         $categories = Category::where('is_active', true)
@@ -32,6 +41,7 @@ class PosController extends Controller
 
         $tables = Table::orderBy('number')->get();
         $paymentMethods = PaymentMethod::active()->where('code', '!=', 'ewallet')->get();
+        // Saring promo aktif yang masih memiliki sisa kuota
         $promos = Promo::running()
             ->where('type', '!=', 'non_diskon')
             ->get()
@@ -63,6 +73,9 @@ class PosController extends Controller
         ));
     }
 
+    /**
+     * Menghitung ringkasan subtotal, diskon promo/voucher, biaya layanan, dan total akhir secara real-time (JSON).
+     */
     public function totals(Request $request)
     {
         $cart = json_decode($request->input('cart', '[]'), true);
@@ -75,6 +88,7 @@ class PosController extends Controller
             $discount = 0.0;
             $voucherError = null;
 
+            // Terapkan voucher manual jika diisi, atau cari promo otomatis terbaik
             if ($voucherInput) {
                 try {
                     $promos = $this->orders->resolvePromosForOrder(['voucher' => $voucherInput], $built['items'], $built['subtotal']);
@@ -90,6 +104,7 @@ class PosController extends Controller
                 ['discount' => $discount, 'applied' => $applied] = $this->orders->calculateCombinedDiscount($promo ? [$promo] : [], $built['items'], $built['subtotal']);
             }
 
+            // Hitung biaya layanan jika fitur service charge diaktifkan pada pengaturan
             $serviceActive = (bool) CafeSetting::get('service_charge_active', 0);
             $service = $serviceActive ? round(($built['subtotal'] - $discount) * (float) CafeSetting::get('service_charge_percent', 5) / 100, 2) : 0;
             $total = round($built['subtotal'] + $service - $discount, 2);
@@ -114,8 +129,12 @@ class PosController extends Controller
         }
     }
 
+    /**
+     * Menyimpan pesanan baru dari POS (ditahan atau langsung dibayar) dan menandai meja terpakai untuk dine-in.
+     */
     public function store(Request $request)
     {
+        // Validasi data pesanan dan metode pembayaran POS
         $data = $request->validate([
             'order_type' => 'required|in:dine_in,take_away',
             'table_number' => 'nullable|integer|exists:meja,number',
@@ -169,6 +188,7 @@ class PosController extends Controller
             return back()->withInput()->with('error', collect($e->errors())->flatten()->first());
         }
 
+        // Jika kasir memilih langsung bayar, catat pelunasan dan arahkan ke halaman struk
         if ($data['action'] === 'pay') {
             try {
                 $this->payments->record($order, Auth::user(), [
@@ -191,6 +211,9 @@ class PosController extends Controller
             ->with('success', "Pesanan {$order->order_code} disimpan. Bisa dilanjutkan/dibayar nanti.");
     }
 
+    /**
+     * Mencatat aktivitas transaksi POS ke log aktivitas.
+     */
     private function log(Request $request, string $activity): void
     {
         ActivityLog::create([

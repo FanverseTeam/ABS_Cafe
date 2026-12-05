@@ -6,12 +6,25 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * Model untuk merepresentasikan meja kafe beserta kapasitas, area, dan resolusi status realtime.
+ */
 class Table extends Model
 {
     use HasFactory;
 
+    /**
+     * Nama tabel database yang digunakan oleh model ini.
+     *
+     * @var string
+     */
     protected $table = 'meja';
 
+    /**
+     * Daftar atribut yang dapat diisi secara massal (mass assignment).
+     *
+     * @var list<string>
+     */
     protected $fillable = [
         'number',
         'capacity',
@@ -21,21 +34,37 @@ class Table extends Model
         'notes',
     ];
 
+    /**
+     * Konversi tipe data atribut model secara otomatis.
+     *
+     * @var array<string, string>
+     */
     protected $casts = [
         'number' => 'integer',
         'capacity' => 'integer',
     ];
 
+    /**
+     * Relasi ke daftar reservasi yang menggunakan meja ini.
+     */
     public function reservations(): HasMany
     {
         return $this->hasMany(Reservation::class);
     }
 
+    /**
+     * Relasi ke pesanan yang terhubung berdasarkan nomor meja.
+     */
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class, 'table_number', 'number');
     }
 
+    /**
+     * Mengembalikan label dan warna badge berdasarkan status realtime meja.
+     *
+     * @return array{label: string, color: string}
+     */
     public function statusBadge(): array
     {
         $status = $this->realtimeStatus();

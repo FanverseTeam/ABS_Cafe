@@ -13,6 +13,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 
+/**
+ * Layanan untuk mengelola siklus shift kasir (buka, rekap kas, pergerakan kas, tutup shift)
+ * serta penyesuaian kas laci oleh Owner atau Admin.
+ */
 class ShiftService
 {
     /**
@@ -153,6 +157,8 @@ class ShiftService
     }
 
     /**
+     * Ringkas total penjualan dan jumlah transaksi per metode pembayaran dalam satu shift.
+     *
      * @return array<int, array{method: string, label: string, count: int, total: float}>
      */
     public function methodBreakdown(CashShift $shift): array
@@ -201,6 +207,9 @@ class ShiftService
         ];
     }
 
+    /**
+     * Catat pergerakan kas manual (kas masuk atau kas keluar) pada shift yang sedang berjalan.
+     */
     public function recordMovement(CashShift $shift, User $user, string $type, float $amount, string $reason): CashMovement
     {
         return $shift->cashMovements()->create([

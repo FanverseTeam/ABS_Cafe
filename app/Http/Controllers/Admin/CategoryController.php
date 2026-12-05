@@ -8,8 +8,14 @@ use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
+/**
+ * Controller untuk mengelola data kategori menu pada panel admin.
+ */
 class CategoryController extends Controller
 {
+    /**
+     * Menampilkan daftar seluruh kategori beserta jumlah menu di dalamnya.
+     */
     public function index()
     {
         $categories = Category::withCount('menus')->orderBy('order', 'asc')->get();
@@ -17,8 +23,12 @@ class CategoryController extends Controller
         return view('admin.category.index', compact('categories'));
     }
 
+    /**
+     * Menyimpan kategori baru ke database dan mencatat log aktivitas.
+     */
     public function store(Request $request)
     {
+        // Validasi input data kategori baru
         $request->validate([
             'name' => 'required|string|max:100',
             'icon' => 'nullable|string|max:50',
@@ -26,6 +36,7 @@ class CategoryController extends Controller
             'description' => 'nullable|string',
         ]);
 
+        // Tentukan urutan default di posisi paling akhir jika tidak diisi
         $maxOrder = Category::max('order') ?? 0;
 
         $category = Category::create([
@@ -47,8 +58,12 @@ class CategoryController extends Controller
         return back()->with('success', "Kategori {$category->name} berhasil ditambahkan!");
     }
 
+    /**
+     * Memperbarui data kategori yang sudah ada dan mencatat log aktivitas.
+     */
     public function update(Request $request, $id)
     {
+        // Validasi input pembaruan kategori
         $request->validate([
             'name' => 'required|string|max:100',
             'icon' => 'nullable|string|max:50',
@@ -76,10 +91,14 @@ class CategoryController extends Controller
         return back()->with('success', "Kategori {$category->name} berhasil diperbarui.");
     }
 
+    /**
+     * Menghapus kategori jika tidak lagi memiliki menu terkait.
+     */
     public function destroy($id)
     {
         $category = Category::withCount('menus')->findOrFail($id);
 
+        // Cegah penghapusan jika kategori masih memiliki menu aktif
         if ($category->menus_count > 0) {
             return back()->with('error', "Gagal menghapus! Kategori \"{$category->name}\" masih memiliki {$category->menus_count} menu aktif di dalamnya. Pindahkan atau hapus menu tersebut terlebih dahulu.");
         }

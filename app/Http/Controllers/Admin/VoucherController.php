@@ -13,8 +13,14 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 
+/**
+ * Controller untuk mengelola voucher dan promo (termasuk promo diskon dan non-diskon) pada panel admin.
+ */
 class VoucherController extends Controller
 {
+    /**
+     * Menampilkan daftar seluruh voucher/promo beserta kategori targetnya.
+     */
     public function index()
     {
         $promos = Promo::with('targetCategory')->orderBy('created_at', 'desc')->get();
@@ -23,6 +29,9 @@ class VoucherController extends Controller
         return view('admin.vouchers.index', compact('promos', 'categories'));
     }
 
+    /**
+     * Menampilkan formulir pembuatan voucher atau promo baru.
+     */
     public function create()
     {
         $promo = new Promo;
@@ -41,6 +50,9 @@ class VoucherController extends Controller
         ]);
     }
 
+    /**
+     * Menampilkan formulir edit voucher/promo yang sudah ada.
+     */
     public function edit($promo)
     {
         $promo = $promo instanceof Promo ? $promo : Promo::findOrFail($promo);
@@ -59,6 +71,9 @@ class VoucherController extends Controller
         ]);
     }
 
+    /**
+     * Menyimpan voucher atau promo baru ke database dan mencatat log aktivitas.
+     */
     public function store(Request $request)
     {
         $validated = $this->validateVoucher($request);
@@ -98,6 +113,9 @@ class VoucherController extends Controller
         return redirect()->route('admin.vouchers.index')->with('success', "Promo {$promo->title} berhasil dibuat!");
     }
 
+    /**
+     * Memperbarui data voucher/promo yang sudah ada dan mencatat log aktivitas.
+     */
     public function update(Request $request, $id)
     {
         $promo = Promo::findOrFail($id);
@@ -138,6 +156,9 @@ class VoucherController extends Controller
         return redirect()->route('admin.vouchers.index')->with('success', "Promo {$promo->title} berhasil diperbarui.");
     }
 
+    /**
+     * Memproses unggahan file banner promo (termasuk konversi HEIC jika diperlukan) ke folder publik.
+     */
     private function handleBannerUpload($file): string
     {
         $file = HeicConverter::convertUploadedFile($file);
@@ -153,6 +174,8 @@ class VoucherController extends Controller
     }
 
     /**
+     * Memvalidasi data input voucher/promo baik untuk tipe diskon maupun non-diskon.
+     *
      * @return array<string, mixed>
      */
     private function validateVoucher(Request $request, ?int $ignoreId = null): array
@@ -263,6 +286,9 @@ class VoucherController extends Controller
         return $validated;
     }
 
+    /**
+     * Mengaktifkan atau menonaktifkan status voucher/promo secara langsung.
+     */
     public function toggleActive($id)
     {
         $promo = Promo::findOrFail($id);
@@ -282,6 +308,9 @@ class VoucherController extends Controller
         return back()->with('success', "Status promo {$promo->title} berhasil diubah.");
     }
 
+    /**
+     * Menghapus voucher/promo dari database dan mencatat log aktivitas.
+     */
     public function destroy($id)
     {
         $promo = Promo::findOrFail($id);

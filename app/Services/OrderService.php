@@ -14,6 +14,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 
+/**
+ * Layanan inti untuk pengelolaan pesanan: pembuatan kode pesanan, kalkulasi item & promo,
+ * perubahan status pesanan, pembatalan/refund, hingga pelepasan meja.
+ */
 class OrderService
 {
     /**
@@ -81,6 +85,11 @@ class OrderService
         return ['items' => $built, 'subtotal' => round($subtotal, 2)];
     }
 
+    /**
+     * Cari dan validasi promo berdasarkan kode voucher yang dimasukkan.
+     *
+     * @throws ValidationException
+     */
     public function findPromo(?string $code): ?Promo
     {
         if (! $code) {
@@ -102,6 +111,11 @@ class OrderService
         return $promo;
     }
 
+    /**
+     * Cari dan validasi promo berdasarkan ID promo.
+     *
+     * @throws ValidationException
+     */
     public function findPromoById(?int $promoId): ?Promo
     {
         if (! $promoId) {
@@ -159,6 +173,8 @@ class OrderService
     }
 
     /**
+     * Hitung nominal diskon untuk satu promo tertentu terhadap item dan subtotal pesanan.
+     *
      * @param  array<int, array<string, mixed>>  $items
      * @return array{promo: Promo|null, discount: float}
      */
@@ -234,6 +250,7 @@ class OrderService
             }
         }
 
+        // Jika tidak ada promo manual yang dipilih dan fitur promo otomatis tidak dinonaktifkan, pilih promo terbaik
         if (empty($promosById) && empty($data['no_promo'])) {
             $best = $this->resolveBestAutoPromo($items, $subtotal);
             if ($best) {
@@ -284,6 +301,8 @@ class OrderService
     }
 
     /**
+     * Hitung besaran nominal diskon aktual sesuai tipe promo (persen, nominal, atau buy_x_get_y).
+     *
      * @param  array<int, array<string, mixed>>  $items
      */
     private function computeDiscountAmount(Promo $promo, array $items, float $subtotal): float
@@ -301,6 +320,8 @@ class OrderService
     }
 
     /**
+     * Hitung subtotal item yang memenuhi syarat cakupan promo (semua, per kategori, atau per menu).
+     *
      * @param  array<int, array<string, mixed>>  $items
      */
     private function eligibleSubtotal(Promo $promo, array $items): float
@@ -319,6 +340,8 @@ class OrderService
     }
 
     /**
+     * Hitung diskon promo beli 2 gratis 1 (setiap kelipatan 3 unit menggratiskan unit termurah).
+     *
      * @param  array<int, array<string, mixed>>  $items
      */
     private function buyXGetYDiscount(Promo $promo, array $items): float
@@ -349,6 +372,8 @@ class OrderService
     }
 
     /**
+     * Buat pesanan baru beserta item dan riwayat timeline awalnya di dalam transaksi database.
+     *
      * @param  array<string, mixed>  $data
      */
     public function createOrder(array $data, User $cashier): Order
@@ -417,6 +442,9 @@ class OrderService
         });
     }
 
+    /**
+     * Catat entri baru pada timeline riwayat status pesanan.
+     */
     public function addTimeline(Order $order, string $status, ?string $actor, string $description): OrderTimeline
     {
         return OrderTimeline::create([
@@ -439,6 +467,9 @@ class OrderService
             : ['baru', 'diproses', 'siap', 'selesai'];
     }
 
+    /**
+     * Dapatkan status berikutnya yang valid untuk pesanan ini, atau null jika sudah di akhir alur.
+     */
     public function nextStatus(Order $order): ?string
     {
         $flow = $this->statusFlow($order);
@@ -447,6 +478,11 @@ class OrderService
         return $idx !== false && isset($flow[$idx + 1]) ? $flow[$idx + 1] : null;
     }
 
+    /**
+     * Majukan status pesanan ke tahap berikutnya (atau ke status target yang ditentukan).
+     *
+     * @throws ValidationException
+     */
     public function advanceStatus(Order $order, User $actor, ?string $target = null): Order
     {
         $target = $target ?: $this->nextStatus($order);
@@ -476,6 +512,9 @@ class OrderService
         return $order->fresh();
     }
 
+    /**
+     * Batalkan pesanan secara aman dengan penguncian baris, catat alasan, dan lepaskan meja.
+     */
     public function cancel(Order $order, User $actor, string $reason): Order
     {
         return DB::transaction(function () use ($order, $actor, $reason) {
@@ -497,11 +536,17 @@ class OrderService
         });
     }
 
+    /**
+     * Proses refund pesanan dengan mendelegasikan ke mekanisme pembatalan pesanan.
+     */
     public function refund(Order $order, User $actor, string $reason): Order
     {
         return $this->cancel($order, $actor, $reason);
     }
 
+    /**
+     * Ubah status meja kembali menjadi 'tersedia' jika tidak ada pesanan aktif lain di meja tersebut.
+     */
     public function releaseTable(Order $order): void
     {
         if (! $order->table_number) {

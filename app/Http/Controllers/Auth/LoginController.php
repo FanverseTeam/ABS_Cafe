@@ -10,6 +10,9 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Str;
 
+/**
+ * Mengelola proses autentikasi (login, logout, dan pengalihan portal) untuk pengguna internal.
+ */
 class LoginController extends Controller
 {
     /**
@@ -24,11 +27,15 @@ class LoginController extends Controller
         'kasir' => ['label' => 'Kasir'],
     ];
 
+    /**
+     * Menampilkan halaman login atau mengarahkan pengguna yang sudah masuk ke dashboard masing-masing.
+     */
     public function show(Request $request)
     {
         if (Auth::check()) {
             $user = Auth::user();
 
+            // Jika akun dinonaktifkan saat sesi masih aktif, paksa logout dan bersihkan cookie
             if ($user->status !== 'aktif') {
                 Auth::logout();
                 $request->session()->invalidate();
@@ -46,8 +53,12 @@ class LoginController extends Controller
         return view('auth.login');
     }
 
+    /**
+     * Memproses kredensial login, memvalidasi status dan peran akun, lalu membuat sesi baru.
+     */
     public function login(Request $request)
     {
+        // Validasi input username dan kata sandi wajib diisi
         $request->validate([
             'login' => 'required|string',
             'password' => 'required|string',
@@ -56,6 +67,7 @@ class LoginController extends Controller
             'password.required' => 'Kata sandi wajib diisi.',
         ]);
 
+        // Normalisasi username ke huruf kecil tanpa spasi di tepi
         $login = trim($request->input('login'));
         $loginLower = strtolower($login);
 
@@ -81,6 +93,7 @@ class LoginController extends Controller
 
         $user = Auth::user();
 
+        // Tolak login jika status akun tidak aktif
         if ($user->status !== 'aktif') {
             Auth::logout();
 
@@ -100,6 +113,7 @@ class LoginController extends Controller
             $remember = true;
         }
 
+        // Hapus cookie remember jika pengguna tidak memilih ingat saya
         if (! $remember) {
             if ($hadRememberCookie) {
                 Cookie::queue(Cookie::forget($recallerName));
@@ -113,6 +127,7 @@ class LoginController extends Controller
 
         $user->update(['last_login_at' => now()]);
 
+        // Catat aktivitas login ke log sistem
         ActivityLog::create([
             'user_name' => $user->name,
             'role' => $user->primaryRole(),
@@ -121,6 +136,7 @@ class LoginController extends Controller
             'ip_address' => $request->ip(),
         ]);
 
+        // Regenerasi ID sesi untuk mencegah session fixation dan simpan waktu aktivitas terakhir
         $request->session()->regenerate();
         $request->session()->put('last_activity_time', now()->timestamp);
 
@@ -128,6 +144,9 @@ class LoginController extends Controller
             ->with('success', 'Selamat datang kembali di ABS Cafe!');
     }
 
+    /**
+     * Mengeluarkan pengguna dari sistem, mencatat log aktivitas, dan membersihkan sesi serta cookie.
+     */
     public function logout(Request $request)
     {
         $role = 'admin';
@@ -158,6 +177,9 @@ class LoginController extends Controller
         return redirect()->route('login')->with('success', 'Anda telah berhasil keluar.');
     }
 
+    /**
+     * Menentukan URL dashboard tujuan berdasarkan peran utama pengguna.
+     */
     public static function dashboardFor(User $user): string
     {
         return match ($user->primaryRole()) {

@@ -9,8 +9,14 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
+/**
+ * Controller untuk mengelola akun pengguna (admin, kasir, dan staf) pada panel admin.
+ */
 class UserController extends Controller
 {
+    /**
+     * Menampilkan daftar pengguna dengan filter pencarian nama/username, peran, dan status.
+     */
     public function index(Request $request)
     {
         $query = User::orderBy('created_at', 'desc');
@@ -36,6 +42,9 @@ class UserController extends Controller
         return view('admin.users.index', compact('users'));
     }
 
+    /**
+     * Menyimpan akun pengguna baru setelah memvalidasi format username dan password.
+     */
     public function store(Request $request)
     {
         $request->validate([
@@ -75,6 +84,9 @@ class UserController extends Controller
         return back()->with('success', "Pengguna {$user->name} berhasil ditambahkan!");
     }
 
+    /**
+     * Memperbarui data pengguna yang sudah ada serta mengganti password bila diisi.
+     */
     public function update(Request $request, $id)
     {
         $user = User::findOrFail($id);
@@ -115,6 +127,9 @@ class UserController extends Controller
         return back()->with('success', "Data pengguna {$user->name} berhasil disimpan.");
     }
 
+    /**
+     * Mengaktifkan atau menonaktifkan status pengguna (kecuali akun milik sendiri).
+     */
     public function toggleStatus($id)
     {
         $user = User::findOrFail($id);
@@ -138,6 +153,9 @@ class UserController extends Controller
         return back()->with('success', "Status {$user->name} diubah menjadi {$user->status}.");
     }
 
+    /**
+     * Mereset password pengguna ke password baru atau default ('password123').
+     */
     public function resetPassword(Request $request, $id)
     {
         $data = $request->validate([
@@ -162,6 +180,9 @@ class UserController extends Controller
         return back()->with('success', "Password {$user->name} berhasil direset.");
     }
 
+    /**
+     * Menghapus akun pengguna (kecuali akun milik sendiri yang sedang login).
+     */
     public function destroy($id)
     {
         $user = User::findOrFail($id);

@@ -11,6 +11,12 @@ use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 
+/**
+ * Middleware pengatur batas waktu sesi tidak aktif (idle timeout) berbasis peran.
+ *
+ * Peran kasir dibebaskan dari timeout agar operasional transaksi tidak terputus,
+ * sedangkan admin dan owner akan dikeluarkan otomatis setelah melewati batas waktu.
+ */
 class EnforceRoleSessionTimeout
 {
     /**
@@ -41,6 +47,7 @@ class EnforceRoleSessionTimeout
 
             $lastActivity = $request->session()->get('last_activity_time');
 
+            // Jika selisih waktu melebihi batas timeout, catat log dan paksa logout
             if ($lastActivity !== null && (now()->timestamp - $lastActivity) > $timeoutSeconds) {
                 ActivityLog::create([
                     'user_name' => $user->name,
@@ -54,6 +61,7 @@ class EnforceRoleSessionTimeout
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
 
+                // Hapus cookie remember-me serta acak ulang remember_token agar sesi lama tidak bisa dipakai ulang
                 $recallerName = Auth::guard()->getRecallerName();
                 Cookie::queue(Cookie::forget($recallerName));
 
@@ -64,6 +72,7 @@ class EnforceRoleSessionTimeout
 
                 $message = "Sesi Anda telah berakhir karena tidak ada aktivitas selama {$timeoutMinutes} menit demi keamanan. Silakan masuk kembali.";
 
+                // Kembalikan respons JSON 401 untuk permintaan API/AJAX
                 if ($request->expectsJson() || $request->is('api/*')) {
                     return response()->json([
                         'message' => $message,
@@ -74,6 +83,7 @@ class EnforceRoleSessionTimeout
                 return redirect()->route('login')->with('error', $message);
             }
 
+            // Perbarui stempel waktu aktivitas terakhir selama sesi masih valid
             $request->session()->put('last_activity_time', now()->timestamp);
         }
 

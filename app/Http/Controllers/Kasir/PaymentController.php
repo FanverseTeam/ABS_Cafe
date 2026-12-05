@@ -12,12 +12,22 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 
+/**
+ * Mengelola proses pembayaran pesanan, pencatatan pelunasan, dan penyajian struk di Kasir.
+ */
 class PaymentController extends Controller
 {
+    /**
+     * Menyuntikkan layanan pembayaran untuk memproses transaksi pesanan.
+     */
     public function __construct(private readonly PaymentService $payments) {}
 
+    /**
+     * Menampilkan daftar tagihan yang belum dibayar dan riwayat pembayaran lunas hari ini.
+     */
     public function index(Request $request)
     {
+        // Daftar pesanan hari ini yang belum dibayar dan belum selesai
         $unpaid = Order::with('items')
             ->forKasir()
             ->today()
@@ -39,6 +49,9 @@ class PaymentController extends Controller
         return view('kasir.payments.index', compact('unpaid', 'paidToday', 'paidTotal'));
     }
 
+    /**
+     * Menampilkan halaman checkout pembayaran untuk pesanan yang belum lunas.
+     */
     public function checkout(Order $order)
     {
         if ($order->isPaid()) {
@@ -50,17 +63,22 @@ class PaymentController extends Controller
         }
 
         $order->load('items');
+        // Kecualikan metode ewallet yang tidak digunakan pada checkout kasir
         $paymentMethods = PaymentMethod::active()->where('code', '!=', 'ewallet')->get();
 
         return view('kasir.payments.checkout', compact('order', 'paymentMethods'));
     }
 
+    /**
+     * Memproses pelunasan pesanan berdasarkan metode pembayaran dan nominal uang diterima.
+     */
     public function pay(Request $request, Order $order)
     {
         $penjagaName = session('active_penjaga_kasir')
             ?: CafeSetting::get('active_penjaga_kasir')
             ?: (Auth::user()?->name ?: 'Kasir');
 
+        // Validasi metode pembayaran, nominal tunai diterima, dan nomor referensi
         $data = $request->validate([
             'method' => 'required|string|max:30|not_in:ewallet',
             'cash_received' => 'nullable|numeric|min:0',
@@ -89,6 +107,9 @@ class PaymentController extends Controller
             ->with('success', "Pembayaran {$order->order_code} berhasil.");
     }
 
+    /**
+     * Menampilkan halaman struk pembayaran pesanan beserta informasi profil kafe.
+     */
     public function receipt(Order $order)
     {
         $order->load('items', 'promo');
@@ -102,6 +123,9 @@ class PaymentController extends Controller
         return view('kasir.payments.receipt', compact('order', 'setting'));
     }
 
+    /**
+     * Mengembalikan data struk pembayaran pesanan dalam format JSON untuk cetak/pratinjau.
+     */
     public function receiptJson(Order $order)
     {
         $order->load('items', 'promo');

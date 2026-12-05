@@ -11,6 +11,9 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 
+/**
+ * Mengelola pengaturan bisnis, target penjualan, nota, akun pribadi, dan kata sandi untuk Owner.
+ */
 class SettingController extends Controller
 {
     /**
@@ -41,6 +44,9 @@ class SettingController extends Controller
         ];
     }
 
+    /**
+     * Menampilkan halaman pengaturan bisnis dan informasi akun Owner.
+     */
     public function index()
     {
         $defaults = self::defaults();
@@ -62,6 +68,9 @@ class SettingController extends Controller
         return view('owner.settings.index', compact('settings', 'cafe', 'user'));
     }
 
+    /**
+     * Menyimpan pembaruan pengaturan bisnis, biaya layanan, jam operasional, dan format nota.
+     */
     public function update(Request $request)
     {
         $validated = $request->validate([
@@ -159,6 +168,9 @@ class SettingController extends Controller
         return back()->with('success', 'Kata sandi berhasil diubah.');
     }
 
+    /**
+     * Mencatat aktivitas perubahan pengaturan oleh Owner ke tabel log aktivitas.
+     */
     private function log(Request $request, string $activity): void
     {
         $user = Auth::user();

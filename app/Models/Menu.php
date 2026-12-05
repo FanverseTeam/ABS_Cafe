@@ -17,12 +17,25 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 
+/**
+ * Model untuk mengelola data menu makanan dan minuman beserta varian, foto, dan status ketersediaan.
+ */
 class Menu extends Model
 {
     use HasFactory, LogsActivity, SoftDeletes;
 
+    /**
+     * Nama tabel database yang digunakan oleh model ini.
+     *
+     * @var string
+     */
     protected $table = 'menu';
 
+    /**
+     * Daftar atribut yang dapat diisi secara massal (mass assignment).
+     *
+     * @var list<string>
+     */
     protected $fillable = [
         'category_id', 'name', 'variant_group', 'variant_label',
         'description', 'price', 'image',
@@ -30,6 +43,11 @@ class Menu extends Model
         'merged_into_menu_id',
     ];
 
+    /**
+     * Mendefinisikan konversi tipe data atribut model.
+     *
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
         return [
@@ -41,32 +59,44 @@ class Menu extends Model
         ];
     }
 
+    /**
+     * Relasi ke kategori yang menaungi menu ini.
+     */
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
     }
 
+    /**
+     * Relasi ke menu induk tujuan apabila menu ini digabungkan (merged).
+     */
     public function mergedInto(): BelongsTo
     {
         return $this->belongsTo(self::class, 'merged_into_menu_id');
     }
 
+    /**
+     * Relasi ke daftar menu lama yang digabungkan ke dalam menu ini.
+     */
     public function mergedFrom(): HasMany
     {
         return $this->hasMany(self::class, 'merged_into_menu_id')->withTrashed();
     }
 
+    /**
+     * Relasi ke daftar penanda favorit pengguna untuk menu ini.
+     */
     public function favorites(): HasMany
     {
         return $this->hasMany(Favorite::class);
     }
 
-    // ─── Variant group helpers ─────────────────────────────────────────────
+    // ─── Helper grup varian ────────────────────────────────────────────────
 
     /**
-     * Returns all menu rows that share the same variant_group (including self),
-     * ordered by variant_label. Returns a collection containing only self
-     * when this menu has no variant_group.
+     * Mengembalikan seluruh baris menu dalam satu variant_group yang sama (termasuk diri sendiri),
+     * diurutkan berdasarkan variant_label. Mengembalikan koleksi berisi diri sendiri saja
+     * apabila menu ini tidak memiliki variant_group.
      *
      * @return Collection<int, static>
      */
@@ -82,33 +112,43 @@ class Menu extends Model
     }
 
     /**
-     * Whether this menu belongs to a visual variant group.
+     * Memeriksa apakah menu ini tergabung dalam grup varian visual.
      */
     public function hasVariantGroup(): bool
     {
         return filled($this->variant_group);
     }
 
-    // ─── Availability ──────────────────────────────────────────────────────
+    // ─── Ketersediaan ──────────────────────────────────────────────────────
 
+    /**
+     * Memeriksa apakah menu sedang habis atau tidak tersedia.
+     */
     public function isHabis(): bool
     {
         return ! $this->is_available;
     }
 
+    /**
+     * Accessor untuk atribut is_habis.
+     */
     public function getIsHabisAttribute(): bool
     {
         return $this->isHabis();
     }
 
-    // ─── Display & File helpers ──────────────────────────────────────────
+    // ─── Helper tampilan & berkas ──────────────────────────────────────────
 
+    /**
+     * Accessor untuk menormalkan path atau URL gambar menu menjadi URL publik yang valid.
+     */
     public function getImageAttribute(?string $value): ?string
     {
         if (! $value) {
             return null;
         }
 
+        // Jika tersimpan sebagai URL penuh, cek apakah menunjuk ke storage lokal agar host mengikuti aplikasi
         if (str_starts_with($value, 'http://') || str_starts_with($value, 'https://')) {
             $localStoragePath = self::extractStoragePath($value);
             if ($localStoragePath) {
@@ -125,28 +165,40 @@ class Menu extends Model
         return PublicStorage::url($value);
     }
 
+    /**
+     * Mengembalikan URL gambar menu yang sudah dinormalkan.
+     */
     public function imageUrl(): ?string
     {
         return $this->image;
     }
 
+    /**
+     * Accessor alias untuk mendapatkan URL gambar menu.
+     */
     public function getGambarAttribute(): ?string
     {
         return $this->imageUrl();
     }
 
+    /**
+     * Accessor alias untuk mendapatkan URL foto menu.
+     */
     public function getFotoAttribute(): ?string
     {
         return $this->imageUrl();
     }
 
+    /**
+     * Accessor alias untuk mendapatkan URL photo_url menu.
+     */
     public function getPhotoUrlAttribute(): ?string
     {
         return $this->imageUrl();
     }
 
     /**
-     * Upload foto menu dengan logika yang sama seperti upload foto landing page:
+     * Mengunggah foto menu dengan logika yang sama seperti foto landing page:
      * konversi HEIC (bila ada), pindahkan langsung ke public/images/menus, lalu
      * auto-crop 1:1 di tempat bila ekstensi GD tersedia.
      */
@@ -177,7 +229,7 @@ class Menu extends Model
     }
 
     /**
-     * Delete the uploaded image file from public/images/menus or legacy public storage.
+     * Menghapus file gambar yang diunggah dari public/images/menus atau storage publik lama.
      */
     public function deleteImageFile(): void
     {
@@ -203,7 +255,7 @@ class Menu extends Model
     }
 
     /**
-     * Extract public-relative path (e.g. 'images/menus/file.jpg') from a stored image URL/path.
+     * Mengekstrak path relatif folder public (misalnya 'images/menus/file.jpg') dari URL atau path gambar.
      */
     public static function extractPublicImagePath(?string $imageUrl): ?string
     {
@@ -219,7 +271,7 @@ class Menu extends Model
     }
 
     /**
-     * Extract storage-relative path (e.g. 'menus/file.jpg') from a stored image URL/path.
+     * Mengekstrak path relatif storage (misalnya 'menus/file.jpg') dari URL atau path gambar.
      */
     public static function extractStoragePath(?string $imageUrl): ?string
     {
@@ -239,8 +291,8 @@ class Menu extends Model
     }
 
     /**
-     * Price label shown to customers.
-     * When part of a group, shows the price of this specific item.
+     * Label harga yang ditampilkan ke pelanggan.
+     * Jika bagian dari grup varian, tetap menampilkan harga item spesifik ini.
      */
     public function customerPriceLabel(): string
     {
@@ -248,14 +300,17 @@ class Menu extends Model
     }
 
     /**
-     * Display name used in order lines.
-     * Returns the full menu name (which already includes the variant label).
+     * Nama tampilan yang digunakan pada baris item pesanan.
+     * Mengembalikan nama menu lengkap (yang sudah mencakup label varian).
      */
     public function orderLineName(): string
     {
         return $this->name;
     }
 
+    /**
+     * Menghasilkan daftar label varian yang digabungkan dengan pemisah garis miring.
+     */
     public function variantNameList(): string
     {
         if ($this->variant_group) {
@@ -267,6 +322,9 @@ class Menu extends Model
         return $this->variant_label ?: '';
     }
 
+    /**
+     * Menghasilkan label rentang harga apabila varian dalam grup memiliki harga berbeda.
+     */
     public function priceRangeLabel(): string
     {
         if ($this->variant_group) {
@@ -284,8 +342,8 @@ class Menu extends Model
     }
 
     /**
-     * Base name without the parenthetical label, e.g. "Latte" from "Latte (Ice)".
-     * Falls back to variant_group if set, otherwise returns the full name.
+     * Nama dasar menu tanpa label dalam tanda kurung, misalnya "Latte" dari "Latte (Ice)".
+     * Menggunakan variant_group jika tersedia, atau mengembalikan nama lengkap.
      */
     public function variantBaseName(): string
     {
@@ -297,8 +355,8 @@ class Menu extends Model
     }
 
     /**
-     * Display name for catalog cards/tables: uses the group base name when
-     * multiple variants exist in the same variant_group.
+     * Nama tampilan untuk kartu atau tabel katalog: memakai nama dasar grup
+     * ketika terdapat lebih dari satu varian dalam variant_group yang sama.
      */
     public function catalogDisplayName(): string
     {
@@ -310,7 +368,7 @@ class Menu extends Model
     }
 
     /**
-     * All variant labels belonging to this menu or its variant group.
+     * Mengembalikan seluruh label varian yang dimiliki menu ini atau grup variannya.
      *
      * @return array<int, string>
      */
@@ -328,13 +386,19 @@ class Menu extends Model
         return filled($this->variant_label) ? [$this->variant_label] : [];
     }
 
-    // ─── Scopes ────────────────────────────────────────────────────────────
+    // ─── Query scope ───────────────────────────────────────────────────────
 
+    /**
+     * Query scope untuk memfilter menu yang sedang tersedia.
+     */
     public function scopeAktif(Builder $query): Builder
     {
         return $query->where('is_available', true);
     }
 
+    /**
+     * Query scope untuk mencari menu berdasarkan nama atau deskripsi.
+     */
     public function scopeSearch(Builder $query, ?string $term): Builder
     {
         return $query->when($term, fn ($q) => $q->where('name', 'like', "%{$term}%")
@@ -342,9 +406,9 @@ class Menu extends Model
     }
 
     /**
-     * Scope to get only the "primary" representative of each variant group,
-     * useful for listing menus without duplicates when grouping in PHP/JS.
-     * Returns menus without a group + the first (alphabetically) of each group.
+     * Scope untuk mengambil hanya satu perwakilan utama dari setiap grup varian,
+     * berguna saat menampilkan daftar menu tanpa duplikasi pada pengelompokan PHP/JS.
+     * Mengembalikan menu tanpa grup ditambah baris pertama tiap grup.
      */
     public function scopeGroupRepresentative(Builder $query): Builder
     {
@@ -359,13 +423,19 @@ class Menu extends Model
         });
     }
 
-    // ─── Activity log ──────────────────────────────────────────────────────
+    // ─── Log aktivitas ─────────────────────────────────────────────────────
 
+    /**
+     * Mengembalikan label identitas record untuk kebutuhan pencatatan log aktivitas.
+     */
     public function activityLabel(): string
     {
         return $this->name;
     }
 
+    /**
+     * Mengembalikan nama modul untuk kebutuhan pencatatan log aktivitas.
+     */
     public function activityModule(): string
     {
         return 'Menu';

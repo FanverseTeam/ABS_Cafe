@@ -8,13 +8,20 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 
+/**
+ * Middleware validasi masukan untuk menolak karakter emoji pada area admin.
+ *
+ * Memeriksa seluruh payload pada metode HTTP non-safe (POST, PUT, PATCH, DELETE)
+ * secara rekursif agar tidak ada teks mengandung emoji yang tersimpan ke basis data.
+ */
 class RejectEmojiInput
 {
     /**
-     * Reject emoji in every string input sent to the admin area.
+     * Menolak karakter emoji pada setiap input string yang dikirim ke area admin.
      */
     public function handle(Request $request, Closure $next): Response
     {
+        // Hanya periksa metode yang mengubah data (abaikan GET, HEAD, OPTIONS)
         if (! $request->isMethodSafe()) {
             foreach ($request->all() as $field => $value) {
                 if ($this->containsEmoji($value)) {
@@ -28,6 +35,9 @@ class RejectEmojiInput
         return $next($request);
     }
 
+    /**
+     * Memeriksa secara rekursif apakah nilai (string atau array bersarang) mengandung emoji.
+     */
     private function containsEmoji(mixed $value): bool
     {
         if (is_array($value)) {

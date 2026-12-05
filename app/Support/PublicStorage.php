@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\Storage;
 class PublicStorage
 {
     /**
+     * Pemetaan ekstensi file ke tipe MIME standar untuk fallback tanpa ekstensi finfo.
+     *
      * @var array<string, string>
      */
     private const MIME_MAP = [
@@ -54,6 +56,9 @@ class PublicStorage
             : self::rootPath().DIRECTORY_SEPARATOR.$clean;
     }
 
+    /**
+     * Mengecek apakah file relatif tertentu ada di dalam disk public.
+     */
     public static function exists(string $relativePath): bool
     {
         $clean = ltrim(str_replace('\\', '/', $relativePath), '/');
@@ -68,6 +73,9 @@ class PublicStorage
         return is_file(self::path($clean));
     }
 
+    /**
+     * Menghapus file relatif dari disk public jika ada.
+     */
     public static function delete(string $relativePath): bool
     {
         $clean = ltrim(str_replace('\\', '/', $relativePath), '/');
@@ -84,6 +92,9 @@ class PublicStorage
         return is_file($fullPath) ? File::delete($fullPath) : false;
     }
 
+    /**
+     * Menghasilkan URL publik penuh untuk file di dalam disk public.
+     */
     public static function url(string $relativePath): string
     {
         $clean = ltrim(str_replace('\\', '/', $relativePath), '/');
@@ -125,6 +136,9 @@ class PublicStorage
         return ($cleanDir !== '' ? $cleanDir.'/' : '').$filename;
     }
 
+    /**
+     * Mengembalikan tipe MIME berdasarkan ekstensi file dari peta MIME_MAP.
+     */
     public static function mimeTypeForExtension(string $extension): string
     {
         $ext = strtolower(ltrim($extension, '.'));

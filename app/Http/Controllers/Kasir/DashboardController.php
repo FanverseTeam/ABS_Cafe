@@ -13,8 +13,14 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Mengelola tampilan beranda Kasir, pergantian penjaga kasir, serta polling notifikasi pesanan baru.
+ */
 class DashboardController extends Controller
 {
+    /**
+     * Menampilkan ringkasan penjualan hari ini, pesanan masuk, meja terisi, dan reservasi hari ini.
+     */
     public function index()
     {
 

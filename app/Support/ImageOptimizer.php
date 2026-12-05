@@ -6,29 +6,31 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
+/**
+ * Utilitas untuk mengoptimalkan, mengubah ukuran, memotong (crop), dan menyimpan
+ * gambar unggahan ke disk public dengan konversi otomatis ke JPG/PNG.
+ */
 class ImageOptimizer
 {
     /**
-     * Maximum dimension (width or height) in pixels.
-     * 1600px provides ultra-crisp resolution for mobile and desktop 4K displays
-     * while dramatically reducing raw multi-megabyte camera files down to ~150-300KB.
+     * Dimensi maksimum (lebar atau tinggi) dalam piksel (1600px untuk ketajaman optimal dan ukuran ringkas).
      */
     public const MAX_DIMENSION = 1600;
 
     /**
-     * JPEG quality (88-90 provides virtually lossless visual clarity with excellent compression).
+     * Kualitas kompresi JPEG (88 memberikan kejernihan visual tinggi dengan ukuran file hemat).
      */
     public const JPEG_QUALITY = 88;
 
     /**
-     * Optimize and convert an uploaded file to high-quality JPG or PNG,
-     * storing it in the specified public disk directory.
+     * Optimalkan dan konversi file gambar unggahan ke JPG atau PNG berkualitas tinggi,
+     * lalu simpan ke direktori target pada disk public.
      *
-     * @param  UploadedFile  $file  Uploaded image file
-     * @param  string  $baseName  Base name for the slug (e.g., menu name)
-     * @param  string  $directory  Target directory inside public disk (e.g., 'menus')
-     * @param  bool  $squareCrop  Auto center-crop output to 1:1 aspect ratio
-     * @return string Relative storage URL (e.g. '/storage/menus/nama-menu-1234.jpg')
+     * @param  UploadedFile  $file  File gambar yang diunggah
+     * @param  string  $baseName  Nama dasar untuk pembentukan slug (mis. nama menu)
+     * @param  string  $directory  Direktori tujuan di dalam disk public (mis. 'menus')
+     * @param  bool  $squareCrop  Potong otomatis ke rasio 1:1 dari bagian tengah
+     * @return string URL relatif penyimpanan (mis. '/storage/menus/nama-menu-1234.jpg')
      */
     public static function optimizeAndStore(
         UploadedFile $file,
@@ -187,6 +189,9 @@ class ImageOptimizer
         return '/storage/'.$path;
     }
 
+    /**
+     * Deteksi tipe MIME file gambar tanpa ketergantungan wajib pada ekstensi finfo.
+     */
     protected static function detectMimeWithoutFinfo(string $path, string $ext = ''): string
     {
         if (function_exists('mime_content_type') && class_exists(\finfo::class)) {
@@ -204,6 +209,9 @@ class ImageOptimizer
         return $ext !== '' ? PublicStorage::mimeTypeForExtension($ext) : '';
     }
 
+    /**
+     * Deteksi ekstensi file gambar secara aman melalui getimagesize atau tebakan finfo.
+     */
     protected static function detectExtensionSafely(UploadedFile $file, ?string $realPath): string
     {
         if ($realPath && is_file($realPath)) {
@@ -227,7 +235,7 @@ class ImageOptimizer
     }
 
     /**
-     * Crop an already-saved raster image file centered to 1:1 in place when GD is available.
+     * Potong file gambar raster yang sudah tersimpan menjadi rasio 1:1 dari tengah secara langsung (in-place).
      */
     public static function cropSquareFileInPlace(string $filePath): void
     {
@@ -330,6 +338,9 @@ class ImageOptimizer
         return $needed <= $limit - memory_get_usage(true);
     }
 
+    /**
+     * Konversi nilai memory_limit PHP (mis. '128M', '1G') menjadi satuan byte.
+     */
     protected static function memoryLimitBytes(): int
     {
         $raw = trim((string) ini_get('memory_limit'));
@@ -349,7 +360,7 @@ class ImageOptimizer
     }
 
     /**
-     * Create a GD image resource from file path.
+     * Buat resource gambar GD dari path file sesuai format atau melalui imagecreatefromstring.
      */
     protected static function createGdImage(?string $path, string $ext, string $mime): mixed
     {
@@ -415,7 +426,7 @@ class ImageOptimizer
     }
 
     /**
-     * Correct EXIF orientation for JPEG/TIFF images from mobile phones.
+     * Perbaiki orientasi EXIF pada foto JPEG/TIFF yang diambil dari kamera ponsel.
      */
     protected static function correctExifOrientation(mixed $image, ?string $path): mixed
     {
@@ -437,7 +448,7 @@ class ImageOptimizer
     }
 
     /**
-     * Check if an image resource has transparency or should be saved as PNG.
+     * Mengecek apakah resource gambar memiliki transparansi sehingga perlu disimpan sebagai PNG.
      */
     protected static function hasTransparency(mixed $image, string $ext, string $mime): bool
     {

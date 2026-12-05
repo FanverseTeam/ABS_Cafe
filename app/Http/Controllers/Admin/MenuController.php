@@ -11,8 +11,14 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 
+/**
+ * Controller untuk mengelola daftar menu (tampilan admin menu) beserta operasi CRUD, duplikasi, dan penggabungan varian.
+ */
 class MenuController extends Controller
 {
+    /**
+     * Menampilkan daftar menu dengan filter status, pencarian, kategori, dan pengurutan.
+     */
     public function index(Request $request)
     {
         $categories = Category::where('is_active', true)->orderBy('order', 'asc')->get();
@@ -29,7 +35,7 @@ class MenuController extends Controller
             }
         }
 
-        // Search
+        // Pencarian berdasarkan nama, deskripsi, grup/label varian, atau nama kategori
         if ($request->filled('search')) {
             $search = trim($request->input('search'));
             $query->where(function ($q) use ($search) {
@@ -43,12 +49,12 @@ class MenuController extends Controller
             });
         }
 
-        // Category Filter
+        // Filter kategori (hanya diterapkan jika tidak sedang melakukan pencarian teks)
         if (! $request->filled('search') && $request->filled('category_id') && $request->input('category_id') !== 'all') {
             $query->where('category_id', $request->input('category_id'));
         }
 
-        // Sorting
+        // Pengurutan hasil query
         $sort = $request->input('sort', 'terlaris');
         match ($sort) {
             'nama' => $query->orderBy('name', 'asc'),
@@ -63,6 +69,9 @@ class MenuController extends Controller
         return view('admin.menu.index', compact('menus', 'categories', 'viewMode'));
     }
 
+    /**
+     * Menyimpan menu baru beserta file foto opsional dan mencatat log aktivitas.
+     */
     public function store(Request $request)
     {
         $this->validateMenu($request);
@@ -70,6 +79,7 @@ class MenuController extends Controller
         $variantGroup = $request->filled('variant_group') ? trim($request->input('variant_group')) : null;
         $variantLabel = $request->filled('variant_label') ? trim($request->input('variant_label')) : null;
 
+        // Deteksi otomatis grup dan label varian dari format nama "Nama (Varian)" jika belum diisi
         if (! $variantGroup && preg_match('/^(.+?)\s*\(([^)]+)\)\s*$/', $request->input('name'), $m)) {
             $variantGroup = trim($m[1]);
             $variantLabel = trim($m[2]);
@@ -104,6 +114,9 @@ class MenuController extends Controller
         return back()->with('success', "Menu {$menu->name} berhasil ditambahkan!");
     }
 
+    /**
+     * Memperbarui data menu yang sudah ada beserta foto baru jika diunggah.
+     */
     public function update(Request $request, $id)
     {
         $this->validateMenu($request);
@@ -146,6 +159,9 @@ class MenuController extends Controller
         return back()->with('success', "Perubahan menu {$menu->name} berhasil disimpan.");
     }
 
+    /**
+     * Menduplikasi data menu yang dipilih dengan nama berakhiran "(Salinan)".
+     */
     public function duplicate($id)
     {
         $original = Menu::findOrFail($id);
@@ -165,6 +181,9 @@ class MenuController extends Controller
         return back()->with('success', "Menu {$original->name} berhasil diduplikasi.");
     }
 
+    /**
+     * Mengubah status ketersediaan menu (Tersedia / Habis).
+     */
     public function toggleAvailable($id)
     {
         $menu = Menu::findOrFail($id);
@@ -184,6 +203,9 @@ class MenuController extends Controller
         return back()->with('success', "Status menu {$menu->name} diubah menjadi {$statusStr}.");
     }
 
+    /**
+     * Mengubah status bestseller menu (Bestseller / Biasa).
+     */
     public function toggleBestSeller($id)
     {
         $menu = Menu::findOrFail($id);
@@ -203,6 +225,9 @@ class MenuController extends Controller
         return back()->with('success', "Status bestseller menu {$menu->name} berhasil diubah menjadi {$statusStr}.");
     }
 
+    /**
+     * Melakukan soft delete pada menu agar data historis transaksi tetap terjaga.
+     */
     public function destroy($id)
     {
         $menu = Menu::findOrFail($id);
@@ -221,6 +246,9 @@ class MenuController extends Controller
         return back()->with('success', "Menu {$name} berhasil dihapus (tetap tersimpan untuk data rekap).");
     }
 
+    /**
+     * Memulihkan menu yang sebelumnya dihapus (soft delete).
+     */
     public function restore($id)
     {
         $menu = Menu::onlyTrashed()->findOrFail($id);
@@ -238,6 +266,9 @@ class MenuController extends Controller
         return back()->with('success', "Menu {$name} berhasil dipulihkan.");
     }
 
+    /**
+     * Menggabungkan beberapa menu terpilih menjadi satu grup varian melalui MenuMergeService.
+     */
     public function mergeMenus(Request $request, MenuMergeService $merge)
     {
         $data = $request->validate([
@@ -256,6 +287,9 @@ class MenuController extends Controller
         return back()->with('success', "Menu berhasil digabungkan menjadi {$parent->name}.");
     }
 
+    /**
+     * Memvalidasi data input form pembuatan dan pembaruan menu.
+     */
     private function validateMenu(Request $request): void
     {
         $request->validate([

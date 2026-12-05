@@ -14,11 +14,18 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 
+/**
+ * Mengelola CRUD promo, pengaktifan/penonaktifan, unggah banner, dan statistik penggunaan promo oleh Owner.
+ */
 class PromoController extends Controller
 {
+    /**
+     * Menampilkan daftar seluruh promo beserta statistik jumlah pemakaian, total diskon, dan penjualan terkait.
+     */
     public function index()
     {
         $promos = Promo::with(['targetCategory', 'targetMenu'])->orderBy('created_at', 'desc')->get()->map(function (Promo $promo) {
+            // Hitung transaksi yang menggunakan promo ini dan tidak dibatalkan
             $orders = Order::where('promo_id', $promo->id)->where('payment_status', '!=', 'dibatalkan');
 
             $used = (clone $orders)->count();
@@ -42,6 +49,9 @@ class PromoController extends Controller
         return view('owner.promos.index', compact('promos', 'categories', 'stats'));
     }
 
+    /**
+     * Menampilkan formulir pembuatan promo baru.
+     */
     public function create()
     {
         $promo = new Promo;
@@ -60,6 +70,9 @@ class PromoController extends Controller
         ]);
     }
 
+    /**
+     * Menampilkan formulir penyuntingan data promo yang sudah ada.
+     */
     public function edit($promo)
     {
         $promo = $promo instanceof Promo ? $promo : Promo::findOrFail($promo);
@@ -78,6 +91,9 @@ class PromoController extends Controller
         ]);
     }
 
+    /**
+     * Menyimpan data promo baru beserta unggahan gambar banner jika ada.
+     */
     public function store(Request $request)
     {
         $validated = $this->validatePromo($request);
@@ -92,6 +108,9 @@ class PromoController extends Controller
         return redirect()->route('owner.promos.index')->with('success', "Promo {$promo->title} berhasil dibuat.");
     }
 
+    /**
+     * Memperbarui data promo dan mengganti banner jika diunggah ulang.
+     */
     public function update(Request $request, int $id)
     {
         $promo = Promo::findOrFail($id);
@@ -109,6 +128,9 @@ class PromoController extends Controller
         return redirect()->route('owner.promos.index')->with('success', "Promo {$promo->title} berhasil diperbarui.");
     }
 
+    /**
+     * Mengonversi (jika HEIC) dan menyimpan file gambar banner promo ke direktori publik.
+     */
     private function handleBannerUpload($file): string
     {
         $file = HeicConverter::convertUploadedFile($file);
@@ -123,6 +145,9 @@ class PromoController extends Controller
         return '/images/promos/'.$filename;
     }
 
+    /**
+     * Mengubah status aktif/nonaktif promo secara cepat.
+     */
     public function toggleActive(Request $request, int $id)
     {
         $promo = Promo::findOrFail($id);
@@ -135,6 +160,9 @@ class PromoController extends Controller
         return back()->with('success', "Promo {$promo->title} berhasil {$state}.");
     }
 
+    /**
+     * Menghapus promo berdasarkan ID dan mencatatnya ke log aktivitas.
+     */
     public function destroy(Request $request, int $id)
     {
         $promo = Promo::findOrFail($id);
@@ -147,6 +175,8 @@ class PromoController extends Controller
     }
 
     /**
+     * Memvalidasi input form promo baik untuk jenis non-diskon maupun diskon.
+     *
      * @return array<string, mixed>
      */
     private function validatePromo(Request $request, ?int $ignoreId = null): array
@@ -262,6 +292,9 @@ class PromoController extends Controller
         return $validated;
     }
 
+    /**
+     * Mencatat aktivitas pengelolaan promo oleh Owner ke tabel log aktivitas.
+     */
     private function log(Request $request, string $activity): void
     {
         $user = Auth::user();

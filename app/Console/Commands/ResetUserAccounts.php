@@ -10,12 +10,18 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Perintah Artisan untuk mereset atau membuat ulang akun bawaan Admin, Owner, dan Kasir.
+ *
+ * Selain mengatur ulang kredensial akun utama, perintah ini juga memastikan
+ * data awal Penjaga Kasir tersedia dan mengonversi akun eks-kasir lama menjadi penjaga.
+ */
 #[Signature('app:reset-user-accounts')]
 #[Description('Reset password dan akun admin (admin123), kasir (kasir123), dan owner (owner123)')]
 class ResetUserAccounts extends Command
 {
     /**
-     * Execute the console command.
+     * Menjalankan reset akun utama dan sinkronisasi data penjaga kasir.
      */
     public function handle(): int
     {
@@ -75,6 +81,7 @@ class ResetUserAccounts extends Command
             ['name' => 'Bagas Aditya', 'phone' => '087811223344'],
         ];
 
+        // Sinkronisasi daftar penjaga kasir hanya jika tabelnya sudah ada
         if (Schema::hasTable('penjaga_kasir')) {
             foreach ($samplePenjaga as $p) {
                 PenjagaKasir::firstOrCreate(

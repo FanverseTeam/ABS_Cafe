@@ -11,8 +11,17 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
+/**
+ * Layanan untuk mendeteksi, mengelompokkan, dan membatalkan pengelompokan varian menu
+ * (seperti varian Hot/Ice atau Panas/Dingin) dalam satu grup tampilan yang sama.
+ */
 class MenuMergeService
 {
+    /**
+     * Pemetaan kata kunci varian ke label kanonis yang ditampilkan.
+     *
+     * @var array<string, string>
+     */
     private const VARIANTS = [
         'hot' => 'Hot',
         'panas' => 'Hot',
@@ -42,12 +51,14 @@ class MenuMergeService
             $categoryKey = (string) $menu->category_id;
 
             if (! $parsed) {
+                // Simpan menu tanpa penanda varian untuk mendeteksi potensi bentrok nama dasar
                 $baseOnly[$categoryKey.'|'.$this->normalizeBase($menu->name)][] = $menu;
 
                 continue;
             }
 
             if ($this->parseVariantName($parsed['base'])) {
+                // Tolak menu yang mengandung lebih dari satu kata kunci varian agar tidak ambigu
                 $ambiguous[] = $this->ambiguousRow($menu, 'Nama memiliki lebih dari satu penanda varian.');
 
                 continue;
@@ -203,8 +214,8 @@ class MenuMergeService
             $baseName = $parsed[$ordered->first()->id]['base'];
             $sortedLabels = $this->sortLabels($labels->all());
 
-            // Set variant_group and variant_label on every member.
-            // The menus keep their own PK; they are just grouped visually.
+            // Tetapkan variant_group dan variant_label pada setiap anggota grup.
+            // Setiap menu tetap mempertahankan primary key masing-masing dan hanya dikelompokkan secara visual.
             foreach ($ordered as $menu) {
                 $label = $parsed[$menu->id]['variant'];
                 $menu->forceFill([
@@ -213,6 +224,7 @@ class MenuMergeService
                 ])->save();
             }
 
+            // Pindahkan relasi favorit dan target promo ke menu representatif pertama
             $this->moveFavorites($menuIds, $ordered->first());
             Promo::whereIn('target_menu_id', $menuIds)->update(['target_menu_id' => $ordered->first()->id]);
 
@@ -245,6 +257,8 @@ class MenuMergeService
     }
 
     /**
+     * Ekstrak nama dasar dan label varian dari nama menu jika cocok dengan pola yang didukung.
+     *
      * @return array{base: string, variant: string, token: string}|null
      */
     public function parseVariantName(string $name): ?array
@@ -281,11 +295,17 @@ class MenuMergeService
         return null;
     }
 
+    /**
+     * Mengambil label varian kanonis (Hot/Ice) dari teks input.
+     */
     public function canonicalVariant(string $name): ?string
     {
         return self::VARIANTS[strtolower(trim($name))] ?? null;
     }
 
+    /**
+     * Menormalisasi nama dasar menu untuk pencocokan grup tanpa sensitivitas huruf dan tanda baca.
+     */
     public function normalizeBase(string $name): string
     {
         return Str::of($name)
@@ -295,12 +315,19 @@ class MenuMergeService
             ->toString();
     }
 
+    /**
+     * Membentuk nama tampilan gabungan beserta daftar variannya, misalnya "Kopi Susu (Hot / Ice)".
+     *
+     * @param  array<int, string>  $labels
+     */
     public function displayName(string $base, array $labels): string
     {
         return trim($base).' ('.implode(' / ', $labels).')';
     }
 
     /**
+     * Mengurutkan label varian dengan prioritas Hot lebih dulu dari Ice, lalu alfabetis.
+     *
      * @param  array<int, string>  $labels
      * @return array<int, string>
      */
@@ -314,6 +341,8 @@ class MenuMergeService
     }
 
     /**
+     * Mendeteksi kategori terpisah yang sebenarnya merupakan pasangan varian dari nama dasar yang sama.
+     *
      * @return array<int, array<string, mixed>>
      */
     private function categorySuggestions(): array
@@ -349,6 +378,8 @@ class MenuMergeService
     }
 
     /**
+     * Membentuk struktur baris menu ambigu untuk ditampilkan pada hasil analisis.
+     *
      * @return array<string, mixed>
      */
     private function ambiguousRow(Menu $menu, string $reason): array
@@ -368,6 +399,8 @@ class MenuMergeService
     }
 
     /**
+     * Memindahkan penanda favorit pelanggan dari menu anggota ke menu representatif grup.
+     *
      * @param  array<int, int>  $menuIds
      */
     private function moveFavorites(array $menuIds, Menu $representative): void
@@ -386,6 +419,9 @@ class MenuMergeService
         }
     }
 
+    /**
+     * Mencatat aktivitas pengelompokan atau pembatalan grup menu ke log aktivitas.
+     */
     private function log(?User $actor, string $activity): void
     {
         if (! $actor) {

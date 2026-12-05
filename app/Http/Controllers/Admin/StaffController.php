@@ -13,8 +13,14 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 
+/**
+ * Controller untuk mengelola akun login per peran (admin, owner, kasir) dan daftar staf penjaga kasir.
+ */
 class StaffController extends Controller
 {
+    /**
+     * Menampilkan daftar penjaga kasir dengan filter pencarian/bagian/status serta akun peran terpusat.
+     */
     public function index(Request $request)
     {
         PenjagaKasir::ensureTableExists();
@@ -63,6 +69,9 @@ class StaffController extends Controller
         return view('admin.staff.index', compact('penjagaList', 'roleAccounts'));
     }
 
+    /**
+     * Menampilkan formulir pembuatan akun staf baru.
+     */
     public function create()
     {
         $hasKasirUser = User::where('role', 'kasir')->exists();
@@ -70,6 +79,9 @@ class StaffController extends Controller
         return view('admin.staff.create', compact('hasKasirUser'));
     }
 
+    /**
+     * Menyimpan akun staf baru dengan pembatasan maksimal 1 akun login untuk peran kasir.
+     */
     public function store(Request $request)
     {
         $request->validate([
@@ -116,6 +128,9 @@ class StaffController extends Controller
         return redirect()->route('admin.staff.index')->with('success', "Pengguna {$user->name} berhasil ditambahkan!");
     }
 
+    /**
+     * Menampilkan formulir edit akun staf berdasarkan ID.
+     */
     public function edit($id)
     {
         $user = User::findOrFail($id);
@@ -124,6 +139,9 @@ class StaffController extends Controller
         return view('admin.staff.edit', compact('user', 'hasKasirUser'));
     }
 
+    /**
+     * Memperbarui username dan password opsional untuk akun peran tertentu.
+     */
     public function update(Request $request, $id)
     {
         $user = User::findOrFail($id);
@@ -159,6 +177,9 @@ class StaffController extends Controller
         return redirect()->route('admin.staff.index')->with('success', 'Akun role '.ucfirst($user->role).' berhasil diperbarui.');
     }
 
+    /**
+     * Mengaktifkan atau menonaktifkan status akun staf (kecuali akun milik sendiri).
+     */
     public function toggleStatus($id)
     {
         $user = User::findOrFail($id);
@@ -182,6 +203,9 @@ class StaffController extends Controller
         return back()->with('success', "Status {$user->name} diubah menjadi {$user->status}.");
     }
 
+    /**
+     * Mereset password akun staf ke password baru atau default ('password123').
+     */
     public function resetPassword(Request $request, $id)
     {
         $data = $request->validate([
@@ -206,6 +230,9 @@ class StaffController extends Controller
         return back()->with('success', "Password {$user->name} berhasil direset.");
     }
 
+    /**
+     * Menghapus akun staf (kecuali akun milik sendiri yang sedang login).
+     */
     public function destroy($id)
     {
         $user = User::findOrFail($id);
@@ -230,6 +257,9 @@ class StaffController extends Controller
 
     // ═══ MANAJEMEN PENJAGA KASIR (Orang yang jaga kasir / tanpa akun login) ═══
 
+    /**
+     * Menambahkan data staf penjaga (kitchen, barista, atau kasir) tanpa akun login.
+     */
     public function storePenjaga(Request $request)
     {
         $request->validate([
@@ -263,6 +293,9 @@ class StaffController extends Controller
         return redirect()->route('admin.staff.index')->with('success', "Staf {$penjaga->name} ({$penjaga->bagianLabel()}) berhasil didaftarkan!");
     }
 
+    /**
+     * Memperbarui data staf penjaga kasir yang sudah terdaftar.
+     */
     public function updatePenjaga(Request $request, $id)
     {
         PenjagaKasir::ensureTableExists();
@@ -297,6 +330,9 @@ class StaffController extends Controller
         return redirect()->route('admin.staff.index')->with('success', "Data staf {$penjaga->name} berhasil diperbarui.");
     }
 
+    /**
+     * Mengubah status aktif/nonaktif staf penjaga kasir.
+     */
     public function toggleStatusPenjaga($id)
     {
         PenjagaKasir::ensureTableExists();
@@ -315,6 +351,9 @@ class StaffController extends Controller
         return back()->with('success', "Status penjaga kasir {$penjaga->name} diubah menjadi {$penjaga->status}.");
     }
 
+    /**
+     * Menghapus data staf penjaga kasir dari database.
+     */
     public function destroyPenjaga($id)
     {
         PenjagaKasir::ensureTableExists();

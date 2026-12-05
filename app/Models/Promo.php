@@ -8,12 +8,25 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * Model untuk mengelola program promo, diskon, dan kuota penggunaannya pada pesanan.
+ */
 class Promo extends Model
 {
     use HasFactory;
 
+    /**
+     * Nama tabel database yang digunakan oleh model ini.
+     *
+     * @var string
+     */
     protected $table = 'promo';
 
+    /**
+     * Daftar atribut yang dapat diisi secara massal (mass assignment).
+     *
+     * @var list<string>
+     */
     protected $fillable = [
         'title',
         'code',
@@ -31,6 +44,11 @@ class Promo extends Model
         'quota',
     ];
 
+    /**
+     * Konversi tipe data atribut model secara otomatis.
+     *
+     * @var array<string, string>
+     */
     protected $casts = [
         'value' => 'decimal:2',
         'min_spend' => 'decimal:2',
@@ -40,21 +58,33 @@ class Promo extends Model
         'quota' => 'integer',
     ];
 
+    /**
+     * Relasi ke kategori target apabila promo berlaku khusus kategori tertentu.
+     */
     public function targetCategory(): BelongsTo
     {
         return $this->belongsTo(Category::class, 'target_category_id');
     }
 
+    /**
+     * Relasi ke menu target apabila promo berlaku khusus menu tertentu.
+     */
     public function targetMenu(): BelongsTo
     {
         return $this->belongsTo(Menu::class, 'target_menu_id');
     }
 
+    /**
+     * Relasi ke seluruh pesanan yang menggunakan promo ini.
+     */
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
     }
 
+    /**
+     * Accessor untuk menentukan label status promo berdasarkan flag aktif dan rentang tanggal.
+     */
     public function getStatusLabelAttribute(): string
     {
         $today = now()->startOfDay();
@@ -71,6 +101,9 @@ class Promo extends Model
         return 'berjalan';
     }
 
+    /**
+     * Query scope untuk memfilter promo yang sedang aktif dan berada dalam periode berlaku.
+     */
     public function scopeRunning(Builder $query): Builder
     {
         return $query->where('is_active', true)
@@ -78,6 +111,9 @@ class Promo extends Model
             ->whereDate('end_date', '>=', now());
     }
 
+    /**
+     * Memeriksa apakah promo sedang aktif dan berlaku pada hari ini.
+     */
     public function isRunning(): bool
     {
         return $this->is_active
@@ -85,11 +121,17 @@ class Promo extends Model
             && $this->end_date >= now()->startOfDay();
     }
 
+    /**
+     * Menghitung jumlah pemakaian promo pada pesanan yang tidak dibatalkan.
+     */
     public function usedCount(): int
     {
         return $this->orders()->where('payment_status', '!=', 'dibatalkan')->count();
     }
 
+    /**
+     * Menghitung sisa kuota promo yang masih tersedia, atau null jika tanpa batas kuota.
+     */
     public function remainingQuota(): ?int
     {
         if ($this->quota === null) {
@@ -99,11 +141,17 @@ class Promo extends Model
         return max(0, $this->quota - $this->usedCount());
     }
 
+    /**
+     * Memeriksa apakah promo memberikan potongan harga (bukan tipe non_diskon).
+     */
     public function hasDiscount(): bool
     {
         return $this->type !== 'non_diskon';
     }
 
+    /**
+     * Mengembalikan label nilai atau jenis promo dalam format yang mudah dibaca.
+     */
     public function typeLabel(): string
     {
         return match ($this->type) {

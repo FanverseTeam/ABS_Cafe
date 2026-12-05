@@ -11,10 +11,19 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 
+/**
+ * Mengelola daftar pesanan, perubahan status, pembatalan, dan pemindaian QR pesanan di panel Kasir.
+ */
 class OrderController extends Controller
 {
+    /**
+     * Menyuntikkan layanan pesanan untuk transisi status dan pencatatan timeline.
+     */
     public function __construct(private readonly OrderService $orders) {}
 
+    /**
+     * Menampilkan daftar pesanan hari ini berdasarkan tab status (aktif, web, belum bayar, selesai).
+     */
     public function index(Request $request)
     {
         $tab = $request->get('tab', 'aktif');
@@ -28,6 +37,7 @@ class OrderController extends Controller
             $query->where('source', $request->get('source'));
         }
 
+        // Terapkan filter tab aktif yang dipilih pengguna
         $query = match ($tab) {
             'web' => $query->where('source', 'web')->whereIn('order_status', ['diproses', 'siap']),
             'belum_bayar' => $query->unpaid()->where('order_status', '!=', 'selesai'),
@@ -37,6 +47,7 @@ class OrderController extends Controller
 
         $orders = $query->latest()->paginate(12)->withQueryString();
 
+        // Hitung jumlah pesanan untuk badge pada masing-masing tab
         $counts = [
             'aktif' => Order::forKasir()->today()->active()->count(),
             'web' => Order::forKasir()->today()->where('source', 'web')->whereIn('order_status', ['diproses', 'siap'])->count(),
@@ -46,6 +57,9 @@ class OrderController extends Controller
         return view('kasir.orders.index', compact('orders', 'tab', 'counts'));
     }
 
+    /**
+     * Mengembalikan detail lengkap pesanan beserta item dan riwayat timeline dalam format JSON.
+     */
     public function show(Order $order)
     {
         $order->load('items', 'timelines', 'promo');
@@ -84,8 +98,12 @@ class OrderController extends Controller
         ]);
     }
 
+    /**
+     * Menerima pesanan web baru dan menetapkan nama penjaga kasir yang bertugas.
+     */
     public function accept(Request $request, Order $order)
     {
+        // Ambil nama penjaga kasir aktif dari session, pengaturan, atau akun login
         $penjagaName = session('active_penjaga_kasir')
             ?: CafeSetting::get('active_penjaga_kasir')
             ?: (Auth::user()?->name ?: 'Kasir');
@@ -104,6 +122,9 @@ class OrderController extends Controller
         return back()->with('success', "Pesanan {$order->order_code} diterima oleh {$penjagaName}.");
     }
 
+    /**
+     * Memperbarui status pesanan ke tahap berikutnya atau ke status tertentu.
+     */
     public function status(Request $request, Order $order)
     {
         $data = $request->validate([
@@ -121,6 +142,9 @@ class OrderController extends Controller
         return back()->with('success', "Status pesanan {$order->order_code} diperbarui.");
     }
 
+    /**
+     * Membatalkan pesanan beserta alasan pembatalan yang wajib diisi.
+     */
     public function cancel(Request $request, Order $order)
     {
         $data = $request->validate([
@@ -144,12 +168,14 @@ class OrderController extends Controller
      */
     public function scan(Request $request, string $code)
     {
+        // Ekstrak kode pesanan apabila hasil scan berupa URL lengkap (/scan/{code} atau /sukses/{code})
         $raw = trim($code);
         if (preg_match('~(?:scan|sukses)/([^/?#]+)~i', $raw, $matches)) {
             $raw = $matches[1];
         }
         $cleanCode = urldecode($raw);
 
+        // Cocokkan kode pesanan baik dengan maupun tanpa awalan tanda pagar '#'
         $order = Order::where('order_code', $cleanCode)
             ->orWhere('order_code', '#'.$cleanCode)
             ->orWhere('order_code', ltrim($cleanCode, '#'))
@@ -241,6 +267,9 @@ class OrderController extends Controller
         return $this->scan($request, $validated['code']);
     }
 
+    /**
+     * Mencatat aktivitas pengelolaan pesanan oleh kasir ke tabel log aktivitas.
+     */
     private function log(Request $request, string $activity): void
     {
         ActivityLog::create([

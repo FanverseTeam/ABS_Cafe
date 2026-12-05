@@ -5,18 +5,31 @@ namespace App\Console\Commands;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Process;
 
+/**
+ * Perintah Artisan untuk mengoptimasi dan menghasilkan variasi gambar latar landing (`/staf`).
+ *
+ * Menggunakan ImageMagick (`magick` atau `convert`) untuk mengonversi `landing.jpg`
+ * menjadi beberapa ukuran WebP dan JPEG progresif di `public/images`.
+ */
 class OptimizeLandingImages extends Command
 {
     /**
+     * Nama dan signature perintah Artisan.
+     *
      * @var string
      */
     protected $signature = 'landing:optimize';
 
     /**
+     * Deskripsi singkat perintah yang tampil pada daftar `php artisan list`.
+     *
      * @var string
      */
     protected $description = 'Buat ulang aset foto latar landing /staf dari landing.jpg';
 
+    /**
+     * Menjalankan proses konversi dan optimasi gambar latar landing.
+     */
     public function handle(): int
     {
         $source = base_path('landing.jpg');
@@ -37,12 +50,14 @@ class OptimizeLandingImages extends Command
 
         $targetDirectory = public_path('images');
 
+        // Pastikan direktori tujuan tersedia sebelum menulis file hasil konversi
         if (! is_dir($targetDirectory) && ! mkdir($targetDirectory, 0755, true) && ! is_dir($targetDirectory)) {
             $this->error("Tidak dapat membuat direktori {$targetDirectory}.");
 
             return self::FAILURE;
         }
 
+        // Daftar target ukuran dan format gambar responsif yang akan dihasilkan
         $variants = [
             ['file' => 'landing-bg-1920.webp', 'width' => 1920, 'quality' => 78, 'jpeg' => false],
             ['file' => 'landing-bg-1280.webp', 'width' => 1280, 'quality' => 78, 'jpeg' => false],
@@ -64,6 +79,7 @@ class OptimizeLandingImages extends Command
                 '-strip',
             ];
 
+            // Tambahkan pengaturan progressive JPEG dan chroma subsampling untuk fallback JPG
             if ($variant['jpeg']) {
                 $arguments = array_merge($arguments, [
                     '-interlace',
@@ -102,6 +118,9 @@ class OptimizeLandingImages extends Command
         return self::SUCCESS;
     }
 
+    /**
+     * Mendeteksi nama binary ImageMagick yang tersedia di sistem (`magick` atau `convert`).
+     */
     private function imageMagickBinary(): ?string
     {
         foreach (['magick', 'convert'] as $binary) {
@@ -110,7 +129,7 @@ class OptimizeLandingImages extends Command
                     return $binary;
                 }
             } catch (\Throwable) {
-                //
+                // Abaikan jika binary tidak ditemukan dan coba kandidat berikutnya
             }
         }
 

@@ -15,13 +15,24 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Menyajikan laporan penjualan dan keuangan, tampilan cetak, serta ekspor rekap harian ke CSV untuk Owner.
+ */
 class ReportController extends Controller
 {
+    /**
+     * Daftar tab laporan yang tersedia pada halaman laporan Owner.
+     *
+     * @var array<string, string>
+     */
     public const TABS = [
         'penjualan' => 'Laporan Penjualan',
         'keuangan' => 'Laporan Keuangan',
     ];
 
+    /**
+     * Menampilkan halaman laporan penjualan dan keuangan berdasarkan tab dan periode terpilih.
+     */
     public function index(Request $request)
     {
         $tab = array_key_exists($request->query('tab', 'penjualan'), self::TABS) ? $request->query('tab', 'penjualan') : 'penjualan';
@@ -75,6 +86,9 @@ class ReportController extends Controller
         return view('owner.reports.index', compact('tab', 'period', 'sales', 'data', 'dailyRecap', 'finance'));
     }
 
+    /**
+     * Mengekspor rekapitulasi penjualan harian dalam rentang tanggal ke file CSV berformat UTF-8 BOM.
+     */
     public function exportCsv(Request $request)
     {
         if ($request->filled('mulai') || $request->filled('selesai')) {
@@ -136,6 +150,8 @@ class ReportController extends Controller
     }
 
     /**
+     * Menyusun rekap penjualan per hari beserta total keseluruhan dalam rentang tanggal tertentu.
+     *
      * @return array{
      *     rows: array<int, array{date: string, label: string, day_name: string, orders: int, gross: float, discount: float, total: float}>,
      *     totals: array{orders: int, gross: float, discount: float, total: float}
@@ -194,6 +210,9 @@ class ReportController extends Controller
         ];
     }
 
+    /**
+     * Menampilkan halaman versi cetak untuk laporan penjualan maupun keuangan.
+     */
     public function print(Request $request)
     {
         $tab = array_key_exists($request->query('tab', 'penjualan'), self::TABS) ? $request->query('tab', 'penjualan') : 'penjualan';
@@ -226,6 +245,8 @@ class ReportController extends Controller
     }
 
     /**
+     * Menghitung ringkasan total pesanan, item terjual, penjualan kotor, diskon, bersih, dan rata-rata transaksi.
+     *
      * @return array<string, float|int>
      */
     private function salesSummary($sales): array
@@ -243,6 +264,8 @@ class ReportController extends Controller
     }
 
     /**
+     * Menyusun rincian penjualan harian sepanjang periode yang dipilih (urutan terbaru di atas).
+     *
      * @return Collection<int, array<string, mixed>>
      */
     private function dailyBreakdown(PeriodFilter $period, $sales)
@@ -269,11 +292,17 @@ class ReportController extends Controller
         return $rows->reverse()->values();
     }
 
+    /**
+     * Mengambil rekap penjualan per menu pada periode terpilih.
+     */
     private function perMenu(PeriodFilter $period)
     {
         return MenuSalesReport::forPeriod($period);
     }
 
+    /**
+     * Mengambil rekap kuantitas dan pendapatan penjualan per kategori menu.
+     */
     private function perCategory(PeriodFilter $period)
     {
         return DB::table('pesanan_item')
@@ -301,6 +330,9 @@ class ReportController extends Controller
         ])->sortByDesc('total')->values();
     }
 
+    /**
+     * Mengelompokkan total transaksi dan nominal penjualan berdasarkan metode pembayaran.
+     */
     private function perMethod($sales)
     {
         return $sales->groupBy('payment_method')->map(fn ($rows, $method) => [
@@ -310,6 +342,9 @@ class ReportController extends Controller
         ])->values();
     }
 
+    /**
+     * Membandingkan total penjualan antara pesanan dine-in dan take-away.
+     */
     private function perType($sales): array
     {
         return [
@@ -318,6 +353,9 @@ class ReportController extends Controller
         ];
     }
 
+    /**
+     * Mengelompokkan jumlah pesanan dan total penjualan per jam operasional (07:00 - 23:00).
+     */
     private function perHour($sales)
     {
         $slots = [];
@@ -337,6 +375,8 @@ class ReportController extends Controller
     }
 
     /**
+     * Mengambil seluruh pesanan berstatus lunas beserta jumlah item dalam periode filter.
+     *
      * @return \Illuminate\Database\Eloquent\Collection<int, Order>
      */
     private function paidOrders(PeriodFilter $period)
@@ -348,6 +388,8 @@ class ReportController extends Controller
     }
 
     /**
+     * Menyusun baris data transaksi penjualan untuk kebutuhan ekspor tabel.
+     *
      * @return array<int, array<int, string|int|float>>
      */
     private function salesRows($sales): array
@@ -372,6 +414,8 @@ class ReportController extends Controller
     }
 
     /**
+     * Menyusun baris ringkasan keuangan dan rekap per metode pembayaran.
+     *
      * @return array<int, array<int, string|float>>
      */
     private function financeRows($sales): array

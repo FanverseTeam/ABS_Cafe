@@ -13,8 +13,14 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
+/**
+ * Controller untuk menampilkan ringkasan statistik dan metrik pada halaman dashboard admin.
+ */
 class DashboardController extends Controller
 {
+    /**
+     * Mengumpulkan data statistik katalog, promo, staff, meja, serta metrik legacy bila diaktifkan.
+     */
     public function index(Request $request)
     {
         $legacyAdmin = config('features.legacy_admin');

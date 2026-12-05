@@ -12,8 +12,14 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 
+/**
+ * Controller untuk mengelola pengaturan umum cafe: profil, pajak/biaya layanan, pembayaran, nota, tampilan, dan akun admin.
+ */
 class SettingController extends Controller
 {
+    /**
+     * Menampilkan halaman pengaturan sesuai tab aktif beserta seluruh nilai konfigurasi dari CafeSetting.
+     */
     public function index(Request $request)
     {
         $tab = $request->input('tab', 'profil');
@@ -50,8 +56,12 @@ class SettingController extends Controller
         return view('admin.settings.index', compact('settings', 'tab'));
     }
 
+    /**
+     * Memperbarui profil cafe, logo, koordinat/tautan Google Maps, jam operasional, dan status buka/tutup manual.
+     */
     public function updateProfile(Request $request)
     {
+        // Validasi logo, koordinat peta, serta tautan Google Maps agar menggunakan domain resmi HTTPS
         $request->validate([
             'cafe_logo' => 'nullable|file',
             'peta_lat' => ['nullable', 'numeric', 'between:-90,90'],
@@ -150,6 +160,9 @@ class SettingController extends Controller
         return redirect()->route('admin.settings.index', ['tab' => 'profil'])->with('success', 'Profil Cafe berhasil disimpan.');
     }
 
+    /**
+     * Memperbarui pengaturan biaya layanan (service charge).
+     */
     public function updateTax(Request $request)
     {
         CafeSetting::set('service_charge_active', $request->has('service_charge_active') ? '1' : '0');
@@ -166,6 +179,9 @@ class SettingController extends Controller
         return redirect()->route('admin.settings.index', ['tab' => 'pajak'])->with('success', 'Pengaturan Biaya Layanan berhasil disimpan.');
     }
 
+    /**
+     * Memperbarui opsi metode pembayaran kasir (tunai, QRIS, debit) dan gambar QRIS.
+     */
     public function updatePayment(Request $request)
     {
         CafeSetting::set('payment_cash', $request->has('payment_cash') ? '1' : '0');
@@ -186,6 +202,9 @@ class SettingController extends Controller
         return redirect()->route('admin.settings.index', ['tab' => 'pembayaran'])->with('success', 'Pengaturan Pembayaran berhasil disimpan.');
     }
 
+    /**
+     * Memperbarui format teks header, footer, dan opsi tampilan logo pada nota kasir.
+     */
     public function updateReceipt(Request $request)
     {
         CafeSetting::set('receipt_header', $request->input('receipt_header'));
@@ -205,6 +224,9 @@ class SettingController extends Controller
         return redirect()->route('admin.settings.index', ['tab' => 'nota'])->with('success', 'Pengaturan Nota berhasil disimpan.');
     }
 
+    /**
+     * Memperbarui judul dan subjudul banner tampilan halaman pelanggan.
+     */
     public function updateDisplay(Request $request)
     {
         CafeSetting::set('banner_title', $request->input('banner_title'));
@@ -223,6 +245,9 @@ class SettingController extends Controller
         return redirect()->route('admin.settings.index', ['tab' => 'tampilan'])->with('success', 'Pengaturan Tampilan berhasil disimpan.');
     }
 
+    /**
+     * Memperbarui nama, username, dan password opsional untuk akun admin yang sedang login.
+     */
     public function updateAccount(Request $request)
     {
         $user = Auth::user();

@@ -7,6 +7,12 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
+/**
+ * Middleware pembatasan akses route berdasarkan peran pengguna.
+ *
+ * Memverifikasi status autentikasi, keaktifan akun, dan kecocokan peran utama
+ * terhadap daftar peran yang diizinkan pada parameter middleware.
+ */
 class EnsureUserHasRole
 {
     /**
@@ -16,6 +22,7 @@ class EnsureUserHasRole
      */
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
+        // Arahkan tamu ke halaman login yang sesuai dengan peran target route
         if (! Auth::check()) {
             $loginRoute = match (true) {
                 in_array('kasir', $roles, true) => 'kasir.login',
@@ -29,6 +36,7 @@ class EnsureUserHasRole
 
         $user = Auth::user();
 
+        // Logout paksa apabila status akun pengguna tidak lagi aktif
         if ($user->status !== 'aktif') {
             Auth::logout();
             $request->session()->invalidate();
@@ -38,6 +46,7 @@ class EnsureUserHasRole
                 ->with('error', 'Akun Anda sedang dinonaktifkan. Hubungi administrator.');
         }
 
+        // Tolak akses dengan kode 403 jika peran utama pengguna tidak termasuk yang diizinkan
         if (! in_array($user->primaryRole(), $roles, true)) {
             abort(403, 'Anda tidak memiliki hak akses ke halaman ini.');
         }
