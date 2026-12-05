@@ -3,9 +3,9 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost:3306
--- Generation Time: Dec 01, 2026 at 04:48 PM
--- Server version: 10.11.19-MariaDB-cll-lve-log
--- PHP Version: 8.4.28
+-- Generation Time: Dec 05, 2026 at 05:52 AM
+-- Server version: 8.0.30
+-- PHP Version: 8.5.9
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -18,7 +18,7 @@ SET time_zone = "+00:00";
 /*!40101 SET NAMES utf8mb4 */;
 
 --
--- Database: `midversemyida35d_db_abscafe`
+-- Database: `db_abscafe`
 --
 
 -- --------------------------------------------------------
@@ -28,9 +28,9 @@ SET time_zone = "+00:00";
 --
 
 CREATE TABLE `favorit` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `user_id` bigint(20) UNSIGNED NOT NULL,
-  `menu_id` bigint(20) UNSIGNED NOT NULL,
+  `id` bigint UNSIGNED NOT NULL,
+  `user_id` bigint UNSIGNED NOT NULL,
+  `menu_id` bigint UNSIGNED NOT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -42,12 +42,12 @@ CREATE TABLE `favorit` (
 --
 
 CREATE TABLE `kategori` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `icon` varchar(255) NOT NULL DEFAULT 'coffee',
-  `order` int(11) NOT NULL DEFAULT 0,
-  `is_active` tinyint(1) NOT NULL DEFAULT 1,
-  `description` text DEFAULT NULL,
+  `id` bigint UNSIGNED NOT NULL,
+  `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `icon` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'coffee',
+  `order` int NOT NULL DEFAULT '0',
+  `is_active` tinyint(1) NOT NULL DEFAULT '1',
+  `description` text COLLATE utf8mb4_unicode_ci,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -57,20 +57,20 @@ CREATE TABLE `kategori` (
 --
 
 INSERT INTO `kategori` (`id`, `name`, `icon`, `order`, `is_active`, `description`, `created_at`, `updated_at`) VALUES
-(1, 'Coffee Base', 'coffee', 1, 1, 'Espresso-based coffee, latte klasik, dan varian rasa pilihan', '2026-10-15 14:06:21', '2026-10-15 14:06:21'),
-(2, 'Speciality Drinks', 'sparkles', 2, 1, 'Minuman racikan spesial dan kreasi unik barista ABS Cafe (NEW)', '2026-10-15 14:06:21', '2026-10-15 14:06:21'),
-(3, 'Signature (Hot Only)', 'flame', 3, 1, 'Kopi seduh tradisional, rempah khas Nusantara, dan teh adeni hangat', '2026-10-15 14:06:21', '2026-10-15 14:06:21'),
-(4, 'Basic Milk', 'milk', 4, 1, 'Minuman susu creamy aneka rasa favorit (Ice & Hot)', '2026-10-15 14:06:21', '2026-10-15 14:06:21'),
-(5, 'Jus Series', 'glass-water', 5, 1, 'Jus buah segar dingin pelepas dahaga', '2026-10-15 14:06:21', '2026-10-15 14:06:21'),
-(6, 'Basic Tea', 'cup-soda', 6, 1, 'Teh seduh pilihan, milk tea, dan teh buah segar', '2026-10-15 14:06:21', '2026-10-15 14:06:21'),
-(7, 'Basic Squash', 'wine', 7, 1, 'Minuman soda squash dingin yang segar berkarbonasi (Ice Only)', '2026-10-15 14:06:21', '2026-10-15 14:06:21'),
-(8, 'Cream Series', 'ice-cream', 8, 1, 'Minuman manis berpadu krim lembut dingin (Ice Only)', '2026-10-15 14:06:21', '2026-10-15 14:06:21'),
-(9, 'Regal Series', 'cookie', 9, 1, 'Minuman spesial dengan remahan biskuit Marie Regal', '2026-10-15 14:06:21', '2026-10-15 14:06:21'),
-(10, 'Snacks', 'popcorn', 10, 1, 'Camilan gurih, manis, dan gorengan hangat pelengkap santai', '2026-10-15 14:06:21', '2026-10-15 14:06:21'),
-(11, 'Main Course', 'utensils', 11, 1, 'Makanan utama: aneka olahan nasi ayam, mie racikan, dan steak lezat', '2026-10-15 14:06:21', '2026-10-15 14:06:21'),
-(12, 'Speciality Food', 'chef-hat', 12, 1, 'Menu makanan spesial racikan andalan dapur ABS Cafe', '2026-10-15 14:06:21', '2026-10-15 14:06:21'),
-(13, 'Others', 'soup', 13, 1, 'Menu mie instan kuah/goreng dan porsi tambahan', '2026-10-15 14:06:21', '2026-10-15 14:06:21'),
-(14, 'Signature (Nasi Arab)', 'crown', 14, 1, 'Nasi Arab rempah istimewa (Pre-order H-1, min. 3 porsi)', '2026-10-15 14:06:21', '2026-10-15 14:06:21');
+(1, 'Coffee Base', 'coffee', 1, 1, 'Espresso-based coffee, latte klasik, dan varian rasa pilihan', '2026-10-15 14:06:21', '2026-10-15 07:06:21'),
+(2, 'Speciality Drinks', 'sparkles', 2, 1, 'Minuman racikan spesial dan kreasi unik barista ABS Cafe (NEW)', '2026-10-15 14:06:21', '2026-10-15 07:06:21'),
+(3, 'Signature (Hot Only)', 'flame', 3, 1, 'Kopi seduh tradisional, rempah khas Nusantara, dan teh adeni hangat', '2026-10-15 14:06:21', '2026-10-15 07:06:21'),
+(4, 'Basic Milk', 'milk', 4, 1, 'Minuman susu creamy aneka rasa favorit (Ice & Hot)', '2026-10-15 14:06:21', '2026-10-15 07:06:21'),
+(5, 'Jus Series', 'glass-water', 5, 1, 'Jus buah segar dingin pelepas dahaga', '2026-10-15 14:06:21', '2026-10-15 07:06:21'),
+(6, 'Basic Tea', 'cup-soda', 6, 1, 'Teh seduh pilihan, milk tea, dan teh buah segar', '2026-10-15 14:06:21', '2026-10-15 07:06:21'),
+(7, 'Basic Squash', 'wine', 7, 1, 'Minuman soda squash dingin yang segar berkarbonasi (Ice Only)', '2026-10-15 14:06:21', '2026-10-15 07:06:21'),
+(8, 'Cream Series', 'ice-cream', 8, 1, 'Minuman manis berpadu krim lembut dingin (Ice Only)', '2026-10-15 14:06:21', '2026-10-15 07:06:21'),
+(9, 'Regal Series', 'cookie', 9, 1, 'Minuman spesial dengan remahan biskuit Marie Regal', '2026-10-15 14:06:21', '2026-10-15 07:06:21'),
+(10, 'Snacks', 'popcorn', 10, 1, 'Camilan gurih, manis, dan gorengan hangat pelengkap santai', '2026-10-15 14:06:21', '2026-10-15 07:06:21'),
+(11, 'Main Course', 'utensils', 11, 1, 'Makanan utama: aneka olahan nasi ayam, mie racikan, dan steak lezat', '2026-10-15 14:06:21', '2026-10-15 07:06:21'),
+(12, 'Speciality Food', 'chef-hat', 12, 1, 'Menu makanan spesial racikan andalan dapur ABS Cafe', '2026-10-15 14:06:21', '2026-10-15 07:06:21'),
+(13, 'Others', 'soup', 13, 1, 'Menu mie instan kuah/goreng dan porsi tambahan', '2026-10-15 14:06:21', '2026-10-15 07:06:21'),
+(14, 'Signature (Nasi Arab)', 'crown', 14, 1, 'Nasi Arab rempah istimewa (Pre-order H-1, min. 3 porsi)', '2026-10-15 14:06:21', '2026-10-15 07:06:21');
 
 -- --------------------------------------------------------
 
@@ -79,12 +79,12 @@ INSERT INTO `kategori` (`id`, `name`, `icon`, `order`, `is_active`, `description
 --
 
 CREATE TABLE `log_aktivitas` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `user_name` varchar(255) NOT NULL,
-  `role` varchar(255) NOT NULL DEFAULT 'admin',
-  `activity` text NOT NULL,
-  `activity_type` varchar(255) NOT NULL DEFAULT 'sistem',
-  `ip_address` varchar(255) DEFAULT NULL,
+  `id` bigint UNSIGNED NOT NULL,
+  `user_name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `role` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'admin',
+  `activity` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `activity_type` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'sistem',
+  `ip_address` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -149,13 +149,13 @@ INSERT INTO `log_aktivitas` (`id`, `user_name`, `role`, `activity`, `activity_ty
 --
 
 CREATE TABLE `meja` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `number` int(11) NOT NULL,
-  `capacity` int(11) NOT NULL DEFAULT 2,
-  `status` varchar(255) NOT NULL DEFAULT 'tersedia',
-  `location_notes` varchar(255) DEFAULT NULL,
-  `area` varchar(50) DEFAULT NULL,
-  `notes` text DEFAULT NULL,
+  `id` bigint UNSIGNED NOT NULL,
+  `number` int NOT NULL,
+  `capacity` int NOT NULL DEFAULT '2',
+  `status` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'tersedia',
+  `location_notes` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `area` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `notes` text COLLATE utf8mb4_unicode_ci,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -191,18 +191,18 @@ INSERT INTO `meja` (`id`, `number`, `capacity`, `status`, `location_notes`, `are
 --
 
 CREATE TABLE `menu` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `merged_into_menu_id` bigint(20) UNSIGNED DEFAULT NULL,
-  `category_id` bigint(20) UNSIGNED NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `variant_group` varchar(255) DEFAULT NULL,
-  `variant_label` varchar(255) DEFAULT NULL,
-  `price` decimal(12,2) NOT NULL DEFAULT 0.00,
-  `description` text DEFAULT NULL,
-  `image` varchar(255) DEFAULT NULL,
-  `is_available` tinyint(1) NOT NULL DEFAULT 1,
-  `is_best_seller` tinyint(1) NOT NULL DEFAULT 0,
-  `sold_count` int(11) NOT NULL DEFAULT 0,
+  `id` bigint UNSIGNED NOT NULL,
+  `merged_into_menu_id` bigint UNSIGNED DEFAULT NULL,
+  `category_id` bigint UNSIGNED NOT NULL,
+  `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `variant_group` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `variant_label` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `price` decimal(12,2) NOT NULL DEFAULT '0.00',
+  `description` text COLLATE utf8mb4_unicode_ci,
+  `image` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `is_available` tinyint(1) NOT NULL DEFAULT '1',
+  `is_best_seller` tinyint(1) NOT NULL DEFAULT '0',
+  `sold_count` int NOT NULL DEFAULT '0',
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   `deleted_at` timestamp NULL DEFAULT NULL
@@ -359,14 +359,14 @@ INSERT INTO `menu` (`id`, `merged_into_menu_id`, `category_id`, `name`, `variant
 --
 
 CREATE TABLE `metode_bayar` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `code` varchar(50) NOT NULL,
-  `type` varchar(30) NOT NULL,
-  `description` text DEFAULT NULL,
-  `instructions` text DEFAULT NULL,
-  `is_active` tinyint(1) NOT NULL DEFAULT 1,
-  `sort_order` int(10) UNSIGNED NOT NULL DEFAULT 0,
+  `id` bigint UNSIGNED NOT NULL,
+  `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `code` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `type` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `description` text COLLATE utf8mb4_unicode_ci,
+  `instructions` text COLLATE utf8mb4_unicode_ci,
+  `is_active` tinyint(1) NOT NULL DEFAULT '1',
+  `sort_order` int UNSIGNED NOT NULL DEFAULT '0',
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -389,9 +389,9 @@ INSERT INTO `metode_bayar` (`id`, `name`, `code`, `type`, `description`, `instru
 --
 
 CREATE TABLE `migrations` (
-  `id` int(10) UNSIGNED NOT NULL,
-  `migration` varchar(255) NOT NULL,
-  `batch` int(11) NOT NULL
+  `id` int UNSIGNED NOT NULL,
+  `migration` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `batch` int NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
@@ -435,7 +435,8 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
 (40, '2026_11_24_102223_add_bagian_to_penjaga_kasir_table', 11),
 (41, '2026_11_29_115312_add_applied_promos_to_pesanan_table', 12),
 (42, '2026_11_30_141927_drop_unused_tables_from_database', 12),
-(43, '2026_11_30_144342_drop_kas_penjaga_kasir_and_shift_tables', 13);
+(43, '2026_11_30_144342_drop_kas_penjaga_kasir_and_shift_tables', 13),
+(44, '2026_12_01_084709_recreate_penjaga_kasir_table', 14);
 
 -- --------------------------------------------------------
 
@@ -444,15 +445,15 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
 --
 
 CREATE TABLE `pembayaran` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `order_id` bigint(20) UNSIGNED NOT NULL,
-  `cashier_id` bigint(20) UNSIGNED DEFAULT NULL,
-  `method` varchar(30) NOT NULL,
+  `id` bigint UNSIGNED NOT NULL,
+  `order_id` bigint UNSIGNED NOT NULL,
+  `cashier_id` bigint UNSIGNED DEFAULT NULL,
+  `method` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
   `amount` decimal(12,2) NOT NULL,
-  `cash_received` decimal(12,2) NOT NULL DEFAULT 0.00,
-  `change_given` decimal(12,2) NOT NULL DEFAULT 0.00,
-  `reference` varchar(255) DEFAULT NULL,
-  `status` varchar(30) NOT NULL DEFAULT 'berhasil',
+  `cash_received` decimal(12,2) NOT NULL DEFAULT '0.00',
+  `change_given` decimal(12,2) NOT NULL DEFAULT '0.00',
+  `reference` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `status` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'berhasil',
   `paid_at` datetime DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
@@ -476,10 +477,10 @@ INSERT INTO `pembayaran` (`id`, `order_id`, `cashier_id`, `method`, `amount`, `c
 --
 
 CREATE TABLE `pengaturan` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `key` varchar(255) NOT NULL,
-  `value` text DEFAULT NULL,
-  `group` varchar(50) DEFAULT NULL,
+  `id` bigint UNSIGNED NOT NULL,
+  `key` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `value` text COLLATE utf8mb4_unicode_ci,
+  `group` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -553,20 +554,20 @@ INSERT INTO `pengaturan` (`id`, `key`, `value`, `group`, `created_at`, `updated_
 --
 
 CREATE TABLE `pengguna` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `username` varchar(255) NOT NULL,
-  `email` varchar(255) DEFAULT NULL,
-  `role` varchar(255) NOT NULL DEFAULT 'kasir',
-  `phone` varchar(255) DEFAULT NULL,
-  `photo_path` varchar(255) DEFAULT NULL,
-  `status` varchar(255) NOT NULL DEFAULT 'aktif',
-  `avatar` varchar(255) DEFAULT NULL,
+  `id` bigint UNSIGNED NOT NULL,
+  `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `username` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `email` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `role` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'kasir',
+  `phone` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `photo_path` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `status` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'aktif',
+  `avatar` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `last_login_at` timestamp NULL DEFAULT NULL,
   `email_verified_at` timestamp NULL DEFAULT NULL,
-  `password` varchar(255) NOT NULL,
-  `remember_token` varchar(100) DEFAULT NULL,
-  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `password` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `remember_token` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `is_active` tinyint(1) NOT NULL DEFAULT '1',
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -591,11 +592,11 @@ INSERT INTO `pengguna` (`id`, `name`, `username`, `email`, `role`, `phone`, `pho
 --
 
 CREATE TABLE `penjaga_kasir` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `bagian` varchar(30) NOT NULL DEFAULT 'kasir',
-  `phone` varchar(30) DEFAULT NULL,
-  `status` varchar(20) NOT NULL DEFAULT 'aktif',
+  `id` bigint UNSIGNED NOT NULL,
+  `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `bagian` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'kasir',
+  `phone` varchar(30) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `status` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'aktif',
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -614,33 +615,33 @@ INSERT INTO `penjaga_kasir` (`id`, `name`, `bagian`, `phone`, `status`, `created
 --
 
 CREATE TABLE `pesanan` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `order_code` varchar(255) NOT NULL,
-  `customer_name` varchar(255) NOT NULL,
-  `customer_phone` varchar(30) DEFAULT NULL,
-  `customer_email` varchar(100) DEFAULT NULL,
-  `table_number` int(11) DEFAULT NULL,
-  `order_type` varchar(255) NOT NULL DEFAULT 'dine_in',
-  `source` varchar(20) NOT NULL DEFAULT 'kasir',
-  `subtotal` decimal(12,2) NOT NULL DEFAULT 0.00,
-  `tax` decimal(12,2) NOT NULL DEFAULT 0.00,
-  `service_charge` decimal(12,2) NOT NULL DEFAULT 0.00,
-  `discount` decimal(12,2) NOT NULL DEFAULT 0.00,
-  `promo_id` bigint(20) UNSIGNED DEFAULT NULL,
-  `applied_promos` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`applied_promos`)),
-  `cash_shift_id` bigint(20) UNSIGNED DEFAULT NULL,
-  `total` decimal(12,2) NOT NULL DEFAULT 0.00,
-  `payment_method` varchar(255) DEFAULT NULL,
-  `payment_status` varchar(255) NOT NULL DEFAULT 'menunggu_pembayaran',
-  `order_status` varchar(255) NOT NULL DEFAULT 'baru',
-  `cashier_name` varchar(255) DEFAULT NULL,
-  `cashier_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `id` bigint UNSIGNED NOT NULL,
+  `order_code` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `customer_name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `customer_phone` varchar(30) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `customer_email` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `table_number` int DEFAULT NULL,
+  `order_type` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'dine_in',
+  `source` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'kasir',
+  `subtotal` decimal(12,2) NOT NULL DEFAULT '0.00',
+  `tax` decimal(12,2) NOT NULL DEFAULT '0.00',
+  `service_charge` decimal(12,2) NOT NULL DEFAULT '0.00',
+  `discount` decimal(12,2) NOT NULL DEFAULT '0.00',
+  `promo_id` bigint UNSIGNED DEFAULT NULL,
+  `applied_promos` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin,
+  `cash_shift_id` bigint UNSIGNED DEFAULT NULL,
+  `total` decimal(12,2) NOT NULL DEFAULT '0.00',
+  `payment_method` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `payment_status` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'menunggu_pembayaran',
+  `order_status` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'baru',
+  `cashier_name` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `cashier_id` bigint UNSIGNED DEFAULT NULL,
   `paid_at` timestamp NULL DEFAULT NULL,
   `received_at` datetime DEFAULT NULL,
-  `cancel_reason` text DEFAULT NULL,
+  `cancel_reason` text COLLATE utf8mb4_unicode_ci,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ;
 
 --
 -- Dumping data for table `pesanan`
@@ -660,14 +661,14 @@ INSERT INTO `pesanan` (`id`, `order_code`, `customer_name`, `customer_phone`, `c
 --
 
 CREATE TABLE `pesanan_item` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `order_id` bigint(20) UNSIGNED NOT NULL,
-  `menu_id` bigint(20) UNSIGNED DEFAULT NULL,
-  `name` varchar(255) NOT NULL,
+  `id` bigint UNSIGNED NOT NULL,
+  `order_id` bigint UNSIGNED NOT NULL,
+  `menu_id` bigint UNSIGNED DEFAULT NULL,
+  `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `price` decimal(12,2) NOT NULL,
-  `quantity` int(11) NOT NULL,
+  `quantity` int NOT NULL,
   `subtotal` decimal(12,2) NOT NULL,
-  `notes` varchar(255) DEFAULT NULL,
+  `notes` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -693,12 +694,12 @@ INSERT INTO `pesanan_item` (`id`, `order_id`, `menu_id`, `name`, `price`, `quant
 --
 
 CREATE TABLE `pesanan_riwayat` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `order_id` bigint(20) UNSIGNED NOT NULL,
-  `status` varchar(255) NOT NULL,
-  `actor` varchar(255) DEFAULT NULL,
-  `description` text NOT NULL,
-  `logged_at` timestamp NOT NULL DEFAULT current_timestamp()
+  `id` bigint UNSIGNED NOT NULL,
+  `order_id` bigint UNSIGNED NOT NULL,
+  `status` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `actor` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `description` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `logged_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
@@ -729,21 +730,21 @@ INSERT INTO `pesanan_riwayat` (`id`, `order_id`, `status`, `actor`, `description
 --
 
 CREATE TABLE `promo` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `title` varchar(255) NOT NULL,
-  `code` varchar(255) DEFAULT NULL,
-  `description` text NOT NULL,
-  `type` varchar(255) NOT NULL DEFAULT 'persen',
+  `id` bigint UNSIGNED NOT NULL,
+  `title` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `code` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `description` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `type` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'persen',
   `value` decimal(10,2) NOT NULL,
-  `applies_to` varchar(255) NOT NULL DEFAULT 'semua',
-  `target_category_id` bigint(20) UNSIGNED DEFAULT NULL,
-  `target_menu_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `applies_to` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'semua',
+  `target_category_id` bigint UNSIGNED DEFAULT NULL,
+  `target_menu_id` bigint UNSIGNED DEFAULT NULL,
   `start_date` date NOT NULL,
   `end_date` date NOT NULL,
-  `banner` varchar(255) DEFAULT NULL,
-  `is_active` tinyint(1) NOT NULL DEFAULT 1,
-  `min_spend` decimal(12,2) NOT NULL DEFAULT 0.00,
-  `quota` int(10) UNSIGNED DEFAULT NULL,
+  `banner` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `is_active` tinyint(1) NOT NULL DEFAULT '1',
+  `min_spend` decimal(12,2) NOT NULL DEFAULT '0.00',
+  `quota` int UNSIGNED DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -763,19 +764,19 @@ INSERT INTO `promo` (`id`, `title`, `code`, `description`, `type`, `value`, `app
 --
 
 CREATE TABLE `reservasi` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `code` varchar(255) NOT NULL,
-  `customer_name` varchar(255) NOT NULL,
-  `phone` varchar(255) DEFAULT NULL,
-  `party_size` int(10) UNSIGNED NOT NULL DEFAULT 1,
+  `id` bigint UNSIGNED NOT NULL,
+  `code` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `customer_name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `phone` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `party_size` int UNSIGNED NOT NULL DEFAULT '1',
   `reservation_date` date NOT NULL,
   `reservation_time` time NOT NULL,
   `reservation_end_date` date DEFAULT NULL,
   `reservation_end_time` time DEFAULT NULL,
-  `table_id` bigint(20) UNSIGNED DEFAULT NULL,
-  `status` varchar(20) NOT NULL DEFAULT 'menunggu',
-  `notes` text DEFAULT NULL,
-  `created_by` bigint(20) UNSIGNED DEFAULT NULL,
+  `table_id` bigint UNSIGNED DEFAULT NULL,
+  `status` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'menunggu',
+  `notes` text COLLATE utf8mb4_unicode_ci,
+  `created_by` bigint UNSIGNED DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -918,97 +919,97 @@ ALTER TABLE `reservasi`
 -- AUTO_INCREMENT for table `favorit`
 --
 ALTER TABLE `favorit`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `kategori`
 --
 ALTER TABLE `kategori`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
 
 --
 -- AUTO_INCREMENT for table `log_aktivitas`
 --
 ALTER TABLE `log_aktivitas`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=48;
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=48;
 
 --
 -- AUTO_INCREMENT for table `meja`
 --
 ALTER TABLE `meja`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=21;
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=21;
 
 --
 -- AUTO_INCREMENT for table `menu`
 --
 ALTER TABLE `menu`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=139;
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=139;
 
 --
 -- AUTO_INCREMENT for table `metode_bayar`
 --
 ALTER TABLE `metode_bayar`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `migrations`
 --
 ALTER TABLE `migrations`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=44;
+  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=45;
 
 --
 -- AUTO_INCREMENT for table `pembayaran`
 --
 ALTER TABLE `pembayaran`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `pengaturan`
 --
 ALTER TABLE `pengaturan`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=59;
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=59;
 
 --
 -- AUTO_INCREMENT for table `pengguna`
 --
 ALTER TABLE `pengguna`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT for table `penjaga_kasir`
 --
 ALTER TABLE `penjaga_kasir`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `pesanan`
 --
 ALTER TABLE `pesanan`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `pesanan_item`
 --
 ALTER TABLE `pesanan_item`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
 
 --
 -- AUTO_INCREMENT for table `pesanan_riwayat`
 --
 ALTER TABLE `pesanan_riwayat`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
 
 --
 -- AUTO_INCREMENT for table `promo`
 --
 ALTER TABLE `promo`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT for table `reservasi`
 --
 ALTER TABLE `reservasi`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- Constraints for dumped tables
