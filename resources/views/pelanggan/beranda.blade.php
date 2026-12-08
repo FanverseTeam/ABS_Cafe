@@ -174,7 +174,7 @@
 
                 <!-- Deskripsi Hero -->
                 <p class="text-xs sm:text-sm md:text-base text-[#E3DEA4] leading-relaxed max-w-xl my-4">
-                    {{ $landing['hero']['description'] ?? 'Nikmati kopi berkualitas, makanan lezat, dan suasana nyaman yang cocok untuk bekerja, belajar, atau sekadar bersantai bersama orang-orang tercinta.' }}
+                    {{ $landing['hero']['description'] ?? 'Nikmati kopi berkualitas, makanan lezat, dan suasana nyaman yang cocok untuk bekerja, belajar, atau sekadar bersantai bersama orang-orang tercintaaaaaaaaaaaaa.' }}
                 </p>
 
                 <!-- Tombol Aksi (Pesan Sekarang) -->
