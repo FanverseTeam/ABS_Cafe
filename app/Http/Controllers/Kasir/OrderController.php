@@ -22,7 +22,7 @@ class OrderController extends Controller
     public function __construct(private readonly OrderService $orders) {}
 
     /**
-     * Menampilkan daftar pesanan hari ini berdasarkan tab status (aktif, web, belum bayar, selesai).
+     * Menampilkan daftar pesanan hari ini berdasarkan tab status (aktif, web, belum bayar, selesai/hari ini).
      */
     public function index(Request $request)
     {
@@ -30,8 +30,12 @@ class OrderController extends Controller
 
         // Pesanan masuk di kasir dibuat per hari ini saja. Jika beda hari, kasir mulai kosong kembali.
         $query = Order::with(['items', 'timelines' => fn ($q) => $q->latest('logged_at')])
-            ->forKasir()
             ->today();
+
+        // Tab 'selesai' (Hari Ini) menampilkan seluruh riwayat pesanan hari ini, baik yang dibatalkan maupun tidak.
+        if ($tab !== 'selesai') {
+            $query->forKasir();
+        }
 
         if ($request->filled('source')) {
             $query->where('source', $request->get('source'));
@@ -41,7 +45,7 @@ class OrderController extends Controller
         $query = match ($tab) {
             'web' => $query->where('source', 'web')->whereIn('order_status', ['diproses', 'siap']),
             'belum_bayar' => $query->unpaid()->where('order_status', '!=', 'selesai'),
-            'selesai' => $query->whereIn('order_status', ['selesai', 'dibatalkan']),
+            'selesai' => $query,
             default => $query->active(),
         };
 

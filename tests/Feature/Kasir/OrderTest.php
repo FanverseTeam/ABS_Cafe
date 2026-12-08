@@ -189,4 +189,43 @@ class OrderTest extends TestCase
         $this->get('/kasir/pembayaran')->assertSee('#ORD-UNSCANNED-999');
         $this->get('/kasir/pembayaran')->assertSee('#ORD-UNSCANNED-999');
     }
+
+    public function test_hari_ini_tab_shows_all_todays_orders_including_cancelled_and_non_cancelled(): void
+    {
+        $this->actingAsKasir();
+
+        Order::factory()->create([
+            'order_code' => '#ORD-TODAY-ACTIVE',
+            'source' => 'pos',
+            'order_status' => 'diproses',
+        ]);
+        Order::factory()->create([
+            'order_code' => '#ORD-TODAY-DONE',
+            'source' => 'pos',
+            'order_status' => 'selesai',
+        ]);
+        Order::factory()->create([
+            'order_code' => '#ORD-TODAY-CANCEL-POS',
+            'source' => 'pos',
+            'order_status' => 'dibatalkan',
+        ]);
+        Order::factory()->web()->create([
+            'order_code' => '#ORD-TODAY-CANCEL-WEB',
+            'order_status' => 'dibatalkan',
+        ]);
+        Order::factory()->create([
+            'order_code' => '#ORD-YESTERDAY',
+            'source' => 'pos',
+            'order_status' => 'selesai',
+            'created_at' => now()->subDay(),
+        ]);
+
+        $response = $this->get('/kasir/pesanan?tab=selesai');
+        $response->assertOk()
+            ->assertSee('#ORD-TODAY-ACTIVE')
+            ->assertSee('#ORD-TODAY-DONE')
+            ->assertSee('#ORD-TODAY-CANCEL-POS')
+            ->assertSee('#ORD-TODAY-CANCEL-WEB')
+            ->assertDontSee('#ORD-YESTERDAY');
+    }
 }
